@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clase 10 · Viscosidad y Navier-Stokes · Mecánica de Fluidos (E1)</title>
+<meta name="description" content="Clase 10 de Mecánica de Fluidos (Estructura de la Materia 1, FCEyN-UBA): fluido newtoniano, ecuación de Navier-Stokes, condiciones de contorno, número de Reynolds y disipación viscosa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@600;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/curso.css">
+<link rel="stylesheet" href="../assets/css/mundoquarks.css">
+</head>
+<body data-clase="c10">
+
+<header class="top">
+  <button id="menu" class="btn" type="button" aria-expanded="false" aria-controls="lateral">Índice</button>
+  <a class="mq-logo" href="../../../index.html" aria-label="Mundo Quarks, inicio">Mundo<span>Quarks</span></a>
+  <a class="marca" href="../index.html">Mecánica de Fluidos · E1 <span>· Clase 10 · Navier-Stokes</span></a>
+  <nav aria-label="Accesos rápidos">
+    <a href="../index.html">Curso</a>
+    <a class="opc" href="#E">Ecuaciones</a>
+    <a class="opc" href="#G">Resueltos</a>
+    <a class="opc" href="#I">Práctica</a>
+    <a class="opc" href="../recursos/guias.html">Guías</a>
+    <a class="opc" href="../recursos/parciales.html">Parciales</a>
+    <a class="opc" href="../recursos/formulario.html">Formulario</a>
+  </nav>
+  <div class="barra" id="barra"></div>
+</header>
+
+<div class="marco">
+<aside class="lateral" id="lateral" aria-label="Índice de la clase">
+  <div class="prog">
+    <b id="prog-num">0%</b>
+    secciones leídas de esta clase
+    <div class="riel"><i id="prog-riel"></i></div>
+  </div>
+  <nav id="toc"></nav>
+  <p style="margin-top:18px"><button id="reiniciar" class="btn" type="button">Reiniciar progreso</button></p>
+</aside>
+
+<main>
+
+<div class="portada">
+  <div class="unidad">Clase 10 · Unidad 4 del programa: flujos viscosos</div>
+  <h1>Viscosidad y ecuación de Navier-Stokes</h1>
+  <p class="bajada">El flujo ideal explicó el empuje, Bernoulli, la sustentación de un ala y las fuerzas de C08, pero predice que un cuerpo en una corriente no sufre resistencia y deja que el fluido resbale sobre las paredes. Las dos fallas tienen el mismo origen: falta el rozamiento interno del fluido. Esta clase lo agrega. Se escribe el esfuerzo viscoso de un fluido newtoniano a partir de la tasa de deformación, se lo mete en la ecuación de Cauchy para obtener Navier-Stokes, se cambia la condición de contorno por la de no deslizamiento y se miden las consecuencias: el número de Reynolds, que dice cuándo importa la viscosidad, y la disipación, que dice adónde va la energía.</p>
+  <div class="datos">
+    <div><b>Cronograma</b>Clases 14 y 15 del cronograma E1-1C-2025 («Flujos viscosos»), junto con C11.</div>
+    <div><b>Guía</b>Guía 4 de Dmitruk (2C 2026), «Flujos viscosos»: problema 1 (i) (flujo de Couette: $(\vb v\cdot\nabla)\vb v=0$, perfil y esfuerzo viscoso en el contorno). El resto de la guía (Poiseuille, películas, análisis dimensional, Stokes, capa límite) está en C11–C13.</div>
+    <div><b>Material de cátedra</b>Teórica 31-10 (Dmitruk) completa: esfuerzos de corte, forma general de $\tau_{ij}$, Navier-Stokes compresible e incompresible, condiciones de contorno, número de Reynolds, adimensionalización y disipación de energía. Práctica 09-11 (Pugliese), comienzo: tensor de esfuerzos, Navier-Stokes y el problema 1 (Couette).</div>
+    <div><b>Bibliografía</b>Kundu y Cohen (3.ª ed.), cap. 4: §10 (ecuación constitutiva de un fluido newtoniano), §11 (Navier-Stokes), §13 (energía mecánica y disipación), §19 (condiciones de contorno); apéndice A (propiedades del agua y del aire).</div>
+  </div>
+  <div class="ficha aviso"><span class="tipo">Notación: cuidado al cruzar fuentes</span><p>En este curso, como en la teórica 31-10, $\sigma_{ij}$ es el esfuerzo <b>total</b> y $\tau_{ij}$ su parte viscosa: $\sigma_{ij}=-p\,\delta_{ij}+\tau_{ij}$. <b>Kundu usa los nombres al revés</b> ($\tau_{ij}$ total, $\sigma_{ij}$ viscoso) y la práctica 09-11 llama $T_{ij}$ al total y $\sigma_{ij}$ al viscoso. La viscosidad dinámica es $\mu$ (la teórica y la práctica la escriben $\eta$). La tasa de deformación es $e_{ij}=\tfrac12(\pd_ju_i+\pd_iu_j)$, el mismo tensor que C01 llamó $S_{ij}$. La segunda viscosidad $\mu'$ de la teórica es la viscosidad volumétrica $\kappa$ de Kundu.</p></div>
+</div>
+
+<!-- ============================ A ============================ -->
+<section class="sec" id="A" data-letra="A" data-titulo="Introducción y objetivos">
+  <span class="rot">A · Introducción</span>
+  <h2>Introducción y objetivos</h2>
+  <p>Si se revuelve el café y se saca la cuchara, el remolino se frena en unos segundos. Si se tira de una placa apoyada sobre una capa de aceite, hace falta una fuerza constante para mantenerla a velocidad constante. Si se mide la velocidad del agua en un caño, es cero contra la pared y máxima en el centro. Nada de eso cabe en la ecuación de Euler: un fluido ideal conserva la energía cinética, no hace fuerza tangencial sobre una placa y resbala sobre las paredes.</p>
+  <p>Lo que falta es un esfuerzo tangencial entre capas de fluido que se mueven a distinta velocidad. Newton lo midió en el caso más simple, una placa arrastrada sobre una capa de fluido: la fuerza por unidad de área es proporcional a la velocidad e inversamente proporcional al espesor. Esta clase convierte esa observación en una ley general para cualquier flujo (el fluido newtoniano), la combina con la ecuación de Cauchy de C02 y obtiene la ecuación de Navier-Stokes, que es la ecuación de movimiento de todo el resto del curso.</p>
+
+  <h3 id="A-obj" data-corto="Objetivos">Objetivos</h3>
+  <ol>
+    <li>Separar el esfuerzo en presión y parte viscosa, y deducir la forma más general de $\tau_{ij}$ lineal en los gradientes de velocidad para un fluido isótropo: $\tau_{ij}=2\mu\big(e_{ij}-\tfrac13\delta_{ij}e_{kk}\big)+\mu'\delta_{ij}e_{kk}$.</li>
+    <li>Obtener la ecuación de Navier-Stokes compresible e incompresible, y escribir el término viscoso como $\mu\nabla^2\vb u=-\mu\nabla\times\boldsymbol\omega$.</li>
+    <li>Plantear las condiciones de contorno de un fluido viscoso: no deslizamiento, paredes móviles, interfaces y superficies libres.</li>
+    <li>Calcular el esfuerzo que un flujo ejerce sobre una pared, con su signo, a partir del campo de velocidades.</li>
+    <li>Adimensionalizar Navier-Stokes, interpretar el número de Reynolds y estimarlo en situaciones reales.</li>
+    <li>Deducir el balance de energía cinética y la disipación viscosa $\Phi=2\mu e_{ij}e_{ij}$, y verificarlo en flujos concretos.</li>
+  </ol>
+
+  <h3 id="A-prev" data-corto="Qué se necesita">Qué se necesita de antes</h3>
+  <ul>
+    <li>C00: notación indicial, $\delta_{ij}$, $\varepsilon_{ijk}$, tensores isótropos, laplaciano vectorial y la identidad $\nabla^2\vb u=\nabla(\nabla\cdot\vb u)-\nabla\times(\nabla\times\vb u)$; coordenadas cilíndricas.</li>
+    <li>C01: el gradiente de velocidad se separa en deformación $e_{ij}$ y rotación; la vorticidad.</li>
+    <li>C02: tensor de esfuerzos, vector tracción $t_i=\sigma_{ij}n_j$, ecuación de Cauchy $\rho\,\mathrm Du_i/\mathrm Dt=f_i+\pd_j\sigma_{ij}$.</li>
+    <li>C04 y C08: Bernoulli y la paradoja de d'Alembert, que motivan esta clase.</li>
+  </ul>
+</section>
+
+<!-- ============================ B ============================ -->
+<section class="sec" id="B" data-letra="B" data-titulo="Fundamentación física">
+  <span class="rot">B · Fundamentación física</span>
+  <h2>Fundamentación física</h2>
+
+  <h3 id="B-euler" data-corto="Qué le falta a Euler">Lo que el fluido ideal no puede explicar</h3>
+  <p>En un fluido ideal el esfuerzo es sólo presión, $\sigma_{ij}=-p\,\delta_{ij}$: sobre cualquier superficie la fuerza es normal. Tres consecuencias chocan con la experiencia. Primero, la energía cinética de un fluido encerrado se conserva (C04): el café giraría para siempre. Segundo, un cuerpo en una corriente estacionaria no sufre resistencia (d'Alembert, C07 y C08). Tercero, la única condición sobre una pared es $\vb u\cdot\uv n=0$, y el fluido resbala con velocidad tangencial arbitraria. La viscosidad corrige las tres, y lo hace agregando <b>esfuerzos tangenciales</b>: componentes no diagonales de $\sigma_{ij}$.</p>
+
+  <h3 id="B-newton" data-corto="El experimento de Newton">El experimento de la placa</h3>
+  <p>Una placa de área $A$ se arrastra con velocidad $U$ sobre una capa de fluido de espesor $h$ apoyada en un piso fijo. En régimen la velocidad del fluido crece linealmente, $u(y)=Uy/h$, y para mantener la placa en movimiento hay que aplicar una fuerza $F$ que equilibra el esfuerzo del fluido: $F-\tau A=0$ (teórica 31-10). Experimentalmente $\tau\propto U/h=\dd u/\dd y$:</p>
+  <div class="ficha ecuacion"><span class="tipo">Ley de Newton de la viscosidad (flujo cortante simple)</span>
+    <div class="resultado">$$\tau=\mu\,\frac{\dd u}{\dd y},\qquad [\mu]=\frac{[\tau]}{[\dd u/\dd y]}=\frac{\text{N/m}^2}{\text{s}^{-1}}=\text{Pa·s}=\frac{\text{kg}}{\text{m·s}}$$</div>
+    <p class="validez">El coeficiente $\mu$ depende del fluido y de su temperatura: para el agua a 20 °C, $\mu=1{,}0\times10^{-3}$ Pa·s; para el aire, $1{,}8\times10^{-5}$ Pa·s (Kundu, apéndice A).</p></div>
+  <p>La ley tiene dos rasgos que se generalizan. El esfuerzo depende de la <b>derivada</b> de la velocidad, no de la velocidad: un fluido que se traslada en bloque no roza. Y depende <b>linealmente</b> de ella: duplicar $U$ duplica la fuerza. Un fluido que cumple la versión tensorial de esta ley (C2) se llama newtoniano. El agua, el aire y los aceites comunes lo son con muy buena aproximación; la sangre, las pinturas o las soluciones de polímeros, no.</p>
+
+  <h3 id="B-molec" data-corto="Difusión de impulso">De dónde sale: difusión de impulso</h3>
+  <p>En un gas, las moléculas cruzan constantemente cualquier superficie imaginaria. Las que bajan desde una capa rápida llevan más impulso en $x$ que las que suben desde una capa lenta: hay un flujo neto de impulso hacia abajo, que es exactamente un esfuerzo de corte. Kundu (§1.5) lo compara con dos trenes que viajan por vías paralelas mientras unos obreros se tiran carbón de uno a otro: el intercambio acelera al lento y frena al rápido. En un líquido el mecanismo dominante son las fuerzas de cohesión entre moléculas vecinas, por eso $\mu$ de un líquido baja con la temperatura, mientras que la de un gas sube.</p>
+  <p>Visto así, la viscosidad es un proceso de <b>difusión</b>, como la del calor o la de un colorante, y lo que difunde es el impulso. El coeficiente de difusión es la <b>viscosidad cinemática</b> $\nu=\mu/\rho$, en m²/s. Un perfil de velocidad de ancho $L$ se suaviza en un tiempo del orden de $L^2/\nu$: para el agua ($\nu\approx10^{-6}$ m²/s) y $L=1$ cm, unos 100 s. Por eso el café se frena en minutos y no en milisegundos.</p>
+
+  <h3 id="B-cc" data-corto="No deslizamiento">El fluido se pega a las paredes</h3>
+  <p>Un fluido viscoso no puede tener un salto de velocidad tangencial: produciría un gradiente infinito y, con $\tau=\mu\,\dd u/\dd y$, un esfuerzo infinito. En una pared, la capa de fluido en contacto se mueve con la pared. Es la <b>condición de no deslizamiento</b>: además de $\vb u\cdot\uv n=0$ (no atravesar la pared), ahora $\vb u\times\uv n=0$ (no resbalar). Juntas: $\vb u=\vb U_{\text{pared}}$. Esta condición extra es la que obliga al flujo real a apartarse del flujo potencial cerca de cualquier sólido, y la que en C13 da origen a la capa límite.</p>
+
+  <h3 id="B-re" data-corto="Número de Reynolds">¿Cuándo importa la viscosidad?</h3>
+  <p>En Navier-Stokes compiten dos términos: el convectivo $(\vb u\cdot\nabla)\vb u\sim U^2/L$, que transporta impulso con el flujo, y el viscoso $\nu\nabla^2\vb u\sim\nu U/L^2$, que lo difunde. Su cociente es el número de Reynolds,</p>
+  <div class="ficha ecuacion"><span class="tipo">Número de Reynolds</span>
+    <div class="resultado">$$\mathrm{Re}=\frac{|(\vb u\cdot\nabla)\vb u|}{|\nu\nabla^2\vb u|}\sim\frac{U^2/L}{\nu U/L^2}=\frac{UL}{\nu}$$</div>
+    <p class="validez">$U$ y $L$ son una velocidad y una longitud características del flujo; es una estimación de orden de magnitud, no un cociente exacto punto a punto.</p></div>
+  <p>Un nadador ($U\sim1$ m/s, $L\sim1$ m, agua) tiene $\mathrm{Re}\sim10^6$: la viscosidad sólo actúa en capas delgadas junto a la piel, y el flujo es turbulento. Una bacteria ($U\sim10^{-5}$ m/s, $L\sim10^{-6}$ m) tiene $\mathrm{Re}\sim10^{-5}$: la inercia no cuenta (los dos ejemplos son de la teórica 31-10). Si la bacteria deja de nadar, la viscosidad la frena en un tiempo del orden de $L^2/\nu\sim10^{-6}$ s, en el que recorre unos $10^{-11}$ m, una cien milésima de su tamaño. El mismo número aparece como único parámetro al adimensionalizar Navier-Stokes (C6), y por eso dos flujos geométricamente semejantes con el mismo $\mathrm{Re}$ son iguales salvo escalas (C12).</p>
+
+  <h3 id="B-disip" data-corto="Disipación">Adónde va la energía</h3>
+  <p>La fuerza que arrastra la placa de Newton hace trabajo, $FU$, y sin embargo la energía cinética del fluido no cambia: el perfil es estacionario. Esa potencia se convierte en calor dentro del fluido. La viscosidad <b>disipa</b> energía mecánica a una tasa por unidad de volumen $\Phi=2\mu e_{ij}e_{ij}\ge0$ (C7), que sólo se anula donde el fluido no se deforma. En el café que se frena, la energía de rotación termina como un calentamiento imperceptible.</p>
+
+  <h3 id="B-lim" data-corto="Límites del modelo">Hasta dónde vale</h3>
+  <ul>
+    <li><b>Linealidad.</b> La ley newtoniana es el primer término de un desarrollo en los gradientes de velocidad. Falla en fluidos con estructura interna (polímeros, suspensiones, sangre), cuya viscosidad depende de la tasa de corte o que tienen memoria elástica (Kundu, §4.10).</li>
+    <li><b>Equilibrio local.</b> Supone que las moléculas se reacomodan mucho más rápido que lo que cambia el flujo; dentro de una onda de choque eso deja de ser cierto (C16).</li>
+    <li><b>No deslizamiento.</b> Vale si el camino libre medio es mucho menor que el tamaño del flujo; en gases muy enrarecidos o en microcanales aparece un deslizamiento.</li>
+    <li><b>Ecuación, no solución.</b> Navier-Stokes describe también los flujos turbulentos, pero a $\mathrm{Re}$ alto sus soluciones son inestables y caóticas; las soluciones exactas laminares de C11 sólo se observan por debajo de cierto $\mathrm{Re}$.</li>
+  </ul>
+</section>
+
+<!-- ============================ C ============================ -->
+<section class="sec" id="C" data-letra="C" data-titulo="Desarrollo matemático">
+  <span class="rot">C · Desarrollo matemático</span>
+  <h2>Desarrollo matemático</h2>
+  <p>Notación indicial con suma sobre índices repetidos y $\pd_j=\pd/\pd x_j$. Salvo que se diga otra cosa, $\mu$ y $\mu'$ son constantes (temperatura uniforme).</p>
+
+  <h3 id="C1" data-corto="C1 Presión y esfuerzo viscoso">C1 · El esfuerzo total: presión más parte viscosa</h3>
+  <ol class="deduccion">
+    <li>Ecuación de Cauchy (C02): $\rho\dfrac{\mathrm Du_i}{\mathrm Dt}=f_i+\pd_j\sigma_{ij}$, con $f_i$ la fuerza de volumen por unidad de volumen y $\sigma_{ij}$ el tensor de esfuerzos. La fuerza que el medio del lado hacia el que apunta $\uv n$ ejerce sobre una superficie, por unidad de área, es $t_i=\sigma_{ij}n_j$.<span class="por">La teórica 31-10 escribe en su primer renglón $f_i-\pd_j\sigma_{ij}$; el signo correcto es $+$, como aparece dos renglones más abajo en la misma teórica.</span></li>
+    <li>En un fluido en reposo el esfuerzo es isótropo: $\sigma_{ij}=-p\,\delta_{ij}$ (C02). En movimiento se agrega una parte que depende del flujo: $$\sigma_{ij}=-p\,\delta_{ij}+\tau_{ij}.$$ $\tau_{ij}$ es el <b>tensor de esfuerzos viscosos</b>; en flujo ideal $\tau_{ij}=0$.</li>
+    <li>$\sigma_{ij}$ es simétrico (C02: el momento angular de un elemento pequeño), así que $\tau_{ij}$ también.</li>
+    <li>La tracción viscosa sobre una superficie es $\tau_{ij}n_j$. Tiene parte normal y parte tangencial: la tangencial es el rozamiento que el fluido ideal no tenía.</li>
+  </ol>
+
+  <h3 id="C2" data-corto="C2 Fluido newtoniano">C2 · Ley constitutiva del fluido newtoniano</h3>
+  <p>Hay que relacionar $\tau_{ij}$ con el movimiento. Tres hipótesis lo determinan casi por completo (Kundu, §4.10):</p>
+  <ol class="deduccion">
+    <li><b>Depende sólo de los gradientes de velocidad</b>, y se anula si $\pd_ju_i=0$: una traslación uniforme no roza.</li>
+    <li><b>Sólo de la parte simétrica.</b> El gradiente se separa en $e_{ij}=\tfrac12(\pd_ju_i+\pd_iu_j)$ (deformación) y $\tfrac12(\pd_ju_i-\pd_iu_j)$ (rotación, C01). En una rotación rígida las capas no se deslizan entre sí y no puede haber rozamiento: $\tau_{ij}$ depende sólo de $e_{ij}$.</li>
+    <li><b>Lineal:</b> $\tau_{ij}=K_{ijmn}\,e_{mn}$. Es el primer término de un desarrollo, que alcanza para el agua y el aire.</li>
+    <li><b>Isótropo:</b> el fluido no tiene direcciones privilegiadas, así que $K_{ijmn}$ es un tensor isótropo de orden 4 (C00): $K_{ijmn}=\lambda\,\delta_{ij}\delta_{mn}+\mu\,\delta_{im}\delta_{jn}+\gamma\,\delta_{in}\delta_{jm}$.<span class="por">De 81 coeficientes quedan 3.</span></li>
+    <li>Como $e_{mn}$ es simétrico, $\mu\,e_{ij}+\gamma\,e_{ji}=(\mu+\gamma)e_{ij}$: sólo importa la suma, que se renombra $2\mu$. Queda $$\tau_{ij}=2\mu\,e_{ij}+\lambda\,e_{kk}\,\delta_{ij},\qquad e_{kk}=\nabla\cdot\vb u.$$<span class="por">Kundu llega a lo mismo exigiendo $\gamma=\mu$ por la simetría de $\tau_{ij}$.</span></li>
+    <li>Separando la parte de traza nula (forma de la teórica 31-10): $$\tau_{ij}=\mu\Big(\pd_iu_j+\pd_ju_i-\tfrac23\delta_{ij}\,\pd_ku_k\Big)+\mu'\,\delta_{ij}\,\pd_ku_k,\qquad \mu'=\lambda+\tfrac23\mu.$$ $\mu$ es la viscosidad (dinámica o de corte); $\mu'$, la segunda viscosidad o viscosidad volumétrica.</li>
+    <li><b>Significado de $\mu'$.</b> La traza: $\sigma_{kk}=-3p+3\mu'\nabla\cdot\vb u$. La presión mecánica (promedio de los esfuerzos normales) $\bar p=-\tfrac13\sigma_{kk}$ difiere de la termodinámica: $p-\bar p=\mu'\,\nabla\cdot\vb u$. Sólo importa en compresiones o expansiones muy rápidas; la <b>hipótesis de Stokes</b> $\mu'=0$ se justifica con la teoría cinética de los gases monoatómicos y alcanza en casi todas las aplicaciones (Kundu, §4.10). La termodinámica exige además $\mu'\ge0$.</li>
+  </ol>
+  <div class="ficha ecuacion"><span class="tipo">Fluido newtoniano incompresible</span>
+    <div class="resultado">$$\sigma_{ij}=-p\,\delta_{ij}+2\mu\,e_{ij}=-p\,\delta_{ij}+\mu\,(\pd_iu_j+\pd_ju_i)$$</div>
+    <p class="validez">Con $\nabla\cdot\vb u=0$ desaparecen $\lambda$ y $\mu'$, y $p$ es la presión mecánica. Para un flujo cortante $u(y)\uv x$: $\tau_{xy}=\mu\,\dd u/\dd y$, la ley de Newton de B.</p></div>
+  <p>Ojo con la versión abreviada $\tau_{ij}=\mu\,\pd u_i/\pd x_j$ que aparece en la práctica 09-11 (allí escrita $\sigma_{ij}=\eta\,\pd u_i/\pd x_j$): no es simétrica y da esfuerzo en una rotación rígida. Coincide con la correcta sólo en flujos cortantes simples como el de Couette, donde $\pd_iu_j$ con $i\ne j$ tiene un único término no nulo. En un problema general hay que usar la suma $\pd_iu_j+\pd_ju_i$.</p>
+
+  <h3 id="C3" data-corto="C3 Navier-Stokes">C3 · Ecuación de Navier-Stokes</h3>
+  <ol class="deduccion">
+    <li>Divergencia del esfuerzo viscoso con $\mu$, $\mu'$ constantes: $\pd_j\tau_{ij}=\mu\big(\pd_i\pd_ju_j+\pd_j\pd_ju_i-\tfrac23\pd_i\pd_ku_k\big)+\mu'\pd_i\pd_ku_k$.</li>
+    <li>Agrupando: $\pd_j\tau_{ij}=\mu\nabla^2u_i+\big(\tfrac{\mu}{3}+\mu'\big)\pd_i(\nabla\cdot\vb u)$.<span class="por">$\pd_i\pd_ju_j-\tfrac23\pd_i\pd_ku_k=\tfrac13\pd_i(\nabla\cdot\vb u)$.</span></li>
+    <li>En Cauchy, con $\pd_j(-p\,\delta_{ij})=-\pd_ip$:</li>
+  </ol>
+  <div class="ficha ecuacion"><span class="tipo">Navier-Stokes compresible</span>
+    <div class="resultado">$$\rho\Big(\frac{\pd\vb u}{\pd t}+(\vb u\cdot\nabla)\vb u\Big)=\vb f-\nabla p+\Big(\frac{\mu}{3}+\mu'\Big)\nabla(\nabla\cdot\vb u)+\mu\nabla^2\vb u$$</div>
+    <p class="validez">Fluido newtoniano e isótropo, $\mu$ y $\mu'$ uniformes. Se completa con continuidad y, si $\rho$ no es constante, con una ecuación de energía y una de estado (C16).</p></div>
+  <div class="ficha ecuacion"><span class="tipo">Navier-Stokes incompresible</span>
+    <div class="resultado">$$\frac{\pd\vb u}{\pd t}+(\vb u\cdot\nabla)\vb u=\frac{\vb f}{\rho}-\frac{\nabla p}{\rho}+\nu\nabla^2\vb u,\qquad\nabla\cdot\vb u=0,\qquad\nu=\frac{\mu}{\rho}$$</div>
+    <p class="validez">$\nabla\cdot\vb u=0$ y $\rho$ uniforme. Son cuatro ecuaciones para $\vb u$ y $p$. La presión no tiene ecuación de evolución propia: es la que hace falta para mantener $\nabla\cdot\vb u=0$.</p></div>
+  <ol class="deduccion" start="4">
+    <li><b>El término viscoso y la vorticidad.</b> Por la identidad de C00, $\nabla^2\vb u=\nabla(\nabla\cdot\vb u)-\nabla\times(\nabla\times\vb u)$. En flujo incompresible, $\mu\nabla^2\vb u=-\mu\nabla\times\boldsymbol\omega$.</li>
+    <li><b>Consecuencias.</b> (i) Un flujo irrotacional e incompresible tiene fuerza viscosa neta nula: el flujo potencial <b>es</b> solución de Navier-Stokes. Lo que no cumple es el no deslizamiento (C5). (ii) La fuerza viscosa también se anula con vorticidad uniforme (rotación rígida). El esfuerzo $\tau_{ij}$ puede no ser nulo aunque su divergencia lo sea: en un vórtice irrotacional hay rozamiento entre capas, pero las fuerzas sobre las dos caras de cada elemento se compensan (G2).</li>
+  </ol>
+
+  <h3 id="C4" data-corto="C4 Coordenadas cilíndricas">C4 · Navier-Stokes y deformación en coordenadas cilíndricas</h3>
+  <p>Muchos flujos viscosos (caños, cilindros que giran, vórtices) se escriben en $(r,\theta,z)$. Para flujo incompresible, con $\dfrac{\mathrm D}{\mathrm Dt}=\pd_t+u_r\pd_r+\dfrac{u_\theta}{r}\pd_\theta+u_z\pd_z$ y $\nabla^2=\dfrac1r\pd_r(r\,\pd_r)+\dfrac{1}{r^2}\pd_\theta^2+\pd_z^2$ el laplaciano escalar:</p>
+  <div class="ficha ecuacion"><span class="tipo">Componentes de Navier-Stokes (incompresible)</span>
+    <div class="resultado">$$\begin{aligned}
+    r:&amp;\quad\rho\Big(\frac{\mathrm Du_r}{\mathrm Dt}-\frac{u_\theta^2}{r}\Big)=f_r-\pd_rp+\mu\Big(\nabla^2u_r-\frac{u_r}{r^2}-\frac{2}{r^2}\pd_\theta u_\theta\Big)\\
+    \theta:&amp;\quad\rho\Big(\frac{\mathrm Du_\theta}{\mathrm Dt}+\frac{u_ru_\theta}{r}\Big)=f_\theta-\frac1r\pd_\theta p+\mu\Big(\nabla^2u_\theta-\frac{u_\theta}{r^2}+\frac{2}{r^2}\pd_\theta u_r\Big)\\
+    z:&amp;\quad\rho\,\frac{\mathrm Du_z}{\mathrm Dt}=f_z-\pd_zp+\mu\nabla^2u_z
+    \end{aligned}$$</div>
+    <p class="validez">Los términos $-u_\theta^2/r$ y $u_ru_\theta/r$ vienen de que $\uv r$ y $\uv\theta$ giran al moverse; los términos extra del laplaciano, de lo mismo aplicado a $\nabla^2$ de un vector (C00). Verificados con un campo de prueba (SymPy).</p></div>
+  <div class="ficha ecuacion"><span class="tipo">Tasa de deformación en cilíndricas</span>
+    <div class="resultado">$$e_{rr}=\pd_ru_r,\quad e_{\theta\theta}=\frac1r\pd_\theta u_\theta+\frac{u_r}{r},\quad e_{zz}=\pd_zu_z,\quad e_{r\theta}=\frac12\Big[r\,\pd_r\Big(\frac{u_\theta}{r}\Big)+\frac1r\pd_\theta u_r\Big],$$
+    $$e_{rz}=\frac12\big(\pd_zu_r+\pd_ru_z\big),\qquad e_{\theta z}=\frac12\Big(\pd_zu_\theta+\frac1r\pd_\theta u_z\Big),\qquad \tau_{ij}=2\mu\,e_{ij}.$$</div>
+    <p class="validez">Notar $e_{r\theta}$: para $u_\theta=\Omega r$ (rotación rígida) da $0$, como debe; un $\tfrac12\pd_ru_\theta$ ingenuo daría $\Omega/2$.</p></div>
+
+  <h3 id="C5" data-corto="C5 Condiciones de contorno">C5 · Condiciones de contorno</h3>
+  <ol class="deduccion">
+    <li><b>Pared sólida</b> en reposo: $\vb u=0$. Es la condición ideal $\vb u\cdot\uv n=0$ más la de no deslizamiento $\vb u\times\uv n=0$ (teórica 31-10).</li>
+    <li><b>Pared que se mueve</b> con velocidad $\vb U_c$: $\vb u=\vb U_c$ sobre ella.</li>
+    <li><b>Interfaz entre dos fluidos</b> (sin tensión superficial): continuidad de la velocidad, $\vb u_1=\vb u_2$, y de la tracción, $\sigma^{(1)}_{ij}n_j=\sigma^{(2)}_{ij}n_j$. En un flujo paralelo $u(y)\uv x$ con interfaz $y=h$: $u_1=u_2$, $p_1=p_2$ y $\mu_1u_1'=\mu_2u_2'$ (práctica 09-11, problema 3).</li>
+    <li><b>Superficie libre</b> en contacto con aire en reposo a presión $p_0$: tracción del aire $-p_0\uv n$, y como $\mu_{\text{aire}}\ll\mu_{\text{líquido}}$, el esfuerzo tangencial del líquido es nulo. Para $u(y)\uv x$ con superficie $y=h$: $u'(h)=0$ y $p(h)=p_0$.</li>
+    <li><b>Lejos</b> de los cuerpos: $\vb u\to\vb U_\infty$, o acotada.</li>
+    <li><b>Por qué hacen falta más condiciones.</b> Euler es de primer orden en las derivadas espaciales de $\vb u$ y sólo admite $\vb u\cdot\uv n$ en la pared. El término $\nu\nabla^2\vb u$ sube el orden a dos y exige la velocidad completa. Al hacer $\nu\to0$ la ecuación baja de orden y una condición sobra: es el origen de la capa límite (C13).</li>
+  </ol>
+
+  <h3 id="C6" data-corto="C6 Adimensionalización y Re">C6 · Adimensionalización y número de Reynolds</h3>
+  <ol class="deduccion">
+    <li>Escalas (teórica 31-10): $\vb u=U_0\vb u'$, $\vb r=L_0\vb r'$, $t=(L_0/U_0)\,t'$, $p=\rho_0U_0^2\,p'$, $\rho=\rho_0\rho'$. Navier-Stokes incompresible sin fuerzas externas: $\rho\,\dfrac{\mathrm D\vb u}{\mathrm Dt}=-\nabla p+\mu\nabla^2\vb u$.</li>
+    <li>Cada término: $\rho_0\dfrac{U_0^2}{L_0}\rho'\dfrac{\mathrm D\vb u'}{\mathrm Dt'}=-\dfrac{\rho_0U_0^2}{L_0}\nabla'p'+\dfrac{\mu U_0}{L_0^2}\nabla'^2\vb u'$.</li>
+    <li>Dividiendo por $\rho_0U_0^2/L_0$: $$\rho'\frac{\mathrm D\vb u'}{\mathrm Dt'}=-\nabla'p'+\frac{1}{\mathrm{Re}}\nabla'^2\vb u',\qquad\mathrm{Re}=\frac{\rho_0U_0L_0}{\mu}=\frac{U_0L_0}{\nu}.$$ El único parámetro es $\mathrm{Re}$: flujos con la misma geometría (adimensional) y el mismo $\mathrm{Re}$ son el mismo flujo.</li>
+    <li><b>Con gravedad</b>, $\vb f=\rho\vb g$ agrega $\dfrac{gL_0}{U_0^2}\rho'\uv g=\dfrac{1}{\mathrm{Fr}^2}\rho'\uv g$, con $\mathrm{Fr}=U_0/\sqrt{gL_0}$ (número de Froude). <b>Con un tiempo externo</b> $T$ (una oscilación) aparece $\mathrm{St}=L_0/(U_0T)$ delante de $\pd_{t'}$ (Strouhal). Se usan en C12 y en el problema 7 de la Guía 4.</li>
+    <li><b>$\mathrm{Re}\gg1$.</b> El término viscoso parece despreciable y queda Euler. Pero desaparece la derivada de mayor orden: Euler no puede cumplir el no deslizamiento. Cerca de las paredes hay capas delgadas donde los gradientes son tan grandes que la viscosidad sigue importando (C13).</li>
+    <li><b>$\mathrm{Re}\ll1$.</b> La escala $\rho U_0^2$ de la presión ya no sirve: la presión equilibra a la viscosidad, $p\sim\mu U_0/L_0$. Reescalando, $\mathrm{Re}\,\dfrac{\mathrm D\vb u'}{\mathrm Dt'}=-\nabla'p'+\nabla'^2\vb u'$, y para $\mathrm{Re}\to0$ queda la ecuación de Stokes $0=-\nabla p+\mu\nabla^2\vb u$, lineal (C12, arrastre de una esfera).</li>
+  </ol>
+
+  <h3 id="C7" data-corto="C7 Energía y disipación">C7 · Energía cinética y disipación viscosa</h3>
+  <p>Hipótesis: flujo incompresible, $\rho$ uniforme, volumen $V$ fijo con borde $S$ y normal exterior $\uv n$.</p>
+  <ol class="deduccion">
+    <li>Se multiplica Navier-Stokes por $u_i$ y se integra en $V$ (teórica 31-10): $\displaystyle\int_V\rho\,u_i(\pd_tu_i+u_j\pd_ju_i)\,\dd^3r=\int_V u_i\big(f_i-\pd_ip+\mu\,\pd_j\pd_ju_i\big)\,\dd^3r$.</li>
+    <li>$\rho u_i\pd_tu_i=\pd_t(\tfrac12\rho u^2)$: el primer término es $\dfrac{\dd E}{\dd t}$, con $E=\displaystyle\int_V\tfrac12\rho u^2\,\dd^3r$.</li>
+    <li>Convectivo y presión, con $\nabla\cdot\vb u=0$ y Gauss: $-\displaystyle\int_V\big(\rho u_iu_j\pd_ju_i+u_i\pd_ip\big)\dd^3r=-\oint_S\Big(\tfrac12\rho u^2+p\Big)\vb u\cdot\uv n\,\dd S$. Es la energía que entra o sale con el fluido y el trabajo de la presión en el borde; nulo si $\vb u\cdot\uv n=0$ en $S$.</li>
+    <li>Término viscoso. Con $\pd_ju_j=0$: $u_i\pd_j\pd_ju_i=\pd_j\big[u_i(\pd_ju_i+\pd_iu_j)\big]-\tfrac12(\pd_ju_i+\pd_iu_j)^2$.<span class="por">Se suma y resta $\pd_j(u_i\pd_iu_j)=\pd_ju_i\,\pd_iu_j$, y $\pd_ju_i\pd_ju_i+\pd_ju_i\pd_iu_j=\tfrac12(\pd_ju_i+\pd_iu_j)^2$. Es el paso central de la teórica 31-10.</span></li>
+    <li>Multiplicando por $\mu$: $\mu\,u_i\nabla^2u_i=\pd_j(u_i\tau_{ij})-\Phi$, con $$\Phi=\frac{\mu}{2}(\pd_ju_i+\pd_iu_j)^2=2\mu\,e_{ij}e_{ij}\ \ge0.$$</li>
+  </ol>
+  <div class="ficha ecuacion"><span class="tipo">Balance de energía cinética</span>
+    <div class="resultado">$$\frac{\dd E}{\dd t}=\int_V\vb u\cdot\vb f\,\dd^3r-\oint_S\Big(\tfrac12\rho u^2+p\Big)\vb u\cdot\uv n\,\dd S+\oint_S u_i\tau_{ij}n_j\,\dd S-\int_V\Phi\,\dd^3r$$</div>
+    <p class="validez">Términos: potencia de las fuerzas de volumen; flujo de energía y trabajo de la presión en el borde; trabajo de los esfuerzos viscosos en el borde; disipación. Si el borde es una pared en reposo, los dos de superficie se anulan y queda el resultado de la teórica: $\dd E/\dd t=\int\vb u\cdot\vb f-\int\Phi$.</p></div>
+  <ol class="deduccion" start="6">
+    <li>$\Phi$ es una suma de cuadrados: la viscosidad <b>siempre</b> resta energía cinética, y sólo deja de hacerlo donde $e_{ij}=0$ (traslación o rotación rígida).</li>
+    <li>La energía no se pierde: pasa a energía interna. En Kundu (§4.13) $\Phi$ aparece con signo opuesto en la ecuación de energía interna (C16).</li>
+    <li>Si una pared se mueve (Couette, un cilindro que gira), el tercer término es la potencia que entrega la pared, y en régimen estacionario es igual a la disipación total (G1, G3).</li>
+  </ol>
+
+  <h3 id="C8" data-corto="C8 Vorticidad">C8 · La vorticidad con viscosidad (adelanto de C13)</h3>
+  <p>Tomando el rotor de Navier-Stokes incompresible con $\vb f/\rho=-\nabla\Pi$ conservativa, como en C02 para Euler: $$\frac{\pd\boldsymbol\omega}{\pd t}+(\vb u\cdot\nabla)\boldsymbol\omega=(\boldsymbol\omega\cdot\nabla)\vb u+\nu\nabla^2\boldsymbol\omega.$$ La vorticidad, además de transportarse y estirarse, <b>difunde</b> con difusividad $\nu$. El teorema de Kelvin deja de valer: $\dfrac{\dd\Gamma}{\dd t}=\nu\oint\nabla^2\vb u\cdot\dd\vb l$ sobre un circuito material. La vorticidad nace en las paredes (donde el no deslizamiento crea gradientes) y se difunde hacia adentro: es el tema de C13 y de los problemas 8 y 9 de la Guía 4.</p>
+</section>
+
+<!-- ============================ D ============================ -->
+<section class="sec" id="D" data-letra="D" data-titulo="Caja de herramientas" data-subindice="no">
+  <span class="rot">D · Caja de herramientas</span>
+  <h2>Caja de herramientas</h2>
+  <p>Las técnicas que se repiten en los problemas de flujos viscosos, cada una con un ejemplo físico.</p>
+  <div class="ficha mate"><span class="tipo">H1 · La tracción con su signo</span>
+    <p>$t_i=\sigma_{ij}n_j$ es la fuerza por unidad de área que hace el medio <b>hacia el que apunta</b> $\uv n$ sobre la superficie. Para la fuerza del fluido sobre una pared, $\uv n$ sale de la pared y apunta hacia el fluido. Para la fuerza de la pared sobre el fluido, se cambia el signo (acción y reacción).</p>
+    <p><b>Ejemplo:</b> en el flujo de Couette $u=Uy/d$, el piso ($y=0$) tiene $\uv n=\uv y$ y recibe $\vb t=(\tau_{xy},\sigma_{yy})=(\mu U/d,-p)$: el fluido lo arrastra hacia adelante y lo aprieta hacia abajo. La placa de arriba tiene $\uv n=-\uv y$ y recibe $(-\mu U/d,\,p)$: el fluido la frena. Es lo que escribe la práctica 09-11 como $\vb T=-\sigma\cdot(-\uv y)$ en $y=0$.</p></div>
+  <div class="ficha mate"><span class="tipo">H2 · Simplificar Navier-Stokes con las simetrías</span>
+    <p>Antes de escribir componentes, decidir de qué variables depende cada cosa. Una placa infinita en $x$ y $z$ hace que nada dependa de $x$ ni de $z$ (salvo, quizás, la presión, que puede tener un gradiente uniforme impuesto). Con $\vb u=u(y)\uv x$: $\nabla\cdot\vb u=\pd_xu=0$ automáticamente, y $(\vb u\cdot\nabla)\vb u=u\,\pd_x(u\uv x)=0$. Navier-Stokes se vuelve lineal.</p>
+    <p><b>Ejemplo:</b> problema 1 de la Guía 4: con $\vb v=v_x(y)\uv x$ el término convectivo es idénticamente nulo, y la componente $x$ queda $0=-\pd_xp+\mu v_x''$ (G1).</p></div>
+  <div class="ficha mate"><span class="tipo">H3 · Las dos EDO de los flujos simples</span>
+    <p>(a) $u''=c$ da $u=\tfrac{c}{2}y^2+Ay+B$. (b) $f''+\dfrac{f'}{r}-\dfrac{f}{r^2}=0$ (componente $\theta$ con $u_\theta=f(r)$) es de Euler: con $f=r^n$, $n^2=1$, y $f=Ar+\dfrac Br$. Las constantes salen de las condiciones de contorno (C5).</p>
+    <p><b>Ejemplo:</b> en (b), $Ar$ es rotación rígida y $B/r$ un vórtice irrotacional: los dos son soluciones exactas de Navier-Stokes, y su suma describe el agua entre dos cilindros que giran (C11, I5).</p></div>
+  <div class="ficha mate"><span class="tipo">H4 · Órdenes de magnitud</span>
+    <p>Una derivada se estima como la variación de la magnitud sobre la distancia en que varía: $\pd u/\pd y\sim U/L$, $\nabla^2u\sim U/L^2$. Un proceso difusivo con coeficiente $\nu$ recorre $L$ en un tiempo $\sim L^2/\nu$; el flujo lo recorre en $L/U$. El cociente de los dos tiempos es $\mathrm{Re}$.</p>
+    <p><b>Ejemplo:</b> en una taza ($L=3$ cm) el agua necesita $L^2/\nu\approx900$ s para que la viscosidad «llegue» de la pared al centro: el café no se frena por viscosidad pura en minutos; lo frenan sobre todo la capa límite del fondo y la circulación secundaria que induce, que tienen escalas más cortas.</p></div>
+  <div class="ficha mate"><span class="tipo">H5 · Integrar la disipación</span>
+    <p>$\Phi=2\mu e_{ij}e_{ij}$ suma los nueve términos: los diagonales una vez y cada par $e_{ij}=e_{ji}$ dos veces. Para $u(y)\uv x$: $\Phi=\mu\,u'^2$. Para $u_\theta(r)$: $\Phi=\mu\Big[r\dfrac{\dd}{\dd r}\Big(\dfrac{u_\theta}{r}\Big)\Big]^2$, y en el plano $\dd A=2\pi r\,\dd r$.</p>
+    <p><b>Ejemplo:</b> vórtice $u_\theta=\Gamma/(2\pi r)$: $r(u_\theta/r)'=-\Gamma/(\pi r^2)$, $\Phi=\mu\Gamma^2/(\pi^2r^4)$, y la disipación entre $a$ y $\infty$ por unidad de longitud es $\mu\Gamma^2/(\pi a^2)$: finita, toda concentrada cerca del núcleo (G3).</p></div>
+  <div class="ficha mate"><span class="tipo">H6 · ¿Hay fuerza viscosa neta?</span>
+    <p>En flujo incompresible $\pd_j\tau_{ij}=\mu\nabla^2u_i=-\mu(\nabla\times\boldsymbol\omega)_i$. Si $\boldsymbol\omega$ es uniforme (en particular cero) no hay fuerza viscosa neta, aunque $\tau_{ij}\ne0$. Conviene calcular $\boldsymbol\omega$ antes que el laplaciano.</p>
+    <p><b>Ejemplo:</b> el flujo de punto de estancamiento $\vb u=(\alpha x,-\alpha y)$ tiene $\tau_{xx}=2\mu\alpha\ne0$ y disipa energía, pero $\boldsymbol\omega=0$: la viscosidad no cambia su dinámica, que es la de Euler (G2).</p></div>
+  <div class="ficha mate"><span class="tipo">H7 · Adimensionalizar</span>
+    <p>(1) Elegir escalas de las variables independientes ($L$, $T$) y dependientes ($U$, $P$). (2) Sustituir y dividir por el coeficiente de un término de referencia. (3) Los números que quedan delante de los demás términos son los parámetros adimensionales. La escala de presión no es fija: se elige para que la presión equilibre al término dominante ($\rho U^2$ si domina la inercia, $\mu U/L$ si domina la viscosidad).</p>
+    <p><b>Ejemplo:</b> una película que baja por un plano inclinado (Guía 4, problema 2) tiene escala de presión $\rho gh$ y de velocidad $gh^2/\nu$ (C11): la velocidad no es un dato, sale del equilibrio entre gravedad y viscosidad.</p></div>
+</section>
+
+<!-- ============================ E ============================ -->
+<section class="sec" id="E" data-letra="E" data-titulo="Interpretación y tabla" data-subindice="no">
+  <span class="rot">E · Interpretación</span>
+  <h2>Interpretación física y tablas de referencia</h2>
+  <p>Navier-Stokes dice lo mismo que Euler más una cosa: el impulso difunde desde donde hay más hacia donde hay menos, con difusividad $\nu$. Las capas rápidas arrastran a las lentas, las paredes frenan al fluido vecino, y cada vez que el fluido se deforma una parte de su energía mecánica se vuelve calor. Qué tan importante es todo eso lo dice $\mathrm{Re}$: es el cociente entre el tiempo que tarda la viscosidad en atravesar el flujo ($L^2/\nu$) y el que tarda el propio flujo ($L/U$).</p>
+  <div class="tabla stack"><table>
+    <thead><tr><th>Magnitud</th><th>Expresión</th><th>Unidades SI</th><th>Dónde</th></tr></thead><tbody>
+    <tr><td data-l="Magnitud">Esfuerzo total</td><td data-l="Expresión">$\sigma_{ij}=-p\,\delta_{ij}+\tau_{ij}$</td><td data-l="Unidades SI">Pa</td><td data-l="Dónde">C1</td></tr>
+    <tr><td data-l="Magnitud">Esfuerzo viscoso (newtoniano)</td><td data-l="Expresión">$\tau_{ij}=\mu(\pd_iu_j+\pd_ju_i-\tfrac23\delta_{ij}\nabla\cdot\vb u)+\mu'\delta_{ij}\nabla\cdot\vb u$</td><td data-l="Unidades SI">Pa</td><td data-l="Dónde">C2</td></tr>
+    <tr><td data-l="Magnitud">Ídem, incompresible</td><td data-l="Expresión">$\tau_{ij}=2\mu\,e_{ij}$</td><td data-l="Unidades SI">Pa</td><td data-l="Dónde">C2</td></tr>
+    <tr><td data-l="Magnitud">Fuerza viscosa por unidad de volumen</td><td data-l="Expresión">$\mu\nabla^2\vb u=-\mu\nabla\times\boldsymbol\omega$ (incompresible)</td><td data-l="Unidades SI">N/m³</td><td data-l="Dónde">C3, H6</td></tr>
+    <tr><td data-l="Magnitud">Navier-Stokes incompresible</td><td data-l="Expresión">$\pd_t\vb u+(\vb u\cdot\nabla)\vb u=\vb f/\rho-\nabla p/\rho+\nu\nabla^2\vb u$</td><td data-l="Unidades SI">m/s²</td><td data-l="Dónde">C3</td></tr>
+    <tr><td data-l="Magnitud">Condición en una pared</td><td data-l="Expresión">$\vb u=\vb U_{\text{pared}}$</td><td data-l="Unidades SI">—</td><td data-l="Dónde">C5</td></tr>
+    <tr><td data-l="Magnitud">Número de Reynolds</td><td data-l="Expresión">$\mathrm{Re}=UL/\nu$</td><td data-l="Unidades SI">adimensional</td><td data-l="Dónde">C6</td></tr>
+    <tr><td data-l="Magnitud">Disipación por unidad de volumen</td><td data-l="Expresión">$\Phi=2\mu\,e_{ij}e_{ij}=\tfrac{\mu}{2}(\pd_ju_i+\pd_iu_j)^2$</td><td data-l="Unidades SI">W/m³</td><td data-l="Dónde">C7</td></tr>
+    <tr><td data-l="Magnitud">Tiempo de difusión viscosa</td><td data-l="Expresión">$t_\nu\sim L^2/\nu$</td><td data-l="Unidades SI">s</td><td data-l="Dónde">B, H4</td></tr>
+  </tbody></table></div>
+
+  <h3 id="E-prop" data-corto="Viscosidades">Viscosidad del agua y del aire</h3>
+  <div class="tabla stack"><table>
+    <thead><tr><th>Fluido</th><th>$T$ (°C)</th><th>$\rho$ (kg/m³)</th><th>$\mu$ (Pa·s)</th><th>$\nu$ (m²/s)</th></tr></thead><tbody>
+    <tr><td data-l="Fluido">Agua</td><td data-l="$T$ (°C)">0</td><td data-l="$\rho$ (kg/m³)">1000</td><td data-l="$\mu$ (Pa·s)">$1{,}79\times10^{-3}$</td><td data-l="$\nu$ (m²/s)">$1{,}79\times10^{-6}$</td></tr>
+    <tr><td data-l="Fluido">Agua</td><td data-l="$T$ (°C)">20</td><td data-l="$\rho$ (kg/m³)">997</td><td data-l="$\mu$ (Pa·s)">$1{,}00\times10^{-3}$</td><td data-l="$\nu$ (m²/s)">$1{,}01\times10^{-6}$</td></tr>
+    <tr><td data-l="Fluido">Agua</td><td data-l="$T$ (°C)">50</td><td data-l="$\rho$ (kg/m³)">988</td><td data-l="$\mu$ (Pa·s)">$0{,}55\times10^{-3}$</td><td data-l="$\nu$ (m²/s)">$0{,}56\times10^{-6}$</td></tr>
+    <tr><td data-l="Fluido">Aire seco, 1 atm</td><td data-l="$T$ (°C)">0</td><td data-l="$\rho$ (kg/m³)">1,29</td><td data-l="$\mu$ (Pa·s)">$1{,}71\times10^{-5}$</td><td data-l="$\nu$ (m²/s)">$1{,}33\times10^{-5}$</td></tr>
+    <tr><td data-l="Fluido">Aire seco, 1 atm</td><td data-l="$T$ (°C)">20</td><td data-l="$\rho$ (kg/m³)">1,20</td><td data-l="$\mu$ (Pa·s)">$1{,}81\times10^{-5}$</td><td data-l="$\nu$ (m²/s)">$1{,}50\times10^{-5}$</td></tr>
+    <tr><td data-l="Fluido">Aire seco, 1 atm</td><td data-l="$T$ (°C)">100</td><td data-l="$\rho$ (kg/m³)">0,95</td><td data-l="$\mu$ (Pa·s)">$2{,}17\times10^{-5}$</td><td data-l="$\nu$ (m²/s)">$2{,}29\times10^{-5}$</td></tr>
+  </tbody></table></div>
+  <p class="fuente">Kundu y Cohen (3.ª ed.), apéndice A2 y A3. La viscosidad del agua baja con la temperatura y la del aire sube (B). El aire tiene $\mu$ 55 veces menor que el agua pero $\nu$ 15 veces mayor: es menos «pegajoso» pero difunde mejor su impulso, porque es mucho más liviano. La teórica 31-10 da los órdenes de magnitud $\mu\approx10^{-3}$ (agua, «1 cP»), $10^{-5}$ (aire) y $80\times10^{-3}$ Pa·s (aceite); 1 poise (P) $=0{,}1$ Pa·s.</p>
+
+  <h3 id="E-re" data-corto="Reynolds típicos">Números de Reynolds típicos</h3>
+  <div class="tabla stack"><table>
+    <thead><tr><th>Situación</th><th>$U$, $L$, $\nu$</th><th>$\mathrm{Re}$</th><th>Régimen</th></tr></thead><tbody>
+    <tr><td data-l="Situación">Bacteria nadando (teórica 31-10)</td><td data-l="$U$, $L$, $\nu$">$10^{-5}$ m/s, $10^{-6}$ m, agua</td><td data-l="$\mathrm{Re}$">$10^{-5}$</td><td data-l="Régimen">Stokes: sin inercia</td></tr>
+    <tr><td data-l="Situación">Capilar sanguíneo (I7, datos supuestos)</td><td data-l="$U$, $L$, $\nu$">$10^{-3}$ m/s, $8\times10^{-6}$ m, $3{,}5\times10^{-6}$ m²/s</td><td data-l="$\mathrm{Re}$">$2\times10^{-3}$</td><td data-l="Régimen">Stokes</td></tr>
+    <tr><td data-l="Situación">Película en un cojinete (G4)</td><td data-l="$U$, $L$, $\nu$">5 m/s, $10^{-4}$ m, $1{,}1\times10^{-4}$ m²/s</td><td data-l="$\mathrm{Re}$">$4{,}5$</td><td data-l="Régimen">Laminar, inercia despreciable</td></tr>
+    <tr><td data-l="Situación">Aorta (I7, datos supuestos)</td><td data-l="$U$, $L$, $\nu$">0,3 m/s, 2,5 cm, $3{,}5\times10^{-6}$ m²/s</td><td data-l="$\mathrm{Re}$">$2\times10^3$</td><td data-l="Régimen">Cerca de la transición</td></tr>
+    <tr><td data-l="Situación">Nadador (teórica 31-10)</td><td data-l="$U$, $L$, $\nu$">1 m/s, 1 m, agua</td><td data-l="$\mathrm{Re}$">$10^6$</td><td data-l="Régimen">Turbulento; viscosidad sólo en capas delgadas</td></tr>
+    <tr><td data-l="Situación">Ala de avión (I7, datos supuestos)</td><td data-l="$U$, $L$, $\nu$">250 m/s, 5 m, $3\times10^{-5}$ m²/s</td><td data-l="$\mathrm{Re}$">$4\times10^7$</td><td data-l="Régimen">Euler fuera de capas límite delgadas</td></tr>
+  </tbody></table></div>
+  <div class="ficha aviso"><span class="tipo">Qué no dice $\mathrm{Re}$ por sí solo</span><p>Dónde está la transición a la turbulencia. Depende de la geometría y de las perturbaciones: en un caño liso suele ocurrir hacia $\mathrm{Re}=UD/\nu\approx2000$, pero con cuidado se mantiene laminar mucho más arriba. Tampoco elige bien $L$ por vos: en una capa delgada de espesor $h$ sobre una placa de largo $L$, la escala que mide la importancia de la viscosidad puede ser $h$, no $L$ (H7, G4).</p></div>
+</section>
+
+<!-- ============================ F ============================ -->
+<section class="sec" id="F" data-letra="F" data-titulo="Método de resolución">
+  <span class="rot">F · Método sistemático</span>
+  <h2>Método sistemático de resolución</h2>
+  <h3 id="F-14" data-corto="Los 14 pasos">Los 14 pasos, adaptados a flujos viscosos</h3>
+  <div class="tabla stack"><table>
+    <thead><tr><th>#</th><th>Paso</th><th>En flujos viscosos</th></tr></thead><tbody>
+    <tr><td data-l="#">1</td><td data-l="Paso">Leer y reformular</td><td data-l="En flujos viscosos">¿Se da el campo de velocidades o hay que encontrarlo? ¿Se pide un esfuerzo, una fuerza, una potencia, una escala?</td></tr>
+    <tr><td data-l="#">2</td><td data-l="Paso">Identificar la familia</td><td data-l="En flujos viscosos">Una de las cinco de abajo.</td></tr>
+    <tr><td data-l="#">3</td><td data-l="Paso">Datos</td><td data-l="En flujos viscosos">$\mu$ o $\nu$, $\rho$, geometría, velocidades de las paredes, gradientes de presión impuestos, $g$.</td></tr>
+    <tr><td data-l="#">4</td><td data-l="Paso">Incógnitas</td><td data-l="En flujos viscosos">$\vb u$, $p$; o $\tau_{ij}$, tracciones, fuerzas, momentos, $\Phi$; o $\mathrm{Re}$ y escalas.</td></tr>
+    <tr><td data-l="#">5</td><td data-l="Paso">Diagrama</td><td data-l="En flujos viscosos">Paredes y su movimiento, ejes, normales a cada superficie (H1), perfil de velocidad esperado.</td></tr>
+    <tr><td data-l="#">6</td><td data-l="Paso">Hipótesis</td><td data-l="En flujos viscosos">Newtoniano, incompresible, estacionario, laminar; simetrías (H2): de qué variables depende cada componente.</td></tr>
+    <tr><td data-l="#">7</td><td data-l="Paso">Elegir el modelo</td><td data-l="En flujos viscosos">Navier-Stokes completo, Stokes ($\mathrm{Re}\ll1$) o Euler más capas límite ($\mathrm{Re}\gg1$); coordenadas que sigan la geometría.</td></tr>
+    <tr><td data-l="#">8</td><td data-l="Paso">Ecuaciones</td><td data-l="En flujos viscosos">Continuidad y las componentes de Navier-Stokes que sobreviven (C3, C4).</td></tr>
+    <tr><td data-l="#">9</td><td data-l="Paso">Condiciones de contorno</td><td data-l="En flujos viscosos">No deslizamiento, interfaces, superficie libre, comportamiento lejano (C5).</td></tr>
+    <tr><td data-l="#">10</td><td data-l="Paso">Resolución</td><td data-l="En flujos viscosos">Integrar las EDO (H3); con $\vb u$, calcular $p$, $e_{ij}$, $\tau_{ij}$, tracciones (H1), $\Phi$ (H5).</td></tr>
+    <tr><td data-l="#">11</td><td data-l="Paso">Verificación de las ecuaciones</td><td data-l="En flujos viscosos">Volver a meter la solución en continuidad, Navier-Stokes y cada condición de contorno.</td></tr>
+    <tr><td data-l="#">12</td><td data-l="Paso">Verificación dimensional</td><td data-l="En flujos viscosos">$[\mu U/d]=$ Pa, $[\mu\Omega a^2]=$ N·m/m, $[\Phi]=$ W/m³.</td></tr>
+    <tr><td data-l="#">13</td><td data-l="Paso">Casos límite y balances</td><td data-l="En flujos viscosos">$\mu\to0$, paredes quietas, $\mathrm{Re}$ calculado a posteriori (¿es laminar?), balance de fuerzas sobre una capa, balance de energía (potencia entregada = disipada).</td></tr>
+    <tr><td data-l="#">14</td><td data-l="Paso">Interpretación física</td><td data-l="En flujos viscosos">¿Quién arrastra a quién? ¿Dónde se disipa la energía? ¿Qué pasaría con más viscosidad?</td></tr>
+  </tbody></table></div>
+
+  <h3 id="F-fam" data-corto="Familias y árbol">Familias de problemas y árbol de decisión</h3>
+  <div class="tabla stack"><table>
+    <thead><tr><th>Familia</th><th>Reconocimiento</th><th>Herramienta principal</th><th>Ejemplos</th></tr></thead><tbody>
+    <tr><td data-l="Familia">V1 · Esfuerzos de un campo dado</td><td data-l="Reconocimiento">Se da $\vb u$; se pide $\tau_{ij}$, la tracción o la fuerza sobre una superficie</td><td data-l="Herramienta principal">C2, H1</td><td data-l="Ejemplos">G1, G2, H2, I3, I4</td></tr>
+    <tr><td data-l="Familia">V2 · Verificar una solución de Navier-Stokes</td><td data-l="Reconocimiento">Se da $\vb u$; se pregunta si es solución, qué presión la sostiene, qué condiciones cumple</td><td data-l="Herramienta principal">C3, H6</td><td data-l="Ejemplos">G2, H2, I5</td></tr>
+    <tr><td data-l="Familia">V3 · Flujo simple con simetría</td><td data-l="Reconocimiento">Placas o cilindros infinitos, flujo paralelo o circular</td><td data-l="Herramienta principal">H2, H3, C5</td><td data-l="Ejemplos">G1, G3, H1, I8 (C11)</td></tr>
+    <tr><td data-l="Familia">V4 · Energía y disipación</td><td data-l="Reconocimiento">Potencia, calentamiento, balance de energía</td><td data-l="Herramienta principal">C7, H5</td><td data-l="Ejemplos">G1, G3, G4, I6</td></tr>
+    <tr><td data-l="Familia">V5 · Escalas y Reynolds</td><td data-l="Reconocimiento">Estimar, comparar términos, decidir el régimen</td><td data-l="Herramienta principal">C6, H4, H7</td><td data-l="Ejemplos">G4, G5, I2, I7</td></tr>
+  </tbody></table></div>
+  <ul class="arbol">
+    <li><span class="q">¿Te dan el campo de velocidades?</span>
+      <ul>
+        <li><span class="r">Sí →</span> ¿piden esfuerzos o fuerzas? V1: $e_{ij}$, $\tau_{ij}$, $\sigma_{ij}n_j$ con la normal correcta. ¿Piden si es solución o la presión? V2: calcular $\boldsymbol\omega$ y $\nabla^2\vb u$, despejar $\nabla p$ e integrar; revisar las condiciones de contorno.</li>
+        <li><span class="r">No →</span> ¿la geometría es infinita en una o dos direcciones?
+          <ul>
+            <li><span class="r">Sí →</span> V3: proponer $u(y)\uv x$ o $u_\theta(r)\uv\theta$, reducir a una EDO, aplicar C5.</li>
+            <li><span class="r">No →</span> V5: estimar $\mathrm{Re}$ y elegir modelo (Stokes, Euler con capa límite); en general no hay solución cerrada.</li>
+          </ul></li>
+      </ul></li>
+    <li><span class="q">¿Piden potencia, calor o pérdida de energía?</span> V4: $\int\Phi$, o la potencia de las paredes móviles; en régimen son iguales.</li>
+  </ul>
+</section>
+
+<!-- ============================ G ============================ -->
+<section class="sec" id="G" data-letra="G" data-titulo="Problemas resueltos">
+  <span class="rot">G · Problemas resueltos</span>
+  <h2>Problemas resueltos</h2>
+  <p>El problema 1 (i) de la Guía 4 de Dmitruk, resuelto también en la práctica 09-11, y cuatro problemas propios que ejercitan lo que la guía da por sabido: esfuerzos de un campo dado, un flujo circular, la disipación y las escalas. Intentá cada uno antes de abrir la resolución.</p>
+
+  <article class="problema" id="G1">
+    <header><h3 id="G1-t" data-corto="G1 Flujo de Couette">G1 · Flujo de Couette: perfil, esfuerzos y energía</h3><span class="nivel">Nivel 1</span><span class="fuente">Guía 4 de Dmitruk (2C 2026), problema 1 (i), enunciado parafraseado; resuelto en la práctica 09-11 (Pugliese) como «problema 1». El inciso (c) es propio.</span></header>
+    <div class="cuerpo">
+      <div class="campo"><span class="et">Enunciado</span><div>(a) Mostrar que en un flujo estacionario $\vb v=v_x(y)\uv x$ el término $(\vb v\cdot\nabla)\vb v$ es nulo. (b) Hallar el campo de velocidades entre dos placas paralelas infinitas separadas una distancia $d$, la de abajo fija y la de arriba moviéndose con velocidad $U\uv x$, sin gradiente de presión impuesto, y calcular el esfuerzo viscoso sobre los contornos sólidos. (c) Calcular la fuerza por unidad de área necesaria para mover la placa y verificar que su potencia es igual a la disipación en el fluido.</div></div>
+      <div class="campo"><span class="et">Datos e incógnitas</span><div>Datos: $d$, $U$, $\mu$, $\rho$. Incógnitas: $v_x(y)$, $p$, la tracción sobre cada placa, la fuerza por unidad de área, la potencia y $\int\Phi$.</div></div>
+      <div class="campo"><span class="et">Familia y modelo</span><div>V3 (flujo simple) con V1 (esfuerzos) y V4 (energía). Navier-Stokes incompresible.</div></div>
+      <div class="campo"><span class="et">Hipótesis</span><div>Newtoniano, incompresible, estacionario, laminar; placas infinitas en $x$ y $z$; sin gravedad (con gravedad sólo se agrega una presión hidrostática en $y$, que no cambia nada en $x$).</div></div>
+      <div class="campo"><span class="et">Estrategia</span><div>Simplificar con la simetría (H2), integrar la EDO (H3), condiciones de no deslizamiento (C5), tracciones con la normal correcta (H1), balance de energía (C7).</div></div>
+      <figure><svg viewBox="0 0 620 275" role="img" aria-label="Flujo de Couette entre una placa fija abajo y una placa que se mueve arriba: perfil lineal y esfuerzos de corte iguales y opuestos sobre las dos placas"><g class="fig-sans"><line x1="60" y1="210" x2="520" y2="210" style="stroke:var(--ink);stroke-width:2.2"/><line x1="60" y1="222" x2="72" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="70" y1="222" x2="82" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="80" y1="222" x2="92" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="90" y1="222" x2="102" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="100" y1="222" x2="112" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="110" y1="222" x2="122" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="120" y1="222" x2="132" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="130" y1="222" x2="142" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="140" y1="222" x2="152" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="150" y1="222" x2="162" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="160" y1="222" x2="172" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="170" y1="222" x2="182" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="180" y1="222" x2="192" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="190" y1="222" x2="202" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="200" y1="222" x2="212" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="210" y1="222" x2="222" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="220" y1="222" x2="232" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="230" y1="222" x2="242" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="240" y1="222" x2="252" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="250" y1="222" x2="262" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="260" y1="222" x2="272" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="270" y1="222" x2="282" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="280" y1="222" x2="292" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="290" y1="222" x2="302" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="300" y1="222" x2="312" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="310" y1="222" x2="322" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="320" y1="222" x2="332" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="330" y1="222" x2="342" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="340" y1="222" x2="352" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="350" y1="222" x2="362" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="360" y1="222" x2="372" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="370" y1="222" x2="382" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="380" y1="222" x2="392" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="390" y1="222" x2="402" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="400" y1="222" x2="412" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="410" y1="222" x2="422" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="420" y1="222" x2="432" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="430" y1="222" x2="442" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="440" y1="222" x2="452" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="450" y1="222" x2="462" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="460" y1="222" x2="472" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="470" y1="222" x2="482" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="480" y1="222" x2="492" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="490" y1="222" x2="502" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="500" y1="222" x2="512" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><line x1="510" y1="222" x2="522" y2="210" style="stroke:var(--ink-2);stroke-width:1"/><rect x="120" y="60" width="340" height="10" style="fill:var(--ink-2);opacity:.6;stroke:var(--ink);stroke-width:1.5"/><path style="stroke:var(--ink);stroke-width:2;fill:none" d="M470.0,65.0 L521.0,65.0"/><path style="fill:var(--ink);stroke:none" d="M530.0,65.0 L521.0,68.8 L521.0,61.2 Z"/><text class="fig-sans" x="534.0" y="69.0" text-anchor="start" >U, F</text><line x1="200" y1="210" x2="200" y2="70" style="stroke:var(--ink-2);stroke-width:1;stroke-dasharray:4 3"/><path style="stroke:var(--acc);stroke-width:1.5;fill:none" d="M200.0,191.3 L213.0,191.3"/><path style="fill:var(--acc);stroke:none" d="M220.0,191.3 L213.0,194.3 L213.0,188.4 Z"/><path style="stroke:var(--acc);stroke-width:1.5;fill:none" d="M200.0,172.7 L233.0,172.7"/><path style="fill:var(--acc);stroke:none" d="M240.0,172.7 L233.0,175.6 L233.0,169.7 Z"/><path style="stroke:var(--acc);stroke-width:1.5;fill:none" d="M200.0,154.0 L253.0,154.0"/><path style="fill:var(--acc);stroke:none" d="M260.0,154.0 L253.0,156.9 L253.0,151.1 Z"/><path style="stroke:var(--acc);stroke-width:1.5;fill:none" d="M200.0,135.3 L273.0,135.3"/><path style="fill:var(--acc);stroke:none" d="M280.0,135.3 L273.0,138.3 L273.0,132.4 Z"/><path style="stroke:var(--acc);stroke-width:1.5;fill:none" d="M200.0,116.7 L293.0,116.7"/><path style="fill:var(--acc);stroke:none" d="M300.0,116.7 L293.0,119.6 L293.0,113.7 Z"/><path style="stroke:var(--acc);stroke-width:1.5;fill:none" d="M200.0,98.0 L313.0,98.0"/><path style="fill:var(--acc);stroke:none" d="M320.0,98.0 L313.0,100.9 L313.0,95.1 Z"/><path style="stroke:var(--acc);stroke-width:1.5;fill:none" d="M200.0,79.3 L333.0,79.3"/><path style="fill:var(--acc);stroke:none" d="M340.0,79.3 L333.0,82.3 L333.0,76.4 Z"/><line x1="200" y1="210" x2="350" y2="70" style="stroke:var(--acc);stroke-width:1.2"/><text class="fig-sans" x="360.0" y="150.0" text-anchor="start" >u(y) = Uy/d</text><path style="stroke:var(--ink-2);stroke-width:1;fill:none" d="M40.0,140.0 L40.0,78.0"/><path style="fill:var(--ink-2);stroke:none" d="M40.0,72.0 L42.5,78.0 L37.5,78.0 Z"/><path style="stroke:var(--ink-2);stroke-width:1;fill:none" d="M40.0,140.0 L40.0,202.0"/><path style="fill:var(--ink-2);stroke:none" d="M40.0,208.0 L37.5,202.0 L42.5,202.0 Z"/><text class="fig-sans" x="30.0" y="144.0" text-anchor="end" >d</text><path style="stroke:var(--warn);stroke-width:2.4;fill:none" d="M420.0,204.0 L470.0,204.0"/><path style="fill:var(--warn);stroke:none" d="M480.0,204.0 L470.0,208.2 L470.0,199.8 Z"/><text class="fig-sans" x="450.0" y="196.0" text-anchor="middle" >μU/d sobre el piso</text><path style="stroke:var(--warn);stroke-width:2.4;fill:none" d="M480.0,86.0 L430.0,86.0"/><path style="fill:var(--warn);stroke:none" d="M420.0,86.0 L430.0,81.8 L430.0,90.2 Z"/><text class="fig-sans" x="450.0" y="104.0" text-anchor="middle" >μU/d sobre la placa</text><path style="stroke:var(--ink);stroke-width:1.2;fill:none" d="M560.0,258.0 L593.0,258.0"/><path style="fill:var(--ink);stroke:none" d="M600.0,258.0 L593.0,260.9 L593.0,255.1 Z"/><text class="fig-sans" x="604.0" y="262.0" text-anchor="start" >x</text><path style="stroke:var(--ink);stroke-width:1.2;fill:none" d="M560.0,258.0 L560.0,241.0"/><path style="fill:var(--ink);stroke:none" d="M560.0,234.0 L562.9,241.0 L557.1,241.0 Z"/><text class="fig-sans" x="548.0" y="240.0" text-anchor="end" >y</text></g></svg><figcaption>Flujo de Couette. El perfil es lineal y el esfuerzo de corte $\tau_{xy}=\mu U/d$ es el mismo en todo el espesor. El fluido arrastra el piso hacia adelante y frena la placa de arriba; para mantenerla a velocidad constante hay que aplicarle $F/A=\mu U/d$.</figcaption></figure>
+      <details><summary>Resolución</summary><div class="cuerpo">
+        <ol class="deduccion">
+          <li><b>(a)</b> $(\vb v\cdot\nabla)\vb v=v_x\,\pd_x\big(v_x(y)\uv x\big)=0$, porque $v_x$ no depende de $x$ (y $\uv x$ es constante).<span class="por">La práctica 09-11 lo escribe término a término: $U(y)\big(\pd_xU\,\uv x+U\,\pd_x\uv x\big)=0$.</span> Además $\nabla\cdot\vb v=\pd_xv_x=0$: la continuidad se cumple sola.</li>
+          <li><b>Navier-Stokes por componentes</b>, con $\pd_t=0$ y $\nabla^2\vb v=v_x''(y)\uv x$: $$x:\ 0=-\pd_xp+\mu v_x'',\qquad y:\ 0=-\pd_yp,\qquad z:\ 0=-\pd_zp.$$</li>
+          <li>$p$ sólo puede depender de $x$, y $\pd_xp=\mu v_x''(y)$ es a la vez función de $x$ sola y de $y$ sola: es una constante $G$. Como no hay gradiente impuesto, $G=0$ y $p$ es uniforme.<span class="por">La práctica escribe «la presión sólo puede depender de $x$» como conclusión de $\pd_xp=0$; lo que se concluye es lo opuesto: no depende de $x$. Con $G\ne0$ se obtiene el problema 1 (ii), el flujo de Poiseuille plano (C11).</span></li>
+          <li>$v_x''=0\Rightarrow v_x=Ay+B$. No deslizamiento: $v_x(0)=0\Rightarrow B=0$; $v_x(d)=U\Rightarrow A=U/d$. $$v_x(y)=\frac{U}{d}\,y.$$</li>
+          <li><b>Esfuerzos.</b> El único gradiente no nulo es $\pd_yv_x=U/d$: $e_{xy}=e_{yx}=\dfrac{U}{2d}$, $\tau_{xy}=\tau_{yx}=\mu\dfrac Ud$, y $\sigma=\begin{pmatrix}-p&amp;\mu U/d\\ \mu U/d&amp;-p\end{pmatrix}$ (más $\sigma_{zz}=-p$).</li>
+          <li><b>Tracción sobre el piso</b> ($y=0$, $\uv n=\uv y$ apuntando al fluido): $\vb t=\sigma\cdot\uv y=\big(\mu U/d,\,-p\big)$. Parte viscosa: $\mu\dfrac Ud\,\uv x$, hacia adelante.</li>
+          <li><b>Sobre la placa de arriba</b> ($y=d$, $\uv n=-\uv y$): $\vb t=\big(-\mu U/d,\,p\big)$. Parte viscosa: $-\mu\dfrac Ud\,\uv x$: el fluido frena la placa.<span class="por">Coincide con la práctica 09-11: $\vb T|_{y=0}=\eta\frac Ud\uv x$ y $\vb T|_{y=d}=-\eta\frac Ud\uv x$.</span></li>
+          <li><b>(c)</b> Equilibrio de la placa (sin aceleración): $F/A=\mu U/d$ en $+\uv x$. Potencia por unidad de área: $\dfrac{FU}{A}=\dfrac{\mu U^2}{d}$.</li>
+          <li><b>Disipación.</b> $\Phi=2\mu(e_{xy}^2+e_{yx}^2)=\mu\Big(\dfrac Ud\Big)^2$, uniforme (H5). Integrada en el espesor, por unidad de área: $\mu\dfrac{U^2}{d^2}\,d=\dfrac{\mu U^2}{d}$. Igual a la potencia entregada.</li>
+          <li>En el balance de C7, con $V$ el fluido de una franja de área $A$: $\dd E/\dd t=0$, no hay fuerzas de volumen ni flujo neto a través de los bordes laterales (lo que entra por un lado sale por el otro), y el trabajo viscoso en la placa móvil, $u_x\tau_{xy}n_y=U\cdot\mu U/d\cdot1$ por unidad de área, es exactamente $\int\Phi$.</li>
+        </ol></div></details>
+      <div class="campo"><span class="et">Verificación</span><div>$v_x$ cumple la EDO y las dos condiciones. Dimensiones: $[\mu U/d]=\text{Pa·s}\cdot\text{s}^{-1}=$ Pa. Balance de fuerzas sobre cualquier capa $y_1&lt;y&lt;y_2$: arriba recibe $+\tau_{xy}$, abajo $-\tau_{xy}$; como $\tau_{xy}$ es uniforme, la capa no acelera. Límite $U\to0$: todo se anula.</div></div>
+      <div class="campo"><span class="et">Interpretación física</span><div>El impulso en $x$ entra por la placa de arriba, baja por difusión a través de todo el fluido con un flujo uniforme $\mu U/d$ y sale por el piso: el piso es arrastrado con la misma fuerza con que se frena la placa. El perfil lineal es el único con flujo de impulso uniforme. La energía no baja: se queda en el fluido como calor, a razón de $\mu U^2/d$ por unidad de área.</div></div>
+    </div>
+  </article>
+
+  <article class="problema" id="G2">
+    <header><h3 id="G2-t" data-corto="G2 Tres campos y sus esfuerzos">G2 · Tres campos de velocidad: ¿rozan, disipan, son soluciones?</h3><span class="nivel">Nivel 2</span><span class="fuente">Propio. La idea (esfuerzo sin fuerza neta, rotación rígida sin esfuerzo) es la discusión de Kundu (3.ª ed.), §4.11, «Comments on the viscous term».</span></header>
+    <div class="cuerpo">
+      <div class="campo"><span class="et">Enunciado</span><div>Para cada campo plano: (a) rotación rígida $\vb u=\Omega(-y,x)$; (b) punto de estancamiento $\vb u=\alpha(x,-y)$; (c) vórtice irrotacional $u_\theta=\dfrac{\Gamma}{2\pi r}$ ($r&gt;0$), calcular $\nabla\cdot\vb u$, $\boldsymbol\omega$, $\tau_{ij}$, la fuerza viscosa por unidad de volumen y $\Phi$. Decidir si es solución de Navier-Stokes incompresible sin fuerzas externas y, si lo es, hallar la presión. Discutir qué condiciones de contorno de no deslizamiento puede cumplir.</div></div>
+      <div class="campo"><span class="et">Datos e incógnitas</span><div>Datos: $\Omega$, $\alpha$, $\Gamma$, $\mu$, $\rho$, y una presión de referencia ($p_0$ en el origen para (a) y (b), $p_\infty$ lejos para (c)). Incógnitas: las listadas.</div></div>
+      <div class="campo"><span class="et">Familia y modelo</span><div>V1 y V2.</div></div>
+      <div class="campo"><span class="et">Hipótesis</span><div>Incompresible, newtoniano, estacionario.</div></div>
+      <div class="campo"><span class="et">Estrategia</span><div>Gradiente de velocidad → $e_{ij}$ → $\tau_{ij}$; $\boldsymbol\omega$ primero, para saber si hay fuerza viscosa (H6); la presión sale de $\nabla p=-\rho(\vb u\cdot\nabla)\vb u$.</div></div>
+      <figure><svg viewBox="0 0 640 215" role="img" aria-label="Tres elementos de fluido cuadrados y su forma un instante después: en rotación rígida giran sin deformarse; en el punto de estancamiento se estiran; en el vórtice irrotacional se deforman por corte"><g class="fig-sans"><path style="fill:none;stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:4 3" d="M82.5,147.5 L87.1,147.5 L91.7,147.5 L96.2,147.5 L100.8,147.5 L105.4,147.5 L110.0,147.5 L114.6,147.5 L119.2,147.5 L123.8,147.5 L128.3,147.5 L132.9,147.5 L137.5,147.5 L137.5,142.9 L137.5,138.3 L137.5,133.8 L137.5,129.2 L137.5,124.6 L137.5,120.0 L137.5,115.4 L137.5,110.8 L137.5,106.2 L137.5,101.7 L137.5,97.1 L137.5,92.5 L132.9,92.5 L128.3,92.5 L123.8,92.5 L119.2,92.5 L114.6,92.5 L110.0,92.5 L105.4,92.5 L100.8,92.5 L96.2,92.5 L91.7,92.5 L87.1,92.5 L82.5,92.5 L82.5,97.1 L82.5,101.7 L82.5,106.2 L82.5,110.8 L82.5,115.4 L82.5,120.0 L82.5,124.6 L82.5,129.2 L82.5,133.8 L82.5,138.3 L82.5,142.9 Z"/><path style="fill:var(--acc);fill-opacity:.18;stroke:var(--acc);stroke-width:2" d="M102.8,158.3 L106.6,155.7 L110.4,153.1 L114.2,150.6 L118.0,148.0 L121.8,145.4 L125.6,142.8 L129.4,140.2 L133.2,137.6 L137.0,135.0 L140.8,132.4 L144.5,129.8 L148.3,127.2 L145.7,123.4 L143.1,119.6 L140.6,115.8 L138.0,112.0 L135.4,108.2 L132.8,104.4 L130.2,100.6 L127.6,96.8 L125.0,93.0 L122.4,89.2 L119.8,85.5 L117.2,81.7 L113.4,84.3 L109.6,86.9 L105.8,89.4 L102.0,92.0 L98.2,94.6 L94.4,97.2 L90.6,99.8 L86.8,102.4 L83.0,105.0 L79.2,107.6 L75.5,110.2 L71.7,112.8 L74.3,116.6 L76.9,120.4 L79.4,124.2 L82.0,128.0 L84.6,131.8 L87.2,135.6 L89.8,139.4 L92.4,143.2 L95.0,147.0 L97.6,150.8 L100.2,154.5 Z"/><text class="fig-sans" x="110.0" y="199.8" text-anchor="middle" >(a) rotación rígida</text><path style="fill:none;stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:4 3" d="M292.5,147.5 L297.1,147.5 L301.7,147.5 L306.2,147.5 L310.8,147.5 L315.4,147.5 L320.0,147.5 L324.6,147.5 L329.2,147.5 L333.8,147.5 L338.3,147.5 L342.9,147.5 L347.5,147.5 L347.5,142.9 L347.5,138.3 L347.5,133.8 L347.5,129.2 L347.5,124.6 L347.5,120.0 L347.5,115.4 L347.5,110.8 L347.5,106.2 L347.5,101.7 L347.5,97.1 L347.5,92.5 L342.9,92.5 L338.3,92.5 L333.8,92.5 L329.2,92.5 L324.6,92.5 L320.0,92.5 L315.4,92.5 L310.8,92.5 L306.2,92.5 L301.7,92.5 L297.1,92.5 L292.5,92.5 L292.5,97.1 L292.5,101.7 L292.5,106.2 L292.5,110.8 L292.5,115.4 L292.5,120.0 L292.5,124.6 L292.5,129.2 L292.5,133.8 L292.5,138.3 L292.5,142.9 Z"/><path style="fill:var(--acc);fill-opacity:.18;stroke:var(--acc);stroke-width:2" d="M276.9,137.5 L284.1,137.5 L291.3,137.5 L298.5,137.5 L305.6,137.5 L312.8,137.5 L320.0,137.5 L327.2,137.5 L334.4,137.5 L341.5,137.5 L348.7,137.5 L355.9,137.5 L363.1,137.5 L363.1,134.6 L363.1,131.7 L363.1,128.8 L363.1,125.8 L363.1,122.9 L363.1,120.0 L363.1,117.1 L363.1,114.2 L363.1,111.2 L363.1,108.3 L363.1,105.4 L363.1,102.5 L355.9,102.5 L348.7,102.5 L341.5,102.5 L334.4,102.5 L327.2,102.5 L320.0,102.5 L312.8,102.5 L305.6,102.5 L298.5,102.5 L291.3,102.5 L284.1,102.5 L276.9,102.5 L276.9,105.4 L276.9,108.3 L276.9,111.2 L276.9,114.2 L276.9,117.1 L276.9,120.0 L276.9,122.9 L276.9,125.8 L276.9,128.8 L276.9,131.7 L276.9,134.6 Z"/><text class="fig-sans" x="320.0" y="199.8" text-anchor="middle" >(b) estancamiento</text><path style="fill:none;stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:4 3" d="M502.5,137.5 L507.1,137.5 L511.7,137.5 L516.2,137.5 L520.8,137.5 L525.4,137.5 L530.0,137.5 L534.6,137.5 L539.2,137.5 L543.8,137.5 L548.3,137.5 L552.9,137.5 L557.5,137.5 L557.5,132.9 L557.5,128.3 L557.5,123.8 L557.5,119.2 L557.5,114.6 L557.5,110.0 L557.5,105.4 L557.5,100.8 L557.5,96.2 L557.5,91.7 L557.5,87.1 L557.5,82.5 L552.9,82.5 L548.3,82.5 L543.8,82.5 L539.2,82.5 L534.6,82.5 L530.0,82.5 L525.4,82.5 L520.8,82.5 L516.2,82.5 L511.7,82.5 L507.1,82.5 L502.5,82.5 L502.5,87.1 L502.5,91.7 L502.5,96.2 L502.5,100.8 L502.5,105.4 L502.5,110.0 L502.5,114.6 L502.5,119.2 L502.5,123.8 L502.5,128.3 L502.5,132.9 Z"/><path style="fill:var(--acc);fill-opacity:.18;stroke:var(--acc);stroke-width:2" d="M477.6,154.7 L480.8,153.7 L484.0,152.6 L487.3,151.1 L490.8,149.5 L494.5,147.5 L498.4,145.4 L502.5,143.2 L507.0,140.8 L511.8,138.5 L516.9,136.1 L522.2,134.0 L527.8,131.9 L529.4,127.7 L530.9,123.4 L532.2,119.1 L533.4,114.8 L534.5,110.5 L535.5,106.2 L536.5,101.8 L537.3,97.4 L538.1,93.0 L538.9,88.7 L539.5,84.2 L540.2,79.8 L535.4,80.4 L530.6,81.1 L525.9,81.8 L521.2,82.4 L516.6,83.1 L512.1,83.8 L507.6,84.5 L503.1,85.1 L498.7,85.8 L494.3,86.4 L490.0,87.0 L485.7,87.6 L485.2,92.6 L484.6,97.6 L484.0,102.8 L483.3,108.0 L482.7,113.3 L482.0,118.7 L481.2,124.2 L480.5,129.8 L479.7,135.7 L479.0,141.7 L478.3,148.0 Z"/><text class="fig-sans" x="530.0" y="189.8" text-anchor="middle" >(c) vórtice (eje debajo)</text></g></svg><figcaption>Los tres campos con un elemento de fluido cuadrado y cómo se deforma en un intervalo corto. (a) Gira sin deformarse: sin esfuerzo viscoso. (b) Se estira en $x$ y se aplasta en $y$: esfuerzos normales viscosos. (c) Se deforma por corte, porque el fluido de adentro gira más rápido que el de afuera, aunque el elemento no rota: esfuerzo de corte $\tau_{r\theta}$.</figcaption></figure>
+      <details><summary>Resolución</summary><div class="cuerpo">
+        <ol class="deduccion">
+          <li><b>(a) Rotación rígida.</b> $\pd_ju_i=\begin{pmatrix}0&amp;-\Omega\\ \Omega&amp;0\end{pmatrix}$, antisimétrico: $e_{ij}=0$, $\tau_{ij}=0$, $\Phi=0$, $\nabla\cdot\vb u=0$, $\boldsymbol\omega=2\Omega\uv z$. Sin esfuerzo no hay fuerza viscosa.</li>
+          <li>Navier-Stokes: $(\vb u\cdot\nabla)\vb u=-\Omega^2(x,y)$, la aceleración centrípeta. $\nabla p=\rho\Omega^2(x,y)\Rightarrow p=p_0+\tfrac12\rho\Omega^2r^2$. Es solución exacta.</li>
+          <li><b>(b) Estancamiento.</b> $\pd_ju_i=\operatorname{diag}(\alpha,-\alpha)$, simétrico y de traza nula: $\nabla\cdot\vb u=0$, $\boldsymbol\omega=0$, $\tau_{xx}=2\mu\alpha$, $\tau_{yy}=-2\mu\alpha$, $\tau_{xy}=0$, $\Phi=2\mu(\alpha^2+\alpha^2)=4\mu\alpha^2$.</li>
+          <li>$\nabla^2\vb u=0$ (lineal): $\pd_j\tau_{ij}=0$ aunque $\tau_{ij}\ne0$. $(\vb u\cdot\nabla)\vb u=\alpha^2(x,y)$, $p=p_0-\tfrac12\rho\alpha^2r^2$, la de Bernoulli. Solución exacta.</li>
+          <li><b>(c) Vórtice.</b> Fuera del eje, $\boldsymbol\omega=0$ y $\nabla\cdot\vb u=0$ (C06). Con C4: $e_{r\theta}=\tfrac12 r\,\dfrac{\dd}{\dd r}\Big(\dfrac{\Gamma}{2\pi r^2}\Big)=-\dfrac{\Gamma}{2\pi r^2}$, $\tau_{r\theta}=-\dfrac{\mu\Gamma}{\pi r^2}$, $\Phi=2\mu\cdot2e_{r\theta}^2=\dfrac{\mu\Gamma^2}{\pi^2r^4}$.</li>
+          <li>Fuerza viscosa: $\boldsymbol\omega=0\Rightarrow\mu\nabla^2\vb u=0$ (H6). Comprobación con C4: $\nabla^2u_\theta-\dfrac{u_\theta}{r^2}=\dfrac{\Gamma}{2\pi}\Big(\dfrac{1}{r^3}-\dfrac1{r^3}\Big)=0$. Componente $r$: $-\rho\dfrac{u_\theta^2}{r}=-\dfrac{\dd p}{\dd r}\Rightarrow p=p_\infty-\dfrac{\rho\Gamma^2}{8\pi^2r^2}$. Solución exacta para $r&gt;0$.</li>
+          <li><b>Condiciones de contorno.</b> (a) Cumple el no deslizamiento en un recipiente circular que gira con $\Omega$: es el estado final del agua en un balde que gira (I5). (b) No lo cumple en ninguna pared plana: sobre $y=0$, $u_x=\alpha x\ne0$. Cerca de la pared hace falta una capa límite (flujo de Hiemenz, C13). (c) Lo cumple sobre un cilindro de radio $a$ que gira con $\Omega=\Gamma/(2\pi a^2)$: es G3.</li>
+        </ol></div></details>
+      <div class="campo"><span class="et">Verificación</span><div>Los tres campos se verificaron con SymPy (divergencia, rotor, laplaciano, $\tau_{ij}$, $\Phi$ y la presión). Dimensiones: $[\mu\alpha]=$ Pa, $[\mu\alpha^2]=$ W/m³, $[\mu\Gamma/r^2]=$ Pa. La presión de (b) y (c) coincide con Bernoulli, como debe en flujo irrotacional.</div></div>
+      <div class="campo"><span class="et">Interpretación física</span><div>Tres lecciones. El esfuerzo viscoso mide deformación, no rotación: (a) gira sin rozar. Un esfuerzo puede existir sin fuerza neta: en (b) y (c) cada elemento recibe fuerzas viscosas iguales y opuestas en caras opuestas. Y aun sin fuerza neta hay disipación: en (b) y (c) los esfuerzos trabajan al deformar los elementos, y esa energía tiene que entrar por los bordes (en (c), por el cilindro que gira). Los flujos potenciales de C06–C08 son soluciones de Navier-Stokes; lo que los invalida cerca de un cuerpo quieto es el no deslizamiento, no la ecuación.</div></div>
+    </div>
+  </article>
+
+  <article class="problema" id="G3">
+    <header><h3 id="G3-t" data-corto="G3 Cilindro que gira">G3 · Cilindro que gira en un fluido viscoso</h3><span class="nivel">Nivel 2</span><span class="fuente">Propio. Usa las componentes de C4 y el balance de C7 de la teórica 31-10.</span></header>
+    <div class="cuerpo">
+      <div class="campo"><span class="et">Enunciado</span><div>Un cilindro infinito de radio $a$ gira con velocidad angular $\Omega$ alrededor de su eje, dentro de un fluido viscoso que lejos está en reposo a presión $p_\infty$. Suponiendo un flujo estacionario y circular, $\vb u=u_\theta(r)\uv\theta$: (a) hallar $u_\theta$ y $p$; (b) hallar el momento por unidad de longitud que hay que aplicar para mantener el giro y su potencia; (c) verificar que esa potencia es la disipación total en el fluido.</div></div>
+      <div class="campo"><span class="et">Datos e incógnitas</span><div>Datos: $a$, $\Omega$, $\mu$, $\rho$, $p_\infty$. Incógnitas: $u_\theta(r)$, $p(r)$, $M$, $P$, $\int\Phi\,\dd A$.</div></div>
+      <div class="campo"><span class="et">Familia y modelo</span><div>V3, V1 y V4. Navier-Stokes en cilíndricas (C4).</div></div>
+      <div class="campo"><span class="et">Hipótesis</span><div>Incompresible, newtoniano, laminar, estacionario, simetría axial e invariancia en $z$; $u_r=u_z=0$.</div></div>
+      <div class="campo"><span class="et">Estrategia</span><div>Componente $\theta$ → EDO de Euler (H3); componente $r$ → presión; $\tau_{r\theta}$ en la pared → momento; $\int\Phi$ (H5).</div></div>
+      <figure><svg viewBox="0 0 640 300" role="img" aria-label="Cilindro que gira con velocidad angular Omega: flechas de velocidad que decrecen como uno sobre r y gráfico de la velocidad y la presión en función del radio"><g class="fig-sans"><circle cx="150" cy="150" r="40" style="fill:var(--ink-2);fill-opacity:.45;stroke:var(--ink);stroke-width:2"/><path d="M168,150 A18,18 0 1,0 150,132" style="fill:none;stroke:var(--ink);stroke-width:1.6"/><path style="stroke:var(--ink);stroke-width:1.6;fill:none" d="M153.0,132.0 L156.0,132.0"/><path style="fill:var(--ink);stroke:none" d="M149.0,132.0 L156.0,129.1 L156.0,134.9 Z"/><text class="fig-sans" x="150.0" y="155.0" text-anchor="middle" >Ω</text><path style="stroke:var(--acc);stroke-width:1.5;fill:none" d="M194.0,150.0 L194.0,122.0"/><path style="fill:var(--acc);stroke:none" d="M194.0,116.0 L196.5,122.0 L191.5,122.0 Z"/><path style="stroke:var(--acc);stroke-width:1.5;fill:none" d="M210.0,150.0 L210.0,133.3"/><path style="fill:var(--acc);stroke:none" d="M210.0,127.3 L212.5,133.3 L207.5,133.3 Z"/><path style="stroke:var(--acc);stroke-width:1.5;fill:none" d="M230.0,150.0 L230.0,139.0"/><path style="fill:var(--acc);stroke:none" d="M230.0,133.0 L232.5,139.0 L227.5,139.0 Z"/><path style="stroke:var(--acc);stroke-width:1.5;fill:none" d="M262.0,150.0 L262.0,143.9"/><path style="fill:var(--acc);stroke:none" d="M262.0,137.9 L264.5,143.9 L259.5,143.9 Z"/><path style="stroke:var(--acc);stroke-width:1.5;fill:none" d="M150.0,106.0 L122.0,106.0"/><path style="fill:var(--acc);stroke:none" d="M116.0,106.0 L122.0,103.5 L122.0,108.5 Z"/><path style="stroke:var(--acc);stroke-width:1.5;fill:none" d="M150.0,90.0 L133.3,90.0"/><path style="fill:var(--acc);stroke:none" d="M127.3,90.0 L133.3,87.5 L133.3,92.5 Z"/><path style="stroke:var(--acc);stroke-width:1.5;fill:none" d="M150.0,70.0 L139.0,70.0"/><path style="fill:var(--acc);stroke:none" d="M133.0,70.0 L139.0,67.5 L139.0,72.5 Z"/><path style="stroke:var(--acc);stroke-width:1.5;fill:none" d="M150.0,38.0 L143.9,38.0"/><path style="fill:var(--acc);stroke:none" d="M137.9,38.0 L143.9,35.5 L143.9,40.5 Z"/><path style="stroke:var(--acc);stroke-width:1.5;fill:none" d="M106.0,150.0 L106.0,178.0"/><path style="fill:var(--acc);stroke:none" d="M106.0,184.0 L103.5,178.0 L108.5,178.0 Z"/><path style="stroke:var(--acc);stroke-width:1.5;fill:none" d="M90.0,150.0 L90.0,166.7"/><path style="fill:var(--acc);stroke:none" d="M90.0,172.7 L87.5,166.7 L92.5,166.7 Z"/><path style="stroke:var(--acc);stroke-width:1.5;fill:none" d="M70.0,150.0 L70.0,161.0"/><path style="fill:var(--acc);stroke:none" d="M70.0,167.0 L67.5,161.0 L72.5,161.0 Z"/><path style="stroke:var(--acc);stroke-width:1.5;fill:none" d="M38.0,150.0 L38.0,156.1"/><path style="fill:var(--acc);stroke:none" d="M38.0,162.1 L35.5,156.1 L40.5,156.1 Z"/><path style="stroke:var(--acc);stroke-width:1.5;fill:none" d="M150.0,194.0 L178.0,194.0"/><path style="fill:var(--acc);stroke:none" d="M184.0,194.0 L178.0,196.5 L178.0,191.5 Z"/><path style="stroke:var(--acc);stroke-width:1.5;fill:none" d="M150.0,210.0 L166.7,210.0"/><path style="fill:var(--acc);stroke:none" d="M172.7,210.0 L166.7,212.5 L166.7,207.5 Z"/><path style="stroke:var(--acc);stroke-width:1.5;fill:none" d="M150.0,230.0 L161.0,230.0"/><path style="fill:var(--acc);stroke:none" d="M167.0,230.0 L161.0,232.5 L161.0,227.5 Z"/><path style="stroke:var(--acc);stroke-width:1.5;fill:none" d="M150.0,262.0 L156.1,262.0"/><path style="fill:var(--acc);stroke:none" d="M162.1,262.0 L156.1,264.5 L156.1,259.5 Z"/><text class="fig-sans" x="150.0" y="300.0" text-anchor="middle" >u<tspan baseline-shift="sub" font-size="75%">θ</tspan> = Ωa²/r</text><line x1="330" y1="145.0" x2="610" y2="145.0" style="stroke:var(--line);stroke-width:1"/><line x1="330" y1="40" x2="330" y2="250" style="stroke:var(--line);stroke-width:1"/><path style="fill:none;stroke:var(--acc);stroke-width:2" d="M330.0,50.0 L332.8,53.7 L335.6,57.0 L338.4,60.2 L341.2,63.1 L344.0,65.8 L346.8,68.4 L349.6,70.8 L352.4,73.0 L355.2,75.1 L358.0,77.1 L360.8,79.0 L363.6,80.8 L366.4,82.5 L369.2,84.1 L372.0,85.6 L374.8,87.1 L377.6,88.5 L380.4,89.8 L383.2,91.0 L386.0,92.2 L388.8,93.4 L391.6,94.5 L394.4,95.5 L397.2,96.5 L400.0,97.5 L402.8,98.4 L405.6,99.3 L408.4,100.2 L411.2,101.0 L414.0,101.8 L416.8,102.6 L419.6,103.3 L422.4,104.1 L425.2,104.7 L428.0,105.4 L430.8,106.1 L433.6,106.7 L436.4,107.3 L439.2,107.9 L442.0,108.5 L444.8,109.0 L447.6,109.6 L450.4,110.1 L453.2,110.6 L456.0,111.1 L458.8,111.5 L461.6,112.0 L464.4,112.5 L467.2,112.9 L470.0,113.3 L472.8,113.8 L475.6,114.2 L478.4,114.6 L481.2,114.9 L484.0,115.3 L486.8,115.7 L489.6,116.0 L492.4,116.4 L495.2,116.7 L498.0,117.1 L500.8,117.4 L503.6,117.7 L506.4,118.0 L509.2,118.3 L512.0,118.6 L514.8,118.9 L517.6,119.2 L520.4,119.5 L523.2,119.7 L526.0,120.0 L528.8,120.3 L531.6,120.5 L534.4,120.8 L537.2,121.0 L540.0,121.2 L542.8,121.5 L545.6,121.7 L548.4,121.9 L551.2,122.2 L554.0,122.4 L556.8,122.6 L559.6,122.8 L562.4,123.0 L565.2,123.2 L568.0,123.4 L570.8,123.6 L573.6,123.8 L576.4,124.0 L579.2,124.2 L582.0,124.3 L584.8,124.5 L587.6,124.7 L590.4,124.9 L593.2,125.0 L596.0,125.2 L598.8,125.4 L601.6,125.5 L604.4,125.7 L607.2,125.8 L610.0,126.0"/><path style="fill:none;stroke:var(--warn);stroke-width:2" d="M330.0,192.5 L332.8,188.9 L335.6,185.7 L338.4,182.9 L341.2,180.3 L344.0,178.0 L346.8,175.9 L349.6,174.0 L352.4,172.3 L355.2,170.7 L358.0,169.2 L360.8,167.9 L363.6,166.7 L366.4,165.6 L369.2,164.5 L372.0,163.6 L374.8,162.7 L377.6,161.8 L380.4,161.1 L383.2,160.3 L386.0,159.7 L388.8,159.0 L391.6,158.4 L394.4,157.9 L397.2,157.4 L400.0,156.9 L402.8,156.4 L405.6,156.0 L408.4,155.6 L411.2,155.2 L414.0,154.8 L416.8,154.5 L419.6,154.1 L422.4,153.8 L425.2,153.5 L428.0,153.2 L430.8,153.0 L433.6,152.7 L436.4,152.5 L439.2,152.2 L442.0,152.0 L444.8,151.8 L447.6,151.6 L450.4,151.4 L453.2,151.2 L456.0,151.1 L458.8,150.9 L461.6,150.7 L464.4,150.6 L467.2,150.4 L470.0,150.3 L472.8,150.1 L475.6,150.0 L478.4,149.9 L481.2,149.8 L484.0,149.6 L486.8,149.5 L489.6,149.4 L492.4,149.3 L495.2,149.2 L498.0,149.1 L500.8,149.0 L503.6,148.9 L506.4,148.8 L509.2,148.7 L512.0,148.7 L514.8,148.6 L517.6,148.5 L520.4,148.4 L523.2,148.4 L526.0,148.3 L528.8,148.2 L531.6,148.2 L534.4,148.1 L537.2,148.0 L540.0,148.0 L542.8,147.9 L545.6,147.9 L548.4,147.8 L551.2,147.7 L554.0,147.7 L556.8,147.6 L559.6,147.6 L562.4,147.5 L565.2,147.5 L568.0,147.5 L570.8,147.4 L573.6,147.4 L576.4,147.3 L579.2,147.3 L582.0,147.2 L584.8,147.2 L587.6,147.2 L590.4,147.1 L593.2,147.1 L596.0,147.1 L598.8,147.0 L601.6,147.0 L604.4,147.0 L607.2,146.9 L610.0,146.9"/><text class="fig-sans" x="354.5" y="44.0" text-anchor="start" >u<tspan baseline-shift="sub" font-size="75%">θ</tspan>/(Ωa)</text><text class="fig-sans" x="354.5" y="210.5" text-anchor="start" >(p − p∞)/(ρΩ²a²)</text><text class="fig-sans" x="330.0" y="161.0" text-anchor="middle" >1</text><text class="fig-sans" x="400.0" y="161.0" text-anchor="middle" >2</text><text class="fig-sans" x="470.0" y="161.0" text-anchor="middle" >3</text><text class="fig-sans" x="540.0" y="161.0" text-anchor="middle" >4</text><text class="fig-sans" x="610.0" y="161.0" text-anchor="middle" >5</text><text class="fig-sans" x="610.0" y="137.0" text-anchor="end" >r/a</text><text class="fig-sans" x="324.0" y="54.0" text-anchor="end" >1</text><text class="fig-sans" x="324.0" y="196.5" text-anchor="end" >−0,5</text></g></svg><figcaption>Cilindro que gira. La velocidad cae como $1/r$ (vórtice irrotacional); el esfuerzo $\tau_{r\theta}=-2\mu\Omega a^2/r^2$ frena al cilindro, y la presión baja hacia el cilindro para dar la aceleración centrípeta.</figcaption></figure>
+      <details><summary>Resolución</summary><div class="cuerpo">
+        <ol class="deduccion">
+          <li>Continuidad: $\nabla\cdot\vb u=\dfrac1r\pd_\theta u_\theta=0$. Con $u_r=0$ y nada que dependa de $\theta$: $\dfrac{\mathrm Du_\theta}{\mathrm Dt}=0$ y $u_ru_\theta/r=0$.</li>
+          <li>Componente $\theta$ (C4), con $\pd_\theta p=0$ por simetría: $0=\mu\Big(u_\theta''+\dfrac{u_\theta'}{r}-\dfrac{u_\theta}{r^2}\Big)$. Por H3: $u_\theta=Ar+\dfrac Br$.</li>
+          <li>Condiciones: $u_\theta\to0$ lejos $\Rightarrow A=0$; no deslizamiento en $r=a$: $u_\theta(a)=\Omega a\Rightarrow B=\Omega a^2$. $$u_\theta=\frac{\Omega a^2}{r}.$$ Es un vórtice irrotacional de circulación $\Gamma=2\pi\Omega a^2$ (G2 c).</li>
+          <li>Componente $r$: $-\rho\dfrac{u_\theta^2}{r}=-\dfrac{\dd p}{\dd r}\Rightarrow p=p_\infty-\dfrac{\rho\Omega^2a^4}{2r^2}$.</li>
+          <li>Esfuerzo (C4): $\tau_{r\theta}=\mu\,r\dfrac{\dd}{\dd r}\Big(\dfrac{u_\theta}{r}\Big)=-\dfrac{2\mu\Omega a^2}{r^2}$. En la pared, $\tau_{r\theta}(a)=-2\mu\Omega$.</li>
+          <li>Tracción del fluido sobre el cilindro ($\uv n=\uv r$, H1): componente $\theta$ igual a $\tau_{r\theta}(a)=-2\mu\Omega$, contra el giro. Momento por unidad de longitud: brazo $a$ por fuerza $2\pi a\,\tau_{r\theta}(a)$: $-4\pi\mu\Omega a^2$.</li>
+          <li><b>(b)</b> Para mantener el giro hay que aplicar $M=4\pi\mu\Omega a^2$ (por unidad de longitud), con potencia $P=M\Omega=4\pi\mu\Omega^2a^2$.</li>
+          <li><b>(c)</b> $\Phi=\mu\big[r(u_\theta/r)'\big]^2=\dfrac{4\mu\Omega^2a^4}{r^4}$ (H5). $\displaystyle\int_a^\infty\frac{4\mu\Omega^2a^4}{r^4}\,2\pi r\,\dd r=8\pi\mu\Omega^2a^4\cdot\frac{1}{2a^2}=4\pi\mu\Omega^2a^2=P$.</li>
+          <li>Entre $a$ y un radio $R$ se disipa sólo $4\pi\mu\Omega^2a^2(1-a^2/R^2)$; el resto, $4\pi\mu\Omega^2a^4/R^2$, es el trabajo que el fluido interior hace sobre el exterior a través del círculo de radio $R$ (término de borde de C7). Con $R=2a$ ya se disipó el 75 % (sim K2).</li>
+        </ol></div></details>
+      <div class="campo"><span class="et">Verificación</span><div>$\Omega a^2/r$ cumple la EDO (SymPy) y las dos condiciones. $[\mu\Omega a^2]=$ Pa·s·s⁻¹·m² = N·m/m. El momento transmitido a través de cualquier círculo, $r\cdot2\pi r\,\tau_{r\theta}=-4\pi\mu\Omega a^2$, no depende de $r$: cada anillo de fluido recibe momentos iguales y opuestos y no se acelera, como corresponde al régimen.</div></div>
+      <div class="campo"><span class="et">Interpretación física</span><div>El campo de velocidades no depende de $\mu$: es el mismo vórtice ideal de C06. La viscosidad decide otra cosa: cuánto cuesta mantenerlo. Toda la potencia del motor se disipa en el fluido, la mayor parte cerca del cilindro, donde la deformación es más intensa. En 2D el régimen tarda en establecerse un tiempo que crece con la distancia como $r^2/\nu$; lejos, el fluido «se entera» muy tarde (C13).</div></div>
+    </div>
+  </article>
+
+  <article class="problema" id="G4">
+    <header><h3 id="G4-t" data-corto="G4 Cojinete lubricado">G4 · Un cojinete lubricado: fuerza, potencia y calentamiento</h3><span class="nivel">Nivel 2 · numérico</span><span class="fuente">Propio, con datos supuestos para un aceite liviano.</span></header>
+    <div class="cuerpo">
+      <div class="campo"><span class="et">Enunciado</span><div>Un eje de radio $R=2$ cm gira dentro de un cojinete de largo $L=5$ cm. Entre ambos hay una película de aceite de espesor uniforme $h=0{,}1$ mm, y la superficie del eje se mueve a $U=5$ m/s. Aceite: $\mu=0{,}1$ Pa·s, $\rho=900$ kg/m³, calor específico $c=2000$ J/(kg·K). (a) Justificar que localmente el flujo es de Couette. (b) Calcular el esfuerzo, la fuerza y el momento de rozamiento, y la potencia perdida. (c) ¿A qué ritmo se calentaría el aceite si no se le sacara calor?</div></div>
+      <div class="campo"><span class="et">Datos e incógnitas</span><div>Datos: $R$, $L$, $h$, $U$, $\mu$, $\rho$, $c$. Incógnitas: $\mathrm{Re}$, $\tau$, $F$, $M$, $P$, $\dd T/\dd t$.</div></div>
+      <div class="campo"><span class="et">Familia y modelo</span><div>V5 (escalas), V1 y V4. Couette (G1).</div></div>
+      <div class="campo"><span class="et">Hipótesis</span><div>Película concéntrica (sin excentricidad), aceite newtoniano, flujo laminar, calor no evacuado en (c).</div></div>
+      <div class="campo"><span class="et">Estrategia</span><div>Comparar $h$ con $R$ (curvatura) y estimar $\mathrm{Re}$ con la escala que corresponde, $h$ (E, aviso). Después, G1 con números, y $\rho c\,\dd T/\dd t=\Phi$.</div></div>
+      <details><summary>Resolución</summary><div class="cuerpo">
+        <ol class="deduccion">
+          <li><b>(a)</b> $h/R=0{,}005$: a la escala del espesor la pared es plana, y los términos de curvatura de C4 ($u_\theta/r^2$ frente a $u_\theta''$) son de orden $h/R$ respecto de los de Couette. $\nu=\mu/\rho=1{,}1\times10^{-4}$ m²/s y $\mathrm{Re}=Uh/\nu=\dfrac{5\cdot10^{-4}}{1{,}1\times10^{-4}}\approx4{,}5$: flujo laminar, inercia despreciable. Perfil lineal $u=Uy/h$ con error de orden $h/R$.</li>
+          <li><b>(b)</b> $\tau=\mu U/h=0{,}1\cdot5/10^{-4}=5000$ Pa. Área mojada $A=2\pi RL=2\pi\cdot0{,}02\cdot0{,}05=6{,}28\times10^{-3}$ m².</li>
+          <li>$F=\tau A=31{,}4$ N; $M=FR=0{,}63$ N·m; $P=FU=157$ W.</li>
+          <li><b>(c)</b> $\Phi=\mu(U/h)^2=0{,}1\cdot(5\times10^4)^2=2{,}5\times10^8$ W/m³. Comprobación: $\Phi\cdot Ah=2{,}5\times10^8\cdot6{,}28\times10^{-7}=157$ W $=P$.</li>
+          <li>$\dfrac{\dd T}{\dd t}=\dfrac{\Phi}{\rho c}=\dfrac{2{,}5\times10^8}{900\cdot2000}\approx139$ K/s.</li>
+        </ol></div></details>
+      <div class="campo"><span class="et">Verificación</span><div>Dos caminos para la potencia (fuerza por velocidad, disipación integrada) dan lo mismo. Velocidad angular del eje: $U/R=250$ rad/s ≈ 2400 rpm, razonable. Unidades: $[\Phi/(\rho c)]=$ (W/m³)/(J/(m³·K)) = K/s.</div></div>
+      <div class="campo"><span class="et">Interpretación física</span><div>157 W en $0{,}6$ cm³ de aceite: sin circulación de aceite fresco la película herviría en segundos. Por eso los cojinetes se alimentan con aceite a presión, que se lleva el calor; además, al calentarse, $\mu$ del aceite baja y el rozamiento también. La escala correcta de $\mathrm{Re}$ es $h$, no $R$: con $R$ daría $\approx900$ y sugeriría inercia importante, lo que no es cierto dentro de la película. El flujo de Couette puro no sostiene carga; la sustentación de un cojinete real viene de la excentricidad (lubricación de Reynolds), que está fuera del programa.</div></div>
+    </div>
+  </article>
+
+  <article class="problema" id="G5">
+    <header><h3 id="G5-t" data-corto="G5 Escalas de difusión">G5 · ¿Hasta dónde se entera el fluido? Escalas de la difusión de impulso</h3><span class="nivel">Nivel 2</span><span class="fuente">Propio; anticipa por escalas el problema 8 (iv) de la Guía 4, que se resuelve exactamente en C13.</span></header>
+    <div class="cuerpo">
+      <div class="campo"><span class="et">Enunciado</span><div>Un fluido en reposo ocupa el semiespacio $y&gt;0$ sobre una placa infinita. En $t=0$ la placa empieza a moverse con velocidad $U\uv x$. Sin resolver la ecuación: (a) simplificar Navier-Stokes suponiendo $\vb u=u(y,t)\uv x$; (b) estimar por escalas el espesor $\delta(t)$ de la capa de fluido arrastrada y el esfuerzo sobre la placa; (c) evaluar $\delta$ para agua y aire a $t=1$ s y $t=1$ min.</div></div>
+      <div class="campo"><span class="et">Datos e incógnitas</span><div>Datos: $U$, $\nu$ (tabla de E), $t$. Incógnitas: la ecuación reducida, $\delta(t)$, $\tau_w(t)$.</div></div>
+      <div class="campo"><span class="et">Familia y modelo</span><div>V5, con H2 y H4.</div></div>
+      <div class="campo"><span class="et">Hipótesis</span><div>Incompresible, laminar, sin gradiente de presión impuesto, placa infinita.</div></div>
+      <div class="campo"><span class="et">Estrategia</span><div>Igual que en G1, la simetría anula el término convectivo; queda una ecuación de difusión. Igualar los órdenes de magnitud de los dos términos que sobreviven.</div></div>
+      <details><summary>Resolución</summary><div class="cuerpo">
+        <ol class="deduccion">
+          <li><b>(a)</b> Con $\vb u=u(y,t)\uv x$: $\nabla\cdot\vb u=0$ y $(\vb u\cdot\nabla)\vb u=0$ (H2); sin gradiente impuesto, $\pd_xp=0$. Componente $x$: $$\frac{\pd u}{\pd t}=\nu\frac{\pd^2u}{\pd y^2},$$ con $u(y,0)=0$, $u(0,t)=U$, $u\to0$ para $y\to\infty$. Es la ecuación del calor.</li>
+          <li><b>(b)</b> En la capa movida, $u\sim U$ y varía en una distancia $\delta$: $\pd_tu\sim U/t$, $\nu\pd_y^2u\sim\nu U/\delta^2$. Igualando: $$\delta\sim\sqrt{\nu t}.$$ El esfuerzo en la placa, $\tau_w=\mu\,\pd_yu|_0\sim\mu U/\delta=\mu U/\sqrt{\nu t}$, decrece como $t^{-1/2}$.</li>
+          <li><b>(c)</b> Agua, $\nu=10^{-6}$ m²/s: $\delta(1\text{ s})\sim1$ mm; $\delta(60\text{ s})\sim7{,}7$ mm. Aire, $\nu=1{,}5\times10^{-5}$ m²/s: $\delta(1\text{ s})\sim3{,}9$ mm; $\delta(60\text{ s})\sim3$ cm.</li>
+          <li>La solución exacta (C13) es $u=U\operatorname{erfc}\big(y/(2\sqrt{\nu t})\big)$: $u$ cae al 1 % de $U$ en $y\approx3{,}6\sqrt{\nu t}$. La escala es la correcta; el factor numérico sale de resolver.</li>
+        </ol></div></details>
+      <div class="campo"><span class="et">Verificación</span><div>$[\sqrt{\nu t}]=\sqrt{\text{m}^2}=$ m. $\delta$ crece sin límite pero cada vez más lento: para que el fluido a 1 m se entere en agua hacen falta $\sim10^6$ s, casi doce días. La ecuación es lineal: duplicar $U$ duplica $u$ pero no cambia $\delta$.</div></div>
+      <div class="campo"><span class="et">Interpretación física</span><div>Sin una velocidad de arrastre, el único modo de propagar el movimiento es la difusión de impulso, y la difusión es lenta a distancias grandes. Por eso a $\mathrm{Re}$ alto la viscosidad queda confinada a capas delgadas junto a los cuerpos: el fluido pasa de largo antes de que la difusión llegue lejos (C13). El mismo razonamiento estima el tiempo que tarda en establecerse el régimen de G3.</div></div>
+    </div>
+  </article>
+</section>
+
+<!-- ============================ H ============================ -->
+<section class="sec" id="H" data-letra="H" data-titulo="Resolución guiada">
+  <span class="rot">H · Resolución guiada</span>
+  <h2>Resolución guiada</h2>
+  <p>Cada paso se valida al responder. Si te equivocás recibís una explicación del error, no la respuesta; las pistas se abren de a una. Los números se escriben con punto o coma decimal; también se aceptan expresiones como <code>10*0.01^2/0.03</code> o <code>4*pi*1e-3*10*1e-4</code>.</p>
+
+  <div class="guiado" id="guiado-h1">
+    <header><h3 id="H1" data-corto="H1 Una varilla que gira en agua">H1 · Una varilla que gira en agua</h3><span class="fuente">Familias V3 y V4. Es G3 con números.</span></header>
+    <div class="enunciado"><p>Una varilla larga de radio $a=1$ cm gira con $\Omega=10$ rad/s en agua ($\mu=10^{-3}$ Pa·s, $\rho=1000$ kg/m³) que lejos está quieta. El flujo estacionario es el de G3.</p></div>
+
+    <div class="paso" data-tipo="numero" data-nombre="Velocidad a 3a">
+      <p>¿Cuánto vale la velocidad del agua a $r=3a=3$ cm del eje, en m/s?</p>
+      <div class="entradas">
+        <label>$u_\theta(3a)$ = <input inputmode="decimal" data-valor="0.033333" data-tol="0.005" data-nombre="u" data-errores='[{"valor":0.3,"tol":0.005,"fb":"Eso sería rotación rígida, Ωr. Lejos el agua está quieta: la solución que se anula en el infinito es la que decae como 1/r."},{"valor":0.1,"tol":0.005,"fb":"Ésa es la velocidad de la superficie de la varilla. A 3a el agua va más lenta."},{"valor":0.011111,"tol":0.005,"fb":"Decae como 1/r, no como 1/r²: u = Ωa²/r."}]'></label>
+      </div>
+      <template class="pista">G3, paso 3: $u_\theta=\Omega a^2/r$.</template>
+      <template class="pista">$\Omega a^2=10\cdot10^{-4}=10^{-3}$ m²/s.</template>
+      <div class="resol-paso"><p>$u_\theta=\dfrac{10\cdot(0{,}01)^2}{0{,}03}=0{,}0333$ m/s: un tercio de la velocidad de la superficie.</p></div>
+    </div>
+
+    <div class="paso" data-tipo="opcion" data-nombre="Qué flujo es">
+      <p>¿Qué tipo de flujo es el agua alrededor de la varilla?</p>
+      <div class="opciones">
+        <button type="button" data-fb="En una rotación rígida u crece con r; acá decrece.">Una rotación rígida</button>
+        <button type="button" data-ok>Un vórtice irrotacional de circulación $2\pi\Omega a^2$</button>
+        <button type="button" data-fb="El flujo de Couette es entre dos placas (o dos cilindros cercanos); acá hay un solo cilindro y el fluido es infinito.">Un flujo de Couette plano</button>
+      </div>
+      <template class="pista">Calculá $\boldsymbol\omega$ de $u_\theta=B/r$ (G2 c).</template>
+      <div class="resol-paso"><p>$u_\theta=B/r$ es el vórtice de C06, con $\boldsymbol\omega=0$ fuera de la varilla y $\Gamma=2\pi\Omega a^2\approx6{,}3\times10^{-3}$ m²/s.</p></div>
+    </div>
+
+    <div class="paso" data-tipo="numero" data-nombre="Esfuerzo en la pared">
+      <p>¿Cuánto vale el módulo del esfuerzo de corte $|\tau_{r\theta}|$ sobre la superficie de la varilla, en Pa?</p>
+      <div class="entradas">
+        <label>$|\tau_{r\theta}(a)|$ = <input inputmode="decimal" data-valor="0.02" data-tol="0.005" data-nombre="tau" data-errores='[{"valor":0.01,"tol":0.005,"fb":"Usaste μ du/dr. En cilíndricas el corte es μ r d(u/r)/dr = μ(du/dr − u/r): falta restar u/r, que acá suma otro tanto."},{"valor":0.04,"tol":0.005,"fb":"Revisá el factor: τ = μ r d(u/r)/dr; con u/r = Ωa²/r², la derivada da −2Ωa²/r³."}]'></label>
+      </div>
+      <template class="pista">C4: $\tau_{r\theta}=\mu\,r\,\dfrac{\dd}{\dd r}\Big(\dfrac{u_\theta}{r}\Big)$.</template>
+      <template class="pista">$\dfrac{u_\theta}{r}=\dfrac{\Omega a^2}{r^2}$, y su derivada es $-\dfrac{2\Omega a^2}{r^3}$.</template>
+      <div class="resol-paso"><p>$\tau_{r\theta}(a)=-2\mu\Omega=-0{,}02$ Pa. El signo menos: el fluido frena a la varilla (H1).</p></div>
+    </div>
+
+    <div class="paso" data-tipo="numero" data-nombre="Momento">
+      <p>¿Qué momento por metro de varilla hay que aplicar para mantenerla girando, en N·m/m?</p>
+      <div class="entradas">
+        <label>$M$ = <input inputmode="decimal" data-valor="1.25664e-5" data-tol="0.005" data-nombre="M" data-errores='[{"valor":6.28319e-6,"tol":0.005,"fb":"Te quedó la mitad: ¿usaste μΩ en lugar de 2μΩ para el esfuerzo?"},{"valor":0.00125664,"tol":0.005,"fb":"Eso es la fuerza tangencial por metro (esfuerzo por perímetro, 2πa·τ), o te falta un factor a. El momento es esa fuerza por el brazo a."},{"valor":1.25664e-7,"tol":0.005,"fb":"Te sobra un factor a: M = (2πa)·τ·a = 4πμΩa²."}]'></label>
+      </div>
+      <template class="pista">Fuerza por metro: perímetro $2\pi a$ por $|\tau|$. Momento: esa fuerza por el brazo $a$.</template>
+      <div class="resol-paso"><p>$M=4\pi\mu\Omega a^2=4\pi\cdot10^{-3}\cdot10\cdot10^{-4}=1{,}26\times10^{-5}$ N·m/m.</p></div>
+    </div>
+
+    <div class="paso" data-tipo="numero" data-nombre="Potencia">
+      <p>¿Cuánta potencia por metro de varilla se disipa en el agua, en W/m?</p>
+      <div class="entradas">
+        <label>$P$ = <input inputmode="decimal" data-valor="1.25664e-4" data-tol="0.005" data-nombre="P" data-errores='[{"valor":1.25664e-6,"tol":0.005,"fb":"Dividiste por Ω. La potencia de un momento es MΩ."},{"valor":1.25664e-5,"tol":0.005,"fb":"Ése es el momento. La potencia es MΩ."}]'></label>
+      </div>
+      <template class="pista">En régimen, la potencia del motor es toda la disipación (G3 c): $P=M\Omega$.</template>
+      <div class="resol-paso"><p>$P=M\Omega=1{,}26\times10^{-4}$ W/m $=4\pi\mu\Omega^2a^2$. Para un metro de varilla, una décima de milivatio.</p></div>
+    </div>
+
+    <div class="paso" data-tipo="opcion" data-nombre="Dónde se disipa">
+      <p>¿Qué fracción de esa potencia se disipa en el anillo $a&lt;r&lt;2a$?</p>
+      <div class="opciones">
+        <button type="button" data-fb="Φ cae como 1/r⁴: la disipación está muy concentrada cerca de la varilla, no repartida.">La mitad</button>
+        <button type="button" data-ok>Tres cuartos</button>
+        <button type="button" data-fb="Fuera de 2a todavía hay deformación (u no es rígida): una parte se disipa más lejos.">Toda</button>
+      </div>
+      <template class="pista">G3, último paso: entre $a$ y $R$ se disipa la fracción $1-a^2/R^2$.</template>
+      <div class="resol-paso"><p>$1-\tfrac14=\tfrac34$. El cuarto restante cruza el círculo $r=2a$ como trabajo de los esfuerzos y se disipa más afuera.</p></div>
+    </div>
+
+    <div class="paso" data-tipo="numero" data-nombre="Reynolds">
+      <p>Con la velocidad de la superficie y el radio como escalas, ¿cuánto vale $\mathrm{Re}$?</p>
+      <div class="entradas">
+        <label>$\mathrm{Re}$ = <input inputmode="decimal" data-valor="1000" data-tol="0.005" data-nombre="Re" data-errores='[{"valor":0.001,"tol":0.005,"fb":"Lo invertiste: Re = UL/ν, con ν en el denominador."},{"valor":1,"tol":0.005,"fb":"Usaste μ en lugar de ν = μ/ρ = 10⁻⁶ m²/s."},{"valor":100000,"tol":0.005,"fb":"Revisá las escalas: U = Ωa = 0,1 m/s y L = a = 0,01 m."}]'></label>
+      </div>
+      <template class="pista">$U=\Omega a=0{,}1$ m/s, $L=a$, $\nu=\mu/\rho$.</template>
+      <div class="resol-paso"><p>$\mathrm{Re}=\dfrac{0{,}1\cdot0{,}01}{10^{-6}}=1000$. La solución de G3 es exacta para cualquier $\mathrm{Re}$, pero que se observe depende de su estabilidad y del tiempo que tarda en establecerse (G5): a este $\mathrm{Re}$, cerca de la varilla tarda $a^2/\nu=100$ s.</p></div>
+    </div>
+    <div class="solucion-final"><p><b>Resumen.</b> Vórtice $u_\theta=\Omega a^2/r$; $|\tau_{r\theta}(a)|=2\mu\Omega=0{,}02$ Pa; $M=4\pi\mu\Omega a^2=1{,}26\times10^{-5}$ N·m/m; $P=1{,}26\times10^{-4}$ W/m, tres cuartos de ella disipados a menos de un radio de la superficie; $\mathrm{Re}=1000$. La sim K2 muestra cómo se reparte la potencia entre disipación y trabajo transmitido hacia afuera.</p></div>
+  </div>
+
+  <div class="guiado" id="guiado-h2">
+    <header><h3 id="H2" data-corto="H2 Un punto de estancamiento">H2 · Esfuerzos y disipación en un punto de estancamiento</h3><span class="fuente">Familias V1 y V2. Es G2 (b) con números.</span></header>
+    <div class="enunciado"><p>Cerca de la nariz de un cuerpo, el agua ($\mu=10^{-3}$ Pa·s, $\rho=1000$ kg/m³) se mueve como $\vb u=\alpha(x,-y)$ con $\alpha=2$ s⁻¹. La presión en el origen es $p_0$.</p></div>
+
+    <div class="paso" data-tipo="numero" data-nombre="Divergencia">
+      <p>¿Cuánto vale $\nabla\cdot\vb u$, en s⁻¹?</p>
+      <div class="entradas">
+        <label>$\nabla\cdot\vb u$ = <input inputmode="decimal" data-valor="0" data-tol="0.01" data-nombre="div" data-errores='[{"valor":4,"tol":0.01,"fb":"Sumaste los módulos. ∂u_x/∂x = α y ∂u_y/∂y = −α: se cancelan."},{"valor":2,"tol":0.01,"fb":"Falta ∂u_y/∂y = −α."}]'></label>
+      </div>
+      <template class="pista">$\pd_xu_x+\pd_yu_y$.</template>
+      <div class="resol-paso"><p>$\alpha-\alpha=0$: incompresible, y en $\tau_{ij}$ no entra $\mu'$.</p></div>
+    </div>
+
+    <div class="paso" data-tipo="opcion" data-nombre="Vorticidad">
+      <p>¿Cuánto vale la vorticidad $\omega_z=\pd_xu_y-\pd_yu_x$?</p>
+      <div class="opciones">
+        <button type="button" data-ok>$0$</button>
+        <button type="button" data-fb="−2α sería la vorticidad de un campo con u_x = αy. Acá u_x no depende de y.">$-2\alpha$</button>
+        <button type="button" data-fb="Las derivadas que entran en ω son las cruzadas, ∂u_y/∂x y ∂u_x/∂y, no las diagonales.">$2\alpha$</button>
+      </div>
+      <template class="pista">$u_y=-\alpha y$ no depende de $x$; $u_x=\alpha x$ no depende de $y$.</template>
+      <div class="resol-paso"><p>$\omega_z=0$: el flujo es irrotacional, y por H6 la fuerza viscosa neta es nula.</p></div>
+    </div>
+
+    <div class="paso" data-tipo="numero" data-nombre="Esfuerzo normal">
+      <p>¿Cuánto vale el esfuerzo normal viscoso $\tau_{xx}$, en Pa?</p>
+      <div class="entradas">
+        <label>$\tau_{xx}$ = <input inputmode="decimal" data-valor="0.004" data-tol="0.005" data-nombre="txx" data-errores='[{"valor":0.002,"tol":0.005,"fb":"Te falta un 2: τ_xx = μ(∂_x u_x + ∂_x u_x) = 2μ ∂_x u_x."},{"valor":-0.004,"tol":0.005,"fb":"Ése es τ_yy. En x el fluido se estira: τ_xx es positivo (tracción)."},{"valor":0.008,"tol":0.005,"fb":"Revisá: 2μα = 2·10⁻³·2."}]'></label>
+      </div>
+      <template class="pista">C2: $\tau_{xx}=2\mu e_{xx}=2\mu\,\pd_xu_x$.</template>
+      <div class="resol-paso"><p>$\tau_{xx}=2\mu\alpha=0{,}004$ Pa, y $\tau_{yy}=-0{,}004$ Pa. Muy chico comparado con las variaciones de presión del paso 5.</p></div>
+    </div>
+
+    <div class="paso" data-tipo="numero" data-nombre="Disipación">
+      <p>¿Cuánto vale la disipación $\Phi$, en W/m³?</p>
+      <div class="entradas">
+        <label>$\Phi$ = <input inputmode="decimal" data-valor="0.016" data-tol="0.005" data-nombre="Phi" data-errores='[{"valor":0.008,"tol":0.005,"fb":"Contaste un solo término diagonal. Φ = 2μ(e_xx² + e_yy²): los dos valen α²."},{"valor":0.004,"tol":0.005,"fb":"Ése es τ_xx, un esfuerzo. Φ = 2μ e_ij e_ij tiene unidades de potencia por volumen."},{"valor":0.032,"tol":0.005,"fb":"Te sobra un 2: Φ = 2μ(α² + α²) = 4μα²."}]'></label>
+      </div>
+      <template class="pista">H5: $\Phi=2\mu e_{ij}e_{ij}$ con $e=\operatorname{diag}(\alpha,-\alpha)$.</template>
+      <div class="resol-paso"><p>$\Phi=4\mu\alpha^2=0{,}016$ W/m³. Aunque no hay fuerza viscosa neta, la deformación disipa energía.</p></div>
+    </div>
+
+    <div class="paso" data-tipo="numero" data-nombre="Presión">
+      <p>¿Cuánto vale $p-p_0$ en el punto $(0{,}5\text{ m},\,0)$, en Pa?</p>
+      <div class="entradas">
+        <label>$p-p_0$ = <input inputmode="decimal" data-valor="-500" data-tol="0.005" data-nombre="p" data-errores='[{"valor":500,"tol":0.005,"fb":"Signo: lejos del punto de estancamiento el fluido va más rápido, así que la presión es menor."},{"valor":-1000,"tol":0.005,"fb":"Falta el 1/2: p = p₀ − ρα²r²/2."},{"valor":-0.5,"tol":0.005,"fb":"Falta ρ: ∇p = −ρ(u·∇)u."}]'></label>
+      </div>
+      <template class="pista">Navier-Stokes con $\nabla^2\vb u=0$: $\nabla p=-\rho(\vb u\cdot\nabla)\vb u=-\rho\alpha^2(x,y)$.</template>
+      <div class="resol-paso"><p>$p-p_0=-\tfrac12\rho\alpha^2r^2=-\tfrac12\cdot1000\cdot4\cdot0{,}25=-500$ Pa, lo mismo que daría Bernoulli.</p></div>
+    </div>
+
+    <div class="paso" data-tipo="opcion" data-nombre="La pared">
+      <p>Si el cuerpo es la pared $y=0$, ¿qué condición de contorno de un fluido viscoso no cumple este campo?</p>
+      <div class="opciones">
+        <button type="button" data-fb="u_y(x,0) = 0: el fluido no atraviesa la pared. Ésa se cumple.">La de impenetrabilidad</button>
+        <button type="button" data-ok>La de no deslizamiento</button>
+        <button type="button" data-fb="Sobre la pared u_x = αx ≠ 0: falla una.">Ninguna: es una solución completa</button>
+      </div>
+      <template class="pista">Evaluá $\vb u$ en $y=0$.</template>
+      <div class="resol-paso"><p>$u_x(x,0)=\alpha x\ne0$: el fluido resbala. Junto a la pared hace falta una capa límite de espesor $\sim\sqrt{\nu/\alpha}\approx0{,}7$ mm (C13).</p></div>
+    </div>
+    <div class="solucion-final"><p><b>Resumen.</b> Flujo incompresible e irrotacional, exacto para Navier-Stokes; $\tau_{xx}=-\tau_{yy}=4$ mPa; $\Phi=0{,}016$ W/m³; $p-p_0=-500$ Pa a medio metro. Lo único que falla es el no deslizamiento: el flujo ideal vale fuera de una capa delgada.</p></div>
+  </div>
+</section>
+
+<!-- ============================ I ============================ -->
+<section class="sec" id="I" data-letra="I" data-titulo="Práctica autónoma" data-subindice="no">
+  <span class="rot">I · Práctica autónoma</span>
+  <h2>Práctica autónoma</h2>
+  <p>Ocho problemas: conceptuales, de cálculo, de interpretación y numéricos con análisis crítico. Marcá «Lo resolví» cuando te salga sin mirar la solución.</p>
+
+  <article class="problema" id="I1">
+    <header><h3>I1 · ¿Verdadero o falso?</h3><span class="nivel">Nivel 1 · conceptual</span></header>
+    <div class="cuerpo">
+      <p>(a) En una rotación rígida el esfuerzo viscoso es nulo. (b) Un flujo potencial incompresible no es solución de Navier-Stokes. (c) Si $\nabla\cdot\vb u=0$, la segunda viscosidad no aparece en las ecuaciones. (d) La disipación $\Phi$ puede ser negativa en una región del flujo. (e) En el flujo de Couette, el esfuerzo de corte es máximo junto a la placa que se mueve. (f) $\mathrm{Re}\ll1$ significa que la viscosidad del fluido es chica.</p>
+      <details><summary>Pista</summary><div class="cuerpo">Repasá C2, C3, C7 y G1. $\mathrm{Re}$ compara términos, no propiedades sueltas.</div></details>
+      <details><summary>Resultado</summary><div class="cuerpo">(a) V. (b) F. (c) V. (d) F. (e) F. (f) F.</div></details>
+      <details><summary>Solución completa</summary><div class="cuerpo">
+        <p>(a) Verdadero: el gradiente de velocidad es antisimétrico, $e_{ij}=0$ (G2 a).</p>
+        <p>(b) Falso: con $\boldsymbol\omega=0$ el término viscoso es nulo y Navier-Stokes se reduce a Euler, que el flujo potencial cumple. Lo que no cumple es el no deslizamiento (C3, G2).</p>
+        <p>(c) Verdadero: $\mu'$ multiplica a $\nabla\cdot\vb u$ (C2, C3).</p>
+        <p>(d) Falso: $\Phi=2\mu e_{ij}e_{ij}$ es una suma de cuadrados con $\mu&gt;0$.</p>
+        <p>(e) Falso: $\tau_{xy}=\mu U/d$ es uniforme; si no lo fuera, alguna capa se aceleraría (G1).</p>
+        <p>(f) Falso: $\mathrm{Re}=UL/\nu$ es chico si el flujo es lento, pequeño o el fluido muy viscoso. Una bacteria en agua tiene $\mathrm{Re}\sim10^{-5}$ con la viscosidad del agua.</p></div></details>
+      <label class="marca-resuelto"><input type="checkbox" data-id="I1"> Lo resolví</label>
+    </div>
+  </article>
+
+  <article class="problema" id="I2">
+    <header><h3>I2 · Unidades y una tabla que no cierra</h3><span class="nivel">Nivel 1 · cálculo</span></header>
+    <div class="cuerpo">
+      <p>(a) Expresar 1 cP (centipoise) en Pa·s. (b) Calcular $\nu$ de un aceite con $\mu=0{,}08$ Pa·s y $\rho=900$ kg/m³. (c) La teórica 31-10 da para el aceite $\mu=80\times10^{-3}$ Pa·s y $\nu=30\times10^{-6}$ m²/s. ¿Qué densidad implican esos dos valores? ¿Es razonable? (d) ¿En qué unidades se mide $\Phi$? ¿Y $\mu'$?</p>
+      <details><summary>Pista</summary><div class="cuerpo">1 P = 1 g/(cm·s). $\nu=\mu/\rho$.</div></details>
+      <details><summary>Resultado</summary><div class="cuerpo">(a) $10^{-3}$ Pa·s. (b) $8{,}9\times10^{-5}$ m²/s. (c) $\rho\approx2700$ kg/m³: no es razonable para un aceite. (d) W/m³; Pa·s.</div></details>
+      <details><summary>Solución completa</summary><div class="cuerpo">
+        <p>(a) 1 P $=10^{-3}$ kg / $10^{-2}$ m·s $=0{,}1$ Pa·s; 1 cP $=10^{-3}$ Pa·s, la viscosidad del agua a 20 °C.</p>
+        <p>(b) $\nu=0{,}08/900=8{,}9\times10^{-5}$ m²/s.</p>
+        <p>(c) $\rho=\mu/\nu=0{,}08/(3\times10^{-5})\approx2700$ kg/m³, la densidad del aluminio. Los aceites tienen $\rho\approx850$–$950$ kg/m³. Uno de los dos valores de la tabla está mal (o corresponden a aceites distintos); la viscosidad de un aceite además varía mucho con el tipo y la temperatura. Tomalos como órdenes de magnitud.</p>
+        <p>(d) $\Phi=2\mu e_{ij}e_{ij}$: Pa·s·s⁻² = W/m³. $\mu'$ multiplica a $\nabla\cdot\vb u$ (s⁻¹) para dar Pa: Pa·s, como $\mu$.</p></div></details>
+      <label class="marca-resuelto"><input type="checkbox" data-id="I2"> Lo resolví</label>
+    </div>
+  </article>
+
+  <article class="problema" id="I3">
+    <header><h3>I3 · Esfuerzos y equilibrio en un perfil parabólico</h3><span class="nivel">Nivel 2 · cálculo</span></header>
+    <div class="cuerpo">
+      <p>Entre dos placas quietas en $y=\pm h$ un fluido se mueve con $\vb u=U\Big(1-\dfrac{y^2}{h^2}\Big)\uv x$. (a) Verificar que es incompresible y que $(\vb u\cdot\nabla)\vb u=0$. (b) Con Navier-Stokes, hallar el gradiente de presión que lo sostiene. (c) Calcular la tracción viscosa sobre cada placa. (d) Verificar el equilibrio de fuerzas sobre un tramo de fluido de largo $L$.</p>
+      <details><summary>Pista</summary><div class="cuerpo">H2 y G1 paso 2. Para (c), H1: la normal de cada placa apunta hacia el fluido.</div></details>
+      <details><summary>Resultado</summary><div class="cuerpo">(b) $\pd_xp=-2\mu U/h^2$. (c) $2\mu U/h$ en $+\uv x$ sobre cada placa. (d) $2\cdot2\mu UL/h=\dfrac{2\mu U}{h^2}L\cdot2h$.</div></details>
+      <details><summary>Solución completa</summary><div class="cuerpo">
+        <p>(a) $\pd_xu_x=0$ y $u_x\pd_x(\cdot)=0$ (H2).</p>
+        <p>(b) $0=-\pd_xp+\mu u''=-\pd_xp-2\mu U/h^2$: $\pd_xp=-2\mu U/h^2$. La presión baja en la dirección del flujo.</p>
+        <p>(c) $u'(y)=-2Uy/h^2$. Placa de abajo, $\uv n=\uv y$: $t_x=\mu u'(-h)=2\mu U/h$. Placa de arriba, $\uv n=-\uv y$: $t_x=-\mu u'(h)=2\mu U/h$. El fluido arrastra las dos placas en la dirección del flujo.</p>
+        <p>(d) Sobre el fluido, las placas hacen $-2\cdot2\mu U/h\cdot L=-4\mu UL/h$ por unidad de ancho. La presión hace $\big(p(0)-p(L)\big)2h=\dfrac{2\mu U}{h^2}L\cdot2h=4\mu UL/h$. Suman cero: el fluido no acelera. Es el flujo de Poiseuille plano; en C11 se lo obtiene sin darlo de antemano.</p></div></details>
+      <label class="marca-resuelto"><input type="checkbox" data-id="I3"> Lo resolví</label>
+    </div>
+  </article>
+
+  <article class="problema" id="I4">
+    <header><h3>I4 · El momento que viaja por un vórtice</h3><span class="nivel">Nivel 2 · interpretación</span></header>
+    <div class="cuerpo">
+      <p>En el vórtice $u_\theta=\Gamma/(2\pi r)$ (G2 c), calcular el momento por unidad de longitud que el fluido exterior a un círculo de radio $r$ ejerce sobre el fluido interior. Mostrar que no depende de $r$ e interpretar. ¿Qué relación tiene con G3?</p>
+      <details><summary>Pista</summary><div class="cuerpo">Tracción con $\uv n=\uv r$ (el exterior actúa sobre el interior): componente $\theta$, $\tau_{r\theta}$. Momento: $r\cdot2\pi r\cdot\tau_{r\theta}$.</div></details>
+      <details><summary>Resultado</summary><div class="cuerpo">$-2\mu\Gamma$, para todo $r$. Con $\Gamma=2\pi\Omega a^2$ es $-4\pi\mu\Omega a^2$, el momento de G3.</div></details>
+      <details><summary>Solución completa</summary><div class="cuerpo">
+        <p>$\tau_{r\theta}=-\mu\Gamma/(\pi r^2)$ (G2). Momento: $r\cdot2\pi r\cdot\Big(-\dfrac{\mu\Gamma}{\pi r^2}\Big)=-2\mu\Gamma$, contra el giro si $\Gamma&gt;0$.</p>
+        <p>Como no depende de $r$, un anillo $r_1&lt;r&lt;r_2$ recibe $-2\mu\Gamma$ de afuera y $+2\mu\Gamma$ de adentro: momento neto cero, y por eso puede estar en régimen. El momento entra por el eje (el cilindro de G3, que aporta $4\pi\mu\Omega a^2=2\mu\Gamma$) y se transmite intacto hacia afuera. Sin algo que lo aporte, el vórtice se frenaría desde el centro: es el vórtice que se difunde del problema 9 de la Guía 4 (C13).</p></div></details>
+      <label class="marca-resuelto"><input type="checkbox" data-id="I4"> Lo resolví</label>
+    </div>
+  </article>
+
+  <article class="problema" id="I5">
+    <header><h3>I5 · El balde que gira</h3><span class="nivel">Nivel 2 · cálculo</span></header>
+    <div class="cuerpo">
+      <p>Un balde cilíndrico de radio $R=10$ cm con agua gira con $\Omega=10$ rad/s. (a) Mostrar que la rotación rígida $u_\theta=\Omega r$ con gravedad $-g\uv z$ es solución de Navier-Stokes y cumple el no deslizamiento en las paredes; hallar $p(r,z)$. (b) Hallar la forma de la superficie libre y la diferencia de altura entre el borde y el centro. (c) ¿Qué papel juega la viscosidad en el estado final? ¿Y en llegar a él? Estimar el tiempo de difusión viscosa $R^2/\nu$.</p>
+      <details><summary>Pista</summary><div class="cuerpo">G2 (a) más la hidrostática en $z$. La superficie libre es una isobara $p=p_0$.</div></details>
+      <details><summary>Resultado</summary><div class="cuerpo">(a) $p=p_0+\tfrac12\rho\Omega^2r^2-\rho g(z-z_0)$. (b) Paraboloide $z=z_0+\Omega^2r^2/(2g)$; $\Delta z\approx5{,}1$ cm. (c) Ninguno en el estado final; $R^2/\nu=10^4$ s es una cota superior del tiempo de arranque.</div></details>
+      <details><summary>Solución completa</summary><div class="cuerpo">
+        <p>(a) $e_{ij}=0$, $\tau_{ij}=0$; las paredes del balde giran con $\Omega R$ y el fondo con $\Omega r$: no deslizamiento en todas. Componentes: $r$: $-\rho\Omega^2r=-\pd_rp$; $z$: $0=-\pd_zp-\rho g$. Integrando: $p=p_0+\tfrac12\rho\Omega^2r^2-\rho g(z-z_0)$, con $z_0$ la altura del centro de la superficie.</p>
+        <p>(b) $p=p_0$: $z=z_0+\dfrac{\Omega^2r^2}{2g}$. En el borde: $\dfrac{100\cdot0{,}01}{2\cdot9{,}8}=0{,}051$ m.</p>
+        <p>(c) En el estado final $\tau_{ij}=0$: la forma de la superficie no depende de $\mu$ (miel y agua dan el mismo paraboloide). La viscosidad es la que lleva al agua de la quietud a la rotación: transmite el giro de las paredes. Por difusión pura tardaría $\sim R^2/\nu=10^4$ s; en la práctica tarda mucho menos, porque la capa límite del fondo genera una circulación secundaria que acelera el proceso (C13).</p></div></details>
+      <label class="marca-resuelto"><input type="checkbox" data-id="I5"> Lo resolví</label>
+    </div>
+  </article>
+
+  <article class="problema" id="I6">
+    <header><h3>I6 · Balance de energía en el perfil parabólico</h3><span class="nivel">Nivel 2 · cálculo</span></header>
+    <div class="cuerpo">
+      <p>Para el flujo de I3, calcular por unidad de largo y de ancho (a) la disipación total $\int_{-h}^{h}\Phi\,\dd y$ y (b) la potencia que entrega el gradiente de presión, $(-\pd_xp)\,Q$, con $Q=\int u\,\dd y$. Interpretar la igualdad usando C7.</p>
+      <details><summary>Pista</summary><div class="cuerpo">$\Phi=\mu u'^2$ (H5). En C7, el término de presión en los bordes de entrada y salida no se anula.</div></details>
+      <details><summary>Resultado</summary><div class="cuerpo">Los dos valen $\dfrac{8\mu U^2}{3h}$.</div></details>
+      <details><summary>Solución completa</summary><div class="cuerpo">
+        <p>(a) $\int_{-h}^{h}\mu\dfrac{4U^2y^2}{h^4}\,\dd y=\mu\dfrac{4U^2}{h^4}\cdot\dfrac{2h^3}{3}=\dfrac{8\mu U^2}{3h}$.</p>
+        <p>(b) $Q=\int_{-h}^{h}U(1-y^2/h^2)\,\dd y=\tfrac43Uh$; $(-\pd_xp)Q=\dfrac{2\mu U}{h^2}\cdot\dfrac43Uh=\dfrac{8\mu U^2}{3h}$.</p>
+        <p>En C7, sobre un tramo de largo $L$: $\dd E/\dd t=0$; la energía cinética que entra y sale es la misma (perfil igual); las paredes no se mueven, así que su trabajo viscoso es nulo; queda $-\oint p\,\vb u\cdot\uv n\,\dd S=(p_{\text{entrada}}-p_{\text{salida}})Q=\int\Phi$. Toda la energía que entrega la bomba se vuelve calor.</p></div></details>
+      <label class="marca-resuelto"><input type="checkbox" data-id="I6"> Lo resolví</label>
+    </div>
+  </article>
+
+  <article class="problema" id="I7">
+    <header><h3>I7 · Tres números de Reynolds</h3><span class="nivel">Nivel 2 · numérico y crítico</span></header>
+    <div class="cuerpo">
+      <p>Con los datos supuestos que siguen, calcular $\mathrm{Re}$ y decidir qué modelo usar. (a) Sangre en un capilar: diámetro 8 μm, velocidad 1 mm/s, $\nu=3{,}5\times10^{-6}$ m²/s. (b) Sangre en la aorta: diámetro 2,5 cm, velocidad media 0,3 m/s, el mismo $\nu$. (c) Un ala de 5 m de cuerda a 250 m/s en aire de altura con $\nu=3\times10^{-5}$ m²/s. (d) ¿Qué objeción de principio tiene usar Navier-Stokes newtoniano en (a)?</p>
+      <details><summary>Pista</summary><div class="cuerpo">$\mathrm{Re}=UL/\nu$ con $L$ el diámetro o la cuerda. Revisá C6 y el aviso de E.</div></details>
+      <details><summary>Resultado</summary><div class="cuerpo">(a) $2{,}3\times10^{-3}$: Stokes. (b) $\approx2100$: laminar o cerca de la transición. (c) $4{,}2\times10^7$: Euler más capas límite. (d) El glóbulo rojo mide unos 8 μm: la sangre no es un continuo homogéneo a esa escala.</div></details>
+      <details><summary>Solución completa</summary><div class="cuerpo">
+        <p>(a) $\dfrac{10^{-3}\cdot8\times10^{-6}}{3{,}5\times10^{-6}}=2{,}3\times10^{-3}$. La inercia es despreciable: ecuación de Stokes (C6).</p>
+        <p>(b) $\dfrac{0{,}3\cdot0{,}025}{3{,}5\times10^{-6}}\approx2100$, del orden del umbral típico de un caño. Además el flujo es pulsátil: el número de Strouhal no es chico (C6).</p>
+        <p>(c) $\dfrac{250\cdot5}{3\times10^{-5}}\approx4{,}2\times10^7$: fuera de capas de pocos milímetros el flujo es el ideal de C08 y C09.</p>
+        <p>(d) Los glóbulos rojos tienen el tamaño del capilar: pasan de a uno, deformándose. La hipótesis de continuo y la ley newtoniana (B, «Hasta dónde vale») fallan; $\mathrm{Re}$ dice sólo que, sea cual sea el modelo, la inercia no importa.</p></div></details>
+      <label class="marca-resuelto"><input type="checkbox" data-id="I7"> Lo resolví</label>
+    </div>
+  </article>
+
+  <article class="problema" id="I8">
+    <header><h3>I8 · Las condiciones de una película de dos capas</h3><span class="nivel">Nivel 2 · planteo</span></header>
+    <div class="cuerpo">
+      <p>Dos líquidos (densidades $\rho_1,\rho_2$, viscosidades $\mu_1,\mu_2$) bajan en capas de espesores $h_1$ (abajo) y $h_2$ (arriba) por un plano inclinado un ángulo $\theta$; arriba hay aire a $p_0$ (Guía 4, problema 3; práctica 09-11, problema 3). Con $y$ normal al plano y $u_i(y)\uv x$ en cada capa, Navier-Stokes da $u_i=-\dfrac{g\sin\theta}{2\nu_i}y^2+B_iy+C_i$. Escribir todas las condiciones de contorno y de empalme, y contar si alcanzan. No hace falta resolver (se resuelve en C11).</p>
+      <details><summary>Pista</summary><div class="cuerpo">C5: pared, interfaz (velocidad y tracción), superficie libre.</div></details>
+      <details><summary>Resultado</summary><div class="cuerpo">$u_1(0)=0$; $u_1(h_1)=u_2(h_1)$; $\mu_1u_1'(h_1)=\mu_2u_2'(h_1)$; $u_2'(h_1+h_2)=0$; más $p$ continua en la interfaz y $p=p_0$ arriba. Cuatro condiciones de velocidad para cuatro constantes.</div></details>
+      <details><summary>Solución completa</summary><div class="cuerpo">
+        <p>Pared: no deslizamiento, $u_1(0)=0$. Interfaz $y=h_1$: velocidad continua, $u_1=u_2$, y tracción continua; con $\uv n=\uv y$, la componente $x$ da $\mu_1u_1'=\mu_2u_2'$ y la $y$, $p_1=p_2$. Superficie libre $y=h_1+h_2$: el aire, con $\mu_{\text{aire}}\approx0$, no ejerce corte, $u_2'=0$, y $p_2=p_0$.</p>
+        <p>Las constantes $B_1,C_1,B_2,C_2$ se determinan con las cuatro condiciones de velocidad; las de presión fijan la presión hidrostática de cada capa: $p_2=p_0+\rho_2g\cos\theta\,(h_1+h_2-y)$ y $p_1=p_2(h_1)+\rho_1g\cos\theta\,(h_1-y)$. La práctica 09-11 plantea las mismas condiciones como $\sigma_1\cdot\uv n=\sigma_2\cdot\uv n$ y $\sigma_2\cdot\uv n=\sigma_{\text{aire}}\cdot\uv n\approx0$.</p></div></details>
+      <label class="marca-resuelto"><input type="checkbox" data-id="I8"> Lo resolví</label>
+    </div>
+  </article>
+</section>
+
+<!-- ============================ J ============================ -->
+<section class="sec" id="J" data-letra="J" data-titulo="Errores frecuentes">
+  <span class="rot">J · Errores frecuentes</span>
+  <h2>Errores frecuentes</h2>
+  <div class="tabla stack"><table>
+    <thead><tr><th>Error</th><th>Por qué está mal</th><th>Cómo evitarlo</th></tr></thead><tbody>
+    <tr><td data-l="Error">Escribir $\tau_{ij}=\mu\,\pd_ju_i$</td><td data-l="Por qué está mal">No es simétrico y da esfuerzo en una rotación rígida</td><td data-l="Cómo evitarlo">$\tau_{ij}=\mu(\pd_iu_j+\pd_ju_i)$; coincide con lo otro sólo en corte simple</td></tr>
+    <tr><td data-l="Error">Usar $\mu\,\dd u_\theta/\dd r$ como esfuerzo en un flujo circular</td><td data-l="Por qué está mal">En cilíndricas $e_{r\theta}$ tiene el término $-u_\theta/r$</td><td data-l="Cómo evitarlo">$\tau_{r\theta}=\mu\,r\,(u_\theta/r)'$ (C4); control: rotación rígida da 0</td></tr>
+    <tr><td data-l="Error">Signo de la tracción</td><td data-l="Por qué está mal">$\sigma_{ij}n_j$ es la fuerza del lado hacia el que apunta $\uv n$</td><td data-l="Cómo evitarlo">Para la fuerza del fluido sobre una pared, $\uv n$ hacia el fluido (H1)</td></tr>
+    <tr><td data-l="Error">Exigir sólo $\vb u\cdot\uv n=0$ en una pared</td><td data-l="Por qué está mal">Ésa es la condición ideal; el fluido viscoso no resbala</td><td data-l="Cómo evitarlo">$\vb u=\vb U_{\text{pared}}$ completa (C5)</td></tr>
+    <tr><td data-l="Error">«El flujo potencial no cumple Navier-Stokes»</td><td data-l="Por qué está mal">La fuerza viscosa es $-\mu\nabla\times\boldsymbol\omega=0$</td><td data-l="Cómo evitarlo">Lo que falla es la condición de contorno (G2)</td></tr>
+    <tr><td data-l="Error">«Sin fuerza viscosa neta no hay disipación»</td><td data-l="Por qué está mal">$\Phi$ depende de $e_{ij}$, no de $\pd_j\tau_{ij}$</td><td data-l="Cómo evitarlo">Calcular $\Phi$ aparte (G2 b, c)</td></tr>
+    <tr><td data-l="Error">Olvidar los términos cruzados de $\Phi$</td><td data-l="Por qué está mal">$e_{xy}$ y $e_{yx}$ cuentan los dos</td><td data-l="Cómo evitarlo">$\Phi=\mu u'^2$ en corte simple, no $\tfrac12\mu u'^2$ (H5)</td></tr>
+    <tr><td data-l="Error">Elegir mal la escala de $\mathrm{Re}$</td><td data-l="Por qué está mal">La escala debe ser la de variación de la velocidad</td><td data-l="Cómo evitarlo">En películas y rendijas, el espesor (G4)</td></tr>
+    <tr><td data-l="Error">Concluir «Euler» de $\mathrm{Re}\gg1$ sin más</td><td data-l="Por qué está mal">Euler no puede cumplir el no deslizamiento</td><td data-l="Cómo evitarlo">Euler fuera, capa límite junto a las paredes (C6, C13)</td></tr>
+  </tbody></table></div>
+  <div class="ficha aviso"><span class="tipo">Sobre el material del curso</span>
+    <ul>
+      <li><b>Teórica 31-10 (Dmitruk):</b> el primer renglón escribe $\rho\,\mathrm Du_i/\mathrm Dt=f_i-\pd_j\sigma_{ij}$; el signo correcto es $+$ (la misma teórica lo usa así después). La forma general de $\tau_{ij}$ queda empezada («$\tau_{ij}=\alpha(\pd_i$…») y se pasa directo a la expresión con $\eta$ y $\eta'$; la deducción completa está en C2, siguiendo a Kundu. En la tabla, el aire figura con $\eta=10^{-5}$ y $\nu=10^{-5}$ (los valores son $1{,}8\times10^{-5}$ Pa·s y $1{,}5\times10^{-5}$ m²/s), y los dos valores del aceite no son compatibles entre sí (I2). La lectura «Re grande, fluido más turbulento; Re chico, más ordenado» es cualitativa: un $\mathrm{Re}$ alto permite la turbulencia pero no la garantiza (E). La fórmula final $\pd_tE=\int\vb u\cdot\vb f-\frac{\eta}{2}\int(\ldots)^2$ supone $\vb u=0$ en todo el borde.</li>
+      <li><b>Práctica 09-11 (Pugliese):</b> define $\sigma_{ij}=\eta\,\pd u_i/\pd x_j$ (falta simetrizar; da bien en el problema de Couette porque hay un solo gradiente). Tras concluir $\pd_xp=0$ escribe «la presión sólo puede depender de $x$», que dice lo contrario de lo que se quiso. En el problema 3 aparece $\pd_yp=-\rho g\cos\theta\,\uv y$, una igualdad entre un escalar y un vector; es $\pd_yp=-\rho g\cos\theta$. La práctica llama $T_{ij}$ al esfuerzo total y $\sigma_{ij}$ al viscoso.</li>
+      <li><b>Notación cruzada:</b> Kundu llama $\tau_{ij}$ al esfuerzo total y $\sigma_{ij}$ al viscoso, al revés que la teórica y este curso.</li>
+      <li><b>Guía 4:</b> el problema 1 pide el esfuerzo viscoso «en el contorno sólido» sin decir el sentido de la normal; acá se da la fuerza del fluido sobre cada placa.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================ K ============================ -->
+<section class="sec" id="K" data-letra="K" data-titulo="Simulaciones">
+  <span class="rot">K · Simulaciones</span>
+  <h2>Simulaciones</h2>
+  <p>Las tres simulaciones usan los resultados de la clase. K1 deforma un elemento de fluido en un flujo lineal y dibuja sus esfuerzos; K2 integra numéricamente la disipación alrededor del cilindro de G3 y la compara con la potencia del motor; K3 calcula números de Reynolds.</p>
+
+  <div class="sim" id="sim-elemento">
+    <header><h3 id="K1" data-corto="K1 Deformación y esfuerzo">K1 · Un elemento de fluido: rotación, deformación y esfuerzo</h3>
+      <p>Modelo: flujo lineal $\vb u=\big((\varepsilon x+(\dot\gamma-\Omega)y),\ (\Omega x-\varepsilon y)\big)$, con $\mu=1$. El cuadrado gris es el elemento en $t=0$; el celeste, en el tiempo elegido. Flechas naranjas: tracción viscosa $\tau_{ij}n_j$ sobre cada cara del elemento original (el estado de esfuerzo es el mismo en todo el fluido). Líneas punteadas: direcciones principales de $e_{ij}$.</p></header>
+    <div class="zona">
+      <div class="lienzo" role="img" aria-label="Elemento cuadrado de fluido que se deforma y rota según tres parámetros, con las tracciones viscosas sobre sus caras"></div>
+      <div class="panel">
+        <div class="ctrl"><label for="e-g"><span>corte $\dot\gamma$</span> <output id="eo-g"></output></label><input type="range" id="e-g" min="-2" max="2" step="0.05" value="1"></div>
+        <div class="ctrl"><label for="e-e"><span>extensión $\varepsilon$</span> <output id="eo-e"></output></label><input type="range" id="e-e" min="-2" max="2" step="0.05" value="0"></div>
+        <div class="ctrl"><label for="e-w"><span>rotación $\Omega$</span> <output id="eo-w"></output></label><input type="range" id="e-w" min="-2" max="2" step="0.05" value="0"></div>
+        <div class="ctrl"><label for="e-t"><span>tiempo $t$</span> <output id="eo-t"></output></label><input type="range" id="e-t" min="0" max="1.2" step="0.02" value="0.5"></div>
+        <div class="lectura" id="e-lectura" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="nota"><b>Para explorar.</b> (1) Corte simple ($\dot\gamma=1$, el resto 0): el elemento rota y se deforma a la vez; $\omega_z=-1$, $\tau_{xy}=1$, $\Phi=1$. (2) Rotación pura ($\Omega=1$): gira sin deformarse; no hay flechas y $\Phi=0$ (G2 a). (3) Extensión pura ($\varepsilon=1$): esfuerzos normales $\pm2$, sin corte (G2 b). (4) Con $\dot\gamma=2$ y $\Omega=1$ la vorticidad se anula: el corte simple es extensión a $45^\circ$ más una rotación.</div>
+  </div>
+
+  <div class="sim" id="sim-giro">
+    <header><h3 id="K2" data-corto="K2 Energía del cilindro que gira">K2 · Cilindro que gira: adónde va la potencia</h3>
+      <p>Modelo de G3 con $a=1$, $\mu=1$. Arriba, un cuarto del plano con la velocidad $u_\theta=\Omega a^2/r$ y el círculo de radio $R$. Abajo, $\Phi(r)$ y la fracción de la potencia disipada dentro de cada radio. La disipación se integra numéricamente (regla del trapecio, 4000 puntos) y se compara con $M\Omega$.</p></header>
+    <div class="zona">
+      <div class="lienzo" style="min-height:470px" role="img" aria-label="Cilindro que gira con el perfil de velocidad, la disipación en función del radio y el balance de potencia"></div>
+      <div class="panel">
+        <div class="ctrl"><label for="g-Om"><span>$\Omega$</span> <output id="go-Om"></output></label><input type="range" id="g-Om" min="0.2" max="3" step="0.05" value="1"></div>
+        <div class="ctrl"><label for="g-R"><span>radio $R$ del balance</span> <output id="go-R"></output></label><input type="range" id="g-R" min="1.05" max="6" step="0.05" value="2"></div>
+        <div class="lectura" id="g-lectura" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="nota"><b>Para explorar.</b> (1) Con $R=2$, el 75 % de la potencia se disipa dentro del círculo (H1). (2) La suma «disipado dentro de $R$ + trabajo transmitido a través de $R$» es siempre $M\Omega$. (3) Duplicá $\Omega$: la potencia se cuadruplica, la forma de las curvas no cambia.</div>
+  </div>
+
+  <div class="sim" id="sim-reynolds">
+    <header><h3 id="K3" data-corto="K3 Calculadora de Reynolds">K3 · Calculadora de Reynolds y escalas de tiempo</h3>
+      <p>$\mathrm{Re}=UL/\nu$ con las viscosidades de la tabla de E (Kundu, apéndice A). También el tiempo de difusión viscosa $L^2/\nu$ y el de tránsito $L/U$, cuyo cociente es $\mathrm{Re}$. Los puntos de referencia son los de la tabla de Reynolds típicos.</p></header>
+    <div class="zona">
+      <div class="lienzo" role="img" aria-label="Escala logarítmica de números de Reynolds con regímenes y ejemplos, y el valor calculado"></div>
+      <div class="panel">
+        <div class="ctrl"><label for="n-fl"><span>Fluido</span></label>
+          <select id="n-fl" class="sel"><option value="a0">Agua, 0 °C</option><option value="a20" selected>Agua, 20 °C</option><option value="a50">Agua, 50 °C</option><option value="r0">Aire, 0 °C</option><option value="r20">Aire, 20 °C</option><option value="r100">Aire, 100 °C</option></select></div>
+        <div class="ctrl"><label for="n-U"><span>$\log_{10}U$ (m/s)</span> <output id="no-U"></output></label><input type="range" id="n-U" min="-6" max="3" step="0.05" value="0"></div>
+        <div class="ctrl"><label for="n-L"><span>$\log_{10}L$ (m)</span> <output id="no-L"></output></label><input type="range" id="n-L" min="-7" max="2" step="0.05" value="0"></div>
+        <div class="lectura" id="n-lectura" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="nota"><b>Para explorar.</b> (1) El nadador de la teórica: agua, $U=1$ m/s, $L=1$ m: $\mathrm{Re}\approx10^6$. (2) La bacteria: $U=10^{-5}$ m/s, $L=10^{-6}$ m. (3) Pasá de agua a aire a 20 °C con el mismo $U$ y $L$: $\mathrm{Re}$ baja unas 15 veces, aunque el aire sea mucho menos viscoso en $\mu$. (4) Calentá el agua de 0 a 50 °C: $\mathrm{Re}$ se triplica.</div>
+  </div>
+</section>
+
+<!-- ============================ L ============================ -->
+<section class="sec" id="L" data-letra="L" data-titulo="Síntesis y autoevaluación">
+  <span class="rot">L · Síntesis</span>
+  <h2>Síntesis, autoevaluación y diagnóstico</h2>
+  <h3 id="L-sint" data-corto="Síntesis">Síntesis</h3>
+  <ul>
+    <li>El esfuerzo de un fluido en movimiento es presión más una parte viscosa: $\sigma_{ij}=-p\,\delta_{ij}+\tau_{ij}$.</li>
+    <li>Fluido newtoniano: $\tau_{ij}$ lineal en la tasa de deformación e isótropo, $\tau_{ij}=2\mu(e_{ij}-\tfrac13\delta_{ij}e_{kk})+\mu'\delta_{ij}e_{kk}$; incompresible, $\tau_{ij}=\mu(\pd_iu_j+\pd_ju_i)$. La rotación rígida no roza.</li>
+    <li>Navier-Stokes incompresible: $\pd_t\vb u+(\vb u\cdot\nabla)\vb u=\vb f/\rho-\nabla p/\rho+\nu\nabla^2\vb u$; el término viscoso es $-\nu\nabla\times\boldsymbol\omega$, nulo en flujo potencial.</li>
+    <li>En las paredes, $\vb u=\vb U_{\text{pared}}$; en interfaces, velocidad y tracción continuas; en una superficie libre, corte nulo y $p=p_0$.</li>
+    <li>$\mathrm{Re}=UL/\nu$ es el único parámetro de Navier-Stokes adimensional sin fuerzas: compara inercia con difusión de impulso, o el tiempo $L^2/\nu$ con $L/U$.</li>
+    <li>La viscosidad disipa energía a razón de $\Phi=2\mu e_{ij}e_{ij}\ge0$; en régimen, la potencia que entregan las paredes o la presión es igual a la disipación.</li>
+  </ul>
+
+  <h3 id="L-mapa" data-corto="Mapa de conexiones">Mapa de conexiones</h3>
+  <figure>
+    <svg viewBox="0 0 640 250" role="img" aria-label="Mapa: la clase 10 usa las clases 01, 02 y 08 y alimenta las clases 11, 12 y 13">
+      <g class="fig-sans" stroke-width="1.3">
+        <rect x="15" y="20" width="150" height="50" rx="8" class="fig-ink"/><text x="90" y="41" text-anchor="middle">C01 Cinemática</text><text x="90" y="59" text-anchor="middle">tasa de deformación</text>
+        <rect x="15" y="100" width="150" height="50" rx="8" class="fig-ink"/><text x="90" y="121" text-anchor="middle">C02 Cauchy</text><text x="90" y="139" text-anchor="middle">esfuerzos, Euler</text>
+        <rect x="15" y="180" width="150" height="50" rx="8" class="fig-ink"/><text x="90" y="201" text-anchor="middle">C07–C08</text><text x="90" y="219" text-anchor="middle">d’Alembert</text>
+        <rect x="245" y="95" width="150" height="60" rx="10" class="fig-acc" stroke-width="2"/><text x="320" y="120" text-anchor="middle" style="font-weight:600">C10 Navier-Stokes</text><text x="320" y="140" text-anchor="middle">Re, disipación</text>
+        <rect x="470" y="25" width="160" height="44" rx="8" class="fig-ink"/><text x="550" y="52" text-anchor="middle">C11 Flujos exactos</text>
+        <rect x="470" y="103" width="160" height="44" rx="8" class="fig-ink"/><text x="550" y="130" text-anchor="middle">C12 Semejanza</text>
+        <rect x="470" y="181" width="160" height="44" rx="8" class="fig-ink"/><text x="550" y="208" text-anchor="middle">C13 Capa límite</text>
+      </g>
+      <g class="fig-acc" stroke-width="1.4">
+        <line x1="165" y1="45" x2="245" y2="110"/><line x1="165" y1="125" x2="245" y2="125"/><line x1="165" y1="205" x2="245" y2="140"/>
+        <line x1="395" y1="112" x2="470" y2="47"/><line x1="395" y1="125" x2="470" y2="125"/><line x1="395" y1="138" x2="470" y2="203"/>
+      </g>
+    </svg>
+    <figcaption>De dónde viene y adónde va lo de esta clase. C11 resuelve Navier-Stokes en geometrías simples (Poiseuille, películas); C12 usa $\mathrm{Re}$ para la semejanza; C13 explica cómo la viscosidad, confinada a capas delgadas, resuelve la paradoja de d'Alembert.</figcaption>
+  </figure>
+
+  <h3 id="L-quiz" data-corto="Autoevaluación">Autoevaluación</h3>
+  <div class="quiz" id="quiz-c10">
+    <div class="preg"><p>1. En un corte simple $\vb u=\dot\gamma\,y\,\uv x$ de un fluido newtoniano, $\tau_{xy}$ vale…</p>
+      <div class="opciones">
+        <button type="button" data-fb="Ésa es e_xy. τ_xy = 2μ e_xy.">$\mu\dot\gamma/2$</button>
+        <button type="button" data-ok data-fb="Correcto: μ(∂_y u_x + ∂_x u_y) = μγ̇.">$\mu\dot\gamma$</button>
+        <button type="button" data-fb="Contaste el gradiente dos veces: ∂_x u_y = 0.">$2\mu\dot\gamma$</button>
+      </div></div>
+    <div class="preg"><p>2. ¿Cuál de estos campos no tiene esfuerzo viscoso?</p>
+      <div class="opciones">
+        <button type="button" data-ok data-fb="Correcto: el gradiente es antisimétrico, e_ij = 0.">la rotación rígida</button>
+        <button type="button" data-fb="Es irrotacional pero se deforma: τ_rθ = −μΓ/(πr²).">el vórtice irrotacional</button>
+        <button type="button" data-fb="Se estira y se aplasta: τ_xx = 2μα.">el punto de estancamiento</button>
+      </div></div>
+    <div class="preg"><p>3. Junto a una pared quieta, el flujo potencial alrededor de un cuerpo falla porque…</p>
+      <div class="opciones">
+        <button type="button" data-fb="Sí la cumple: con ω = 0 el término viscoso es nulo.">no cumple Navier-Stokes</button>
+        <button type="button" data-ok data-fb="Correcto: resbala sobre la pared.">no cumple el no deslizamiento</button>
+        <button type="button" data-fb="Φ nunca es negativa.">tiene disipación negativa</button>
+      </div></div>
+    <div class="preg"><p>4. Una gota de lluvia de 2 mm cae a 6 m/s en aire ($\nu=1{,}5\times10^{-5}$ m²/s). Su $\mathrm{Re}$ es del orden de…</p>
+      <div class="opciones">
+        <button type="button" data-fb="Revisá las potencias: 2·10⁻³ · 6 = 1,2·10⁻².">$1$</button>
+        <button type="button" data-ok data-fb="Correcto: 0,012/1,5·10⁻⁵ = 800.">$800$</button>
+        <button type="button" data-fb="Usaste L = 2 m o ν del agua mal escrito.">$8\times10^5$</button>
+      </div></div>
+    <div class="preg"><p>5. En el flujo de Couette, si se duplica la separación $d$ con la misma $U$, la potencia por unidad de área…</p>
+      <div class="opciones">
+        <button type="button" data-fb="Φ = μ(U/d)² baja 4 veces, pero el volumen se duplica.">se duplica</button>
+        <button type="button" data-ok data-fb="Correcto: μU²/d.">se reduce a la mitad</button>
+        <button type="button" data-fb="Depende de d: μU²/d.">no cambia</button>
+      </div></div>
+    <div class="preg"><p>6. Para $\mathrm{Re}\ll1$, la escala correcta de la presión es…</p>
+      <div class="opciones">
+        <button type="button" data-fb="Ésa es la escala inercial, válida para Re ≳ 1.">$\rho U^2$</button>
+        <button type="button" data-ok data-fb="Correcto: la presión equilibra a la viscosidad (C6).">$\mu U/L$</button>
+        <button type="button" data-fb="Es la hidrostática; no tiene que ver con Re.">$\rho gL$</button>
+      </div></div>
+  </div>
+
+  <h3 id="L-diag" data-corto="Criterios y diagnóstico">Criterios de dominio y diagnóstico</h3>
+  <div class="diag">
+    <label><input type="checkbox" data-id="d1"> Deduzco la ley constitutiva newtoniana y explico qué hipótesis usa cada paso.</label>
+    <label><input type="checkbox" data-id="d2"> Obtengo Navier-Stokes compresible e incompresible y escribo sus componentes en cilíndricas.</label>
+    <label><input type="checkbox" data-id="d3"> Calculo $\tau_{ij}$ y la tracción sobre una pared, con el signo correcto, a partir de un campo de velocidades.</label>
+    <label><input type="checkbox" data-id="d4"> Planteo las condiciones de contorno de paredes, interfaces y superficies libres.</label>
+    <label><input type="checkbox" data-id="d5"> Adimensionalizo, estimo $\mathrm{Re}$ con la escala adecuada y elijo el modelo.</label>
+    <label><input type="checkbox" data-id="d6"> Calculo la disipación y verifico balances de energía (potencia entregada = disipada).</label>
+    <div class="veredicto" aria-live="polite"></div>
+  </div>
+  <p>Anterior: <a href="clase-08.html">C08 · Fuerzas sobre cuerpos</a>. Siguiente: <a href="clase-11.html">C11 · Flujos laminares exactos</a> (orden del bloque del parcial).</p>
+</section>
+</main>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/katex/auto-render.min.js"></script>
+<script src="../assets/js/graficos.js"></script>
+<script src="../assets/js/curso.js"></script>
+<script src="../assets/js/componentes.js"></script>
+<script src="../assets/js/sim-viscosos.js"></script>
+<script src="../assets/js/estrellas.js"></script>
+</body>
+</html>

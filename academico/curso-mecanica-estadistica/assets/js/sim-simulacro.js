@@ -1,7 +1,7 @@
-/* I1 e I2 · Simulacro de los parciales. La página se reconoce por su grilla (#grilla-i1 o #grilla-i2) y guarda aparte.
+/* I1, I2 e I3 · Simulacros. La página se reconoce por su grilla (#grilla-i1, -i2 o -i3) y guarda aparte.
    1) #sim-cronometro: cuenta regresiva de 2 h con marcas de 40 minutos por problema; se guarda en localStorage
       (la hora de inicio, no un contador), así que sigue corriendo aunque se cierre la página.
-   2) #grilla-i1, #grilla-i2: grilla de autocorrección; suma data-pts de los criterios marcados por problema e inciso. */
+   2) #grilla-i1, -i2, -i3: grilla de autocorrección; suma data-pts de los criterios marcados por problema e inciso. */
 (function () {
   'use strict';
   const MF = window.MF;
@@ -72,6 +72,10 @@
       P1: { a: 'C14, C2 y H1 (condición crítica en una trampa)', b: 'C14, C4 (calor específico)', c: 'C14, G1 (cuándo hay condensado)', d: 'C14, H1 (energía en la trampa)' },
       P2: { a: 'C12, C1 a C3 (contar estados y presión)', b: 'C12, C4 y C5 (Sommerfeld)', c: 'C13, C1 a C3 (dos gases y Pauli)', d: 'C13, C4 y G2 (de Pauli a Curie)' },
       P3: { a: 'C16, C3 y C4 (matriz de transferencia)', b: 'C17, C8 y G3 (campo medio exacto)', c: 'C17, C4 (cerca de la crítica)', d: 'C18, C2 y C4 (decimación y estabilidad)' }
+    }, i3: {
+      P1: { a: 'sección D (cómo empezar un tema)', b: 'C07, C1 (gran canónico) o C10, C2 (Boltzmann)', c: 'C07, C10 (fluctuaciones) o C10, C4 (teorema H)' },
+      P2: { a: 'sección D (cómo empezar un tema)', b: 'C11, C4 (ocupaciones) o C17, C3 (Bragg y Williams)', c: 'C14, C2 (condensación) o C17, C4 y C7 (cerca de la crítica y Bethe)' },
+      P3: { a: 'C04, C5 y C6, y C07, C1 (ensambles)', b: 'C12, C5 y C15, C1 a C6 (gases cuánticos)', c: 'C16, C5 y C19, C8 (Ising y universalidad)', d: 'C10, C2 y C4 (caos molecular)' }
     } })[COD];
     const res = document.getElementById('grilla-res');
     function pintar() {
@@ -89,7 +93,7 @@
       });
       let msg;
       if (!cajas.some(c => c.checked)) msg = 'Marcá los criterios que tu entrega cumple.';
-      else if (total >= 24) msg = 'Muy buen simulacro: ' + total + ' de ' + max + '. Hacé ahora uno de los parciales reales de la sección K.';
+      else if (total >= 24) msg = 'Muy buen simulacro: ' + total + ' de ' + max + '. ' + (COD === 'i3' ? 'Seguí con el banco de preguntas de la sección K.' : 'Hacé ahora uno de los parciales reales de la sección K.');
       else if (total >= 18) msg = 'Simulacro aprobable: ' + total + ' de ' + max + '. Repasá los incisos flojos y rehacelos sin mirar.';
       else msg = 'Todavía falta: ' + total + ' de ' + max + '. Volvé a las clases indicadas antes de otro simulacro.';
       let html = '<b>' + msg + '</b>';

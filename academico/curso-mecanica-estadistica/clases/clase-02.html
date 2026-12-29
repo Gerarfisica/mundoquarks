@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clase 02 · Combinatoria y probabilidad · Física Teórica 3</title>
+<meta name="description" content="Clase 02 de Física Teórica 3 (Mecánica Estadística, FCEyN-UBA): conteo, reparto en cajas, inclusión y exclusión, recurrencias, Bayes, valores medios, binomial, Poisson y gaussiana.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Syne:wght@800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/curso.css">
+<link rel="stylesheet" href="../assets/css/mundoquarks.css">
+</head>
+<body data-clase="c02">
+
+<header class="top">
+  <button id="menu" class="btn" type="button" aria-expanded="false" aria-controls="lateral">Índice</button>
+  <a class="mq-logo" href="../../../index.html" aria-label="Mundo Quarks, inicio">Mundo<span>Quarks</span></a>
+  <a class="marca" href="../index.html">Física Teórica 3 <span>· Clase 02 · Combinatoria y probabilidad</span></a>
+  <nav aria-label="Accesos rápidos">
+    <a href="../index.html">Curso</a>
+    <a href="../recursos/guias.html">Guías</a>
+    <a href="../recursos/parciales.html">Parciales</a>
+    <a class="opc" href="#E">Ecuaciones</a>
+    <a class="opc" href="#G">Resueltos</a>
+    <a class="opc" href="#I">Práctica</a>
+    <a class="opc" href="#K">Simulaciones</a>
+  </nav>
+  <div class="barra" id="barra"></div>
+</header>
+
+<div class="marco">
+<aside class="lateral" id="lateral" aria-label="Índice de la clase">
+  <div class="prog">
+    <b id="prog-num">0%</b>
+    secciones leídas de esta clase
+    <div class="riel"><i id="prog-riel"></i></div>
+  </div>
+  <nav id="toc"></nav>
+  <p style="margin-top:18px"><button id="reiniciar" class="btn" type="button">Reiniciar progreso</button></p>
+</aside>
+
+<main>
+<div class="portada">
+  <div class="unidad">Clase 02 · Primer parcial</div>
+  <h1>Combinatoria y probabilidad</h1>
+  <p class="bajada">Contar bien es la mitad de la mecánica estadística. Cómo decidir qué se cuenta, cómo repartir objetos en cajas y por qué, con muchas partículas, lo probable se vuelve seguro.</p>
+  <div class="datos">
+    <div><b>En el programa</b>«Magnitudes y procesos aleatorios»: probabilidad condicional, adición y producto, permutaciones y combinaciones, distribución binomial y normal, momentos. El camino al azar y la entropía de Shannon van en C03.</div>
+    <div><b>Guía</b><a href="../recursos/pdf/guia-02.pdf">Guía 2, «Combinatoria y probabilidades»</a> (2.º cuatrimestre de 2025): los diecisiete problemas.</div>
+    <div><b>Parciales</b>No hay problemas sólo de combinatoria en los parciales revisados; los conteos aparecen en los de ensambles (C04 y C05).</div>
+    <div><b>Bibliografía</b>Notas de la clase práctica del 1.º de septiembre de 2025, «Repaso de combinatoria», y resolución de problemas de combinatoria de la Guía 2 de 2020 (G. Pérez Nadal).</div>
+  </div>
+</div>
+<div class="ficha aviso"><span class="tipo">Notación</span>
+  <p>$\binom nm$ es el número combinatorio, $F_n$ la sucesión de Fibonacci con $F_1=F_2=1$, y $\langle X\rangle$ el valor medio. C y X son cara y cruz. $P(A|B)$ se lee «probabilidad de $A$ dado $B$». Lo que no indica otra fuente (explicaciones, deducciones, figuras, simulaciones y datos numéricos) es elaboración propia de este curso.</p></div>
+
+<!-- ============================ A ============================ -->
+<section class="sec" id="A" data-letra="A" data-titulo="Introducción y objetivos">
+  <span class="rot">A · Introducción y objetivos</span>
+  <h2>Introducción y objetivos</h2>
+  <p>La entropía es el logaritmo de un número de estados, y la función de partición es una suma sobre estados. Antes de cualquier física hay que saber contarlos. El error típico no está en las cuentas sino antes: no haber dicho con precisión qué objetos se cuentan y cuándo dos de ellos son el mismo.</p>
+  <p>La segunda mitad de la clase es probabilidad: condicionar, calcular valores medios sin conocer la distribución completa y entender por qué con muchas partículas la distribución se vuelve una línea. Es la razón por la que la termodinámica funciona.</p>
+  <h3 id="A-obj" data-corto="Objetivos">Objetivos</h3>
+  <ol>
+    <li>Contar con la regla del producto y corregir el sobreconteo dividiendo por la multiplicidad correcta.</li>
+    <li>Repartir objetos en cajas, distinguiendo cuándo son iguales y cuándo no.</li>
+    <li>Usar inclusión y exclusión para las condiciones del tipo «al menos uno».</li>
+    <li>Plantear y resolver una recurrencia, o convertirla en una función generatriz.</li>
+    <li>Calcular probabilidades condicionales con el teorema de Bayes.</li>
+    <li>Hallar valores medios y varianzas con variables indicadoras.</li>
+    <li>Reconocer una binomial y sus dos límites, Poisson y la gaussiana.</li>
+  </ol>
+  <h3 id="A-pre" data-corto="Requisitos y conexiones">Requisitos previos y conexiones</h3>
+  <p><b>Necesitás:</b> factoriales, series de potencias y la fórmula de Stirling (<a href="clase-00.html#C1">C00, C1</a>).</p>
+  <p><b>Lo vas a usar en:</b> todas las clases de ensambles. El combinatorio, en los dos niveles y los defectos de <a href="clase-04.html">C04</a>; barras y estrellas, en los osciladores; las recurrencias, en las cadenas de C05; la división por $N!$, en el gas ideal de C06; la diferencia entre partículas distinguibles e iguales, en los gases cuánticos de C11.</p>
+</section>
+
+<!-- ============================ B ============================ -->
+<section class="sec" id="B" data-letra="B" data-titulo="Fundamentación física">
+  <span class="rot">B · Fundamentación física</span>
+  <h2>Fundamentación física</h2>
+  <h3 id="B-que" data-corto="¿Qué es una configuración?">Primero, decir qué es una configuración</h3>
+  <p>Contar es poner los objetos en correspondencia uno a uno con algo que ya se sabe contar. Todo problema de conteo empieza por completar la frase: «una configuración queda determinada cuando digo…». Si los libros son iguales, la frase es «cuántos libros hay en cada caja». Si son distintos, «en qué caja está cada libro». Son dos conjuntos diferentes, con tamaños diferentes, y ningún cálculo posterior arregla haber elegido mal.</p>
+  <figure>
+    <svg viewBox="0 0 640 125" role="img" aria-label="Seis círculos y tres barras en fila que representan el reparto 2, 3, 0, 1"><text class="fig-sans" x="320" y="20" text-anchor="middle">6 libros iguales en 4 cajas: 2, 3, 0 y 1</text><circle cx="140" cy="60" r="8" fill="var(--naranja)"/><circle cx="185" cy="60" r="8" fill="var(--naranja)"/><path d="M230 36V84" stroke="var(--acc)" stroke-width="3"/><circle cx="275" cy="60" r="8" fill="var(--naranja)"/><circle cx="320" cy="60" r="8" fill="var(--naranja)"/><circle cx="365" cy="60" r="8" fill="var(--naranja)"/><path d="M410 36V84" stroke="var(--acc)" stroke-width="3"/><path d="M455 36V84" stroke="var(--acc)" stroke-width="3"/><circle cx="500" cy="60" r="8" fill="var(--naranja)"/><text class="fig-sans" x="162" y="112" text-anchor="middle">caja 1</text><text class="fig-sans" x="320" y="112" text-anchor="middle">caja 2</text><text class="fig-sans" x="432" y="112" text-anchor="middle">caja 3</text><text class="fig-sans" x="500" y="112" text-anchor="middle">caja 4</text></svg>
+    <figcaption>Barras y estrellas. Una configuración es una fila de $N$ círculos y $M-1$ barras: contar repartos es elegir qué lugares de la fila ocupan los círculos.</figcaption>
+  </figure>
+  <h3 id="B-igual" data-corto="Equiprobables, ¿cuáles?">¿Qué configuraciones son igualmente probables?</h3>
+  <p>Probabilidad igual a casos favorables sobre casos posibles vale sólo si los casos son equiprobables, y esa es una afirmación física, no matemática. Dos monedas iguales tienen tres resultados (dos caras, una de cada, dos cruces), pero no con probabilidad 1/3 cada uno: las monedas son objetos separados y hay dos maneras de sacar una de cada. En cambio, dos fotones en dos modos tienen tres estados y en equilibrio, a energías iguales, los tres son equiprobables. La mecánica estadística postula cuáles son los casos equiprobables de un sistema aislado: sus microestados (C04).</p>
+  <h3 id="B-medio" data-corto="Muchos: todo es típico">Con muchos, casi todo es típico</h3>
+  <p>Se tiran $N$ monedas. El número de caras fluctúa en $\sqrt N$ y su valor medio crece como $N$; la fluctuación relativa cae como $1/\sqrt N$. Con $10^{23}$ partículas, hallar la mitad de las moléculas de una habitación más un uno por mil no es difícil: no pasa. Por eso el valor medio, el valor más probable y el valor medido son lo mismo en termodinámica.</p>
+  <figure>
+    <svg viewBox="0 0 640 300" role="img" aria-label="Distribución de la fracción de éxitos para tres valores de N: se angosta alrededor de 0,3">
+      <path class="fig-ink" stroke-width="1.2" d="M60 30V255H620"/>
+      <path class="fig-ink" d="M60.0 255v5"/><text class="fig-sans" x="60.0" y="275" text-anchor="middle">0</text>
+      <path class="fig-ink" d="M140.0 255v5"/><text class="fig-sans" x="140.0" y="275" text-anchor="middle">0,1</text>
+      <path class="fig-ink" d="M220.0 255v5"/><text class="fig-sans" x="220.0" y="275" text-anchor="middle">0,2</text>
+      <path class="fig-ink" d="M300.0 255v5"/><text class="fig-sans" x="300.0" y="275" text-anchor="middle">0,3</text>
+      <path class="fig-ink" d="M380.0 255v5"/><text class="fig-sans" x="380.0" y="275" text-anchor="middle">0,4</text>
+      <path class="fig-ink" d="M460.0 255v5"/><text class="fig-sans" x="460.0" y="275" text-anchor="middle">0,5</text>
+      <path class="fig-ink" d="M540.0 255v5"/><text class="fig-sans" x="540.0" y="275" text-anchor="middle">0,6</text>
+      <path class="fig-ink" d="M620.0 255v5"/><text class="fig-sans" x="620.0" y="275" text-anchor="middle">0,7</text>
+      <path class="fig-ink" d="M60 255.0h-5"/><text class="fig-sans" x="51" y="259.0" text-anchor="end">0</text>
+      <path class="fig-ink" d="M60 216.2h-5"/><text class="fig-sans" x="51" y="220.2" text-anchor="end">5</text>
+      <path class="fig-ink" d="M60 177.4h-5"/><text class="fig-sans" x="51" y="181.4" text-anchor="end">10</text>
+      <path class="fig-ink" d="M60 138.6h-5"/><text class="fig-sans" x="51" y="142.6" text-anchor="end">15</text>
+      <path class="fig-ink" d="M60 99.8h-5"/><text class="fig-sans" x="51" y="103.8" text-anchor="end">20</text>
+      <path class="fig-ink" d="M60 61.0h-5"/><text class="fig-sans" x="51" y="65.0" text-anchor="end">25</text>
+      <path fill="none" stroke="var(--eq)" stroke-width="2.4" d="M60.0 255.0L62.3 252.7L64.7 252.5L67.0 252.4L69.3 252.2L71.7 252.1L74.0 251.9L76.3 251.8L78.7 251.6L81.0 251.4L83.3 251.2L85.7 251.0L88.0 250.9L90.3 250.7L92.7 250.5L95.0 250.3L97.3 250.1L99.7 249.8L102.0 249.6L104.3 249.4L106.7 249.2L109.0 249.0L111.3 248.7L113.7 248.5L116.0 248.2L118.3 248.0L120.7 247.8L123.0 247.5L125.3 247.3L127.7 247.0L130.0 246.7L132.3 246.5L134.7 246.2L137.0 246.0L139.3 245.7L141.7 245.4L144.0 245.1L146.3 244.9L148.7 244.6L151.0 244.3L153.3 244.0L155.7 243.8L158.0 243.5L160.3 243.2L162.7 242.9L165.0 242.7L167.3 242.4L169.7 242.1L172.0 241.9L174.3 241.6L176.7 241.3L179.0 241.0L181.3 240.8L183.7 240.5L186.0 240.3L188.3 240.0L190.7 239.7L193.0 239.5L195.3 239.2L197.7 239.0L200.0 238.8L202.3 238.5L204.7 238.3L207.0 238.1L209.3 237.8L211.7 237.6L214.0 237.4L216.3 237.2L218.7 237.0L221.0 236.8L223.3 236.6L225.7 236.4L228.0 236.2L230.3 236.1L232.7 235.9L235.0 235.8L237.3 235.6L239.7 235.5L242.0 235.3L244.3 235.2L246.7 235.1L249.0 234.9L251.3 234.8L253.7 234.7L256.0 234.6L258.3 234.6L260.7 234.5L263.0 234.4L265.3 234.3L267.7 234.3L270.0 234.2L272.3 234.2L274.7 234.2L277.0 234.1L279.3 234.1L281.7 234.1L284.0 234.1L286.3 234.1L288.7 234.1L291.0 234.1L293.3 234.2L295.7 234.2L298.0 234.3L300.3 234.3L302.7 234.4L305.0 234.4L307.3 234.5L309.7 234.6L312.0 234.7L314.3 234.8L316.7 234.9L319.0 235.0L321.3 235.1L323.7 235.2L326.0 235.3L328.3 235.4L330.7 235.6L333.0 235.7L335.3 235.9L337.7 236.0L340.0 236.2L342.3 236.3L344.7 236.5L347.0 236.7L349.3 236.8L351.7 237.0L354.0 237.2L356.3 237.4L358.7 237.6L361.0 237.8L363.3 238.0L365.7 238.2L368.0 238.4L370.3 238.6L372.7 238.8L375.0 239.0L377.3 239.2L379.7 239.4L382.0 239.7L384.3 239.9L386.7 240.1L389.0 240.3L391.3 240.5L393.7 240.8L396.0 241.0L398.3 241.2L400.7 241.5L403.0 241.7L405.3 241.9L407.7 242.1L410.0 242.4L412.3 242.6L414.7 242.8L417.0 243.1L419.3 243.3L421.7 243.5L424.0 243.7L426.3 244.0L428.7 244.2L431.0 244.4L433.3 244.6L435.7 244.8L438.0 245.1L440.3 245.3L442.7 245.5L445.0 245.7L447.3 245.9L449.7 246.1L452.0 246.3L454.3 246.5L456.7 246.7L459.0 246.9L461.3 247.1L463.7 247.3L466.0 247.5L468.3 247.7L470.7 247.9L473.0 248.1L475.3 248.3L477.7 248.4L480.0 248.6L482.3 248.8L484.7 249.0L487.0 249.1L489.3 249.3L491.7 249.5L494.0 249.6L496.3 249.8L498.7 249.9L501.0 250.1L503.3 250.2L505.7 250.4L508.0 250.5L510.3 250.6L512.7 250.8L515.0 250.9L517.3 251.0L519.7 251.2L522.0 251.3L524.3 251.4L526.7 251.5L529.0 251.6L531.3 251.8L533.7 251.9L536.0 252.0L538.3 252.1L540.7 252.2L543.0 252.3L545.3 252.4L547.7 252.5L550.0 252.6L552.3 252.6L554.7 252.7L557.0 252.8L559.3 252.9L561.7 253.0L564.0 253.1L566.3 253.1L568.7 253.2L571.0 253.3L573.3 253.3L575.7 253.4L578.0 253.5L580.3 253.5L582.7 253.6L585.0 253.6L587.3 253.7L589.7 253.8L592.0 253.8L594.3 253.9L596.7 253.9L599.0 254.0L601.3 254.0L603.7 254.0L606.0 254.1L608.3 254.1L610.7 254.2L613.0 254.2L615.3 254.2L617.7 254.3L620.0 254.3"/>
+      <text x="436.0" y="236.8" style="fill:var(--eq);font:14px var(--sans)">N = 10</text>
+      <path fill="none" stroke="var(--acc)" stroke-width="2.4" d="M60.0 255.0L62.3 255.0L64.7 255.0L67.0 255.0L69.3 255.0L71.7 255.0L74.0 255.0L76.3 255.0L78.7 255.0L81.0 255.0L83.3 255.0L85.7 255.0L88.0 255.0L90.3 255.0L92.7 255.0L95.0 255.0L97.3 255.0L99.7 255.0L102.0 255.0L104.3 255.0L106.7 255.0L109.0 255.0L111.3 255.0L113.7 255.0L116.0 255.0L118.3 255.0L120.7 255.0L123.0 255.0L125.3 255.0L127.7 255.0L130.0 255.0L132.3 255.0L134.7 255.0L137.0 255.0L139.3 255.0L141.7 255.0L144.0 255.0L146.3 255.0L148.7 255.0L151.0 255.0L153.3 255.0L155.7 255.0L158.0 255.0L160.3 255.0L162.7 255.0L165.0 255.0L167.3 255.0L169.7 254.9L172.0 254.9L174.3 254.9L176.7 254.9L179.0 254.8L181.3 254.8L183.7 254.7L186.0 254.6L188.3 254.5L190.7 254.4L193.0 254.3L195.3 254.1L197.7 253.9L200.0 253.7L202.3 253.4L204.7 253.1L207.0 252.7L209.3 252.2L211.7 251.7L214.0 251.1L216.3 250.4L218.7 249.6L221.0 248.7L223.3 247.7L225.7 246.6L228.0 245.4L230.3 244.1L232.7 242.6L235.0 241.0L237.3 239.2L239.7 237.3L242.0 235.3L244.3 233.2L246.7 231.0L249.0 228.6L251.3 226.2L253.7 223.7L256.0 221.1L258.3 218.5L260.7 215.8L263.0 213.1L265.3 210.5L267.7 207.8L270.0 205.3L272.3 202.8L274.7 200.5L277.0 198.2L279.3 196.2L281.7 194.3L284.0 192.6L286.3 191.2L288.7 189.9L291.0 189.0L293.3 188.2L295.7 187.8L298.0 187.6L300.3 187.7L302.7 188.1L305.0 188.7L307.3 189.5L309.7 190.7L312.0 192.0L314.3 193.6L316.7 195.3L319.0 197.2L321.3 199.3L323.7 201.5L326.0 203.8L328.3 206.2L330.7 208.7L333.0 211.2L335.3 213.7L337.7 216.2L340.0 218.7L342.3 221.2L344.7 223.6L347.0 225.9L349.3 228.2L351.7 230.4L354.0 232.5L356.3 234.5L358.7 236.3L361.0 238.1L363.3 239.8L365.7 241.3L368.0 242.7L370.3 244.0L372.7 245.3L375.0 246.4L377.3 247.4L379.7 248.3L382.0 249.1L384.3 249.9L386.7 250.5L389.0 251.1L391.3 251.6L393.7 252.1L396.0 252.5L398.3 252.9L400.7 253.2L403.0 253.5L405.3 253.7L407.7 253.9L410.0 254.1L412.3 254.2L414.7 254.3L417.0 254.5L419.3 254.6L421.7 254.6L424.0 254.7L426.3 254.7L428.7 254.8L431.0 254.8L433.3 254.9L435.7 254.9L438.0 254.9L440.3 254.9L442.7 254.9L445.0 255.0L447.3 255.0L449.7 255.0L452.0 255.0L454.3 255.0L456.7 255.0L459.0 255.0L461.3 255.0L463.7 255.0L466.0 255.0L468.3 255.0L470.7 255.0L473.0 255.0L475.3 255.0L477.7 255.0L480.0 255.0L482.3 255.0L484.7 255.0L487.0 255.0L489.3 255.0L491.7 255.0L494.0 255.0L496.3 255.0L498.7 255.0L501.0 255.0L503.3 255.0L505.7 255.0L508.0 255.0L510.3 255.0L512.7 255.0L515.0 255.0L517.3 255.0L519.7 255.0L522.0 255.0L524.3 255.0L526.7 255.0L529.0 255.0L531.3 255.0L533.7 255.0L536.0 255.0L538.3 255.0L540.7 255.0L543.0 255.0L545.3 255.0L547.7 255.0L550.0 255.0L552.3 255.0L554.7 255.0L557.0 255.0L559.3 255.0L561.7 255.0L564.0 255.0L566.3 255.0L568.7 255.0L571.0 255.0L573.3 255.0L575.7 255.0L578.0 255.0L580.3 255.0L582.7 255.0L585.0 255.0L587.3 255.0L589.7 255.0L592.0 255.0L594.3 255.0L596.7 255.0L599.0 255.0L601.3 255.0L603.7 255.0L606.0 255.0L608.3 255.0L610.7 255.0L613.0 255.0L615.3 255.0L617.7 255.0L620.0 255.0"/>
+      <text x="356.0" y="208.4" style="fill:var(--acc);font:14px var(--sans)">N = 100</text>
+      <path fill="none" stroke="var(--naranja)" stroke-width="2.4" d="M60.0 255.0L62.3 255.0L64.7 255.0L67.0 255.0L69.3 255.0L71.7 255.0L74.0 255.0L76.3 255.0L78.7 255.0L81.0 255.0L83.3 255.0L85.7 255.0L88.0 255.0L90.3 255.0L92.7 255.0L95.0 255.0L97.3 255.0L99.7 255.0L102.0 255.0L104.3 255.0L106.7 255.0L109.0 255.0L111.3 255.0L113.7 255.0L116.0 255.0L118.3 255.0L120.7 255.0L123.0 255.0L125.3 255.0L127.7 255.0L130.0 255.0L132.3 255.0L134.7 255.0L137.0 255.0L139.3 255.0L141.7 255.0L144.0 255.0L146.3 255.0L148.7 255.0L151.0 255.0L153.3 255.0L155.7 255.0L158.0 255.0L160.3 255.0L162.7 255.0L165.0 255.0L167.3 255.0L169.7 255.0L172.0 255.0L174.3 255.0L176.7 255.0L179.0 255.0L181.3 255.0L183.7 255.0L186.0 255.0L188.3 255.0L190.7 255.0L193.0 255.0L195.3 255.0L197.7 255.0L200.0 255.0L202.3 255.0L204.7 255.0L207.0 255.0L209.3 255.0L211.7 255.0L214.0 255.0L216.3 255.0L218.7 255.0L221.0 255.0L223.3 255.0L225.7 255.0L228.0 255.0L230.3 255.0L232.7 255.0L235.0 255.0L237.3 255.0L239.7 255.0L242.0 255.0L244.3 255.0L246.7 255.0L249.0 255.0L251.3 255.0L253.7 254.9L256.0 254.9L258.3 254.7L260.7 254.4L263.0 253.8L265.3 252.8L267.7 250.9L270.0 247.8L272.3 243.0L274.7 235.7L277.0 225.4L279.3 211.4L281.7 193.6L284.0 172.0L286.3 147.4L288.7 121.3L291.0 95.6L293.3 72.7L295.7 54.9L298.0 44.1L300.3 41.6L302.7 47.7L305.0 61.5L307.3 81.5L309.7 105.4L312.0 131.1L314.3 156.3L316.7 179.4L319.0 199.3L321.3 215.6L323.7 228.1L326.0 237.4L328.3 243.9L330.7 248.2L333.0 251.0L335.3 252.8L337.7 253.8L340.0 254.4L342.3 254.7L344.7 254.8L347.0 254.9L349.3 255.0L351.7 255.0L354.0 255.0L356.3 255.0L358.7 255.0L361.0 255.0L363.3 255.0L365.7 255.0L368.0 255.0L370.3 255.0L372.7 255.0L375.0 255.0L377.3 255.0L379.7 255.0L382.0 255.0L384.3 255.0L386.7 255.0L389.0 255.0L391.3 255.0L393.7 255.0L396.0 255.0L398.3 255.0L400.7 255.0L403.0 255.0L405.3 255.0L407.7 255.0L410.0 255.0L412.3 255.0L414.7 255.0L417.0 255.0L419.3 255.0L421.7 255.0L424.0 255.0L426.3 255.0L428.7 255.0L431.0 255.0L433.3 255.0L435.7 255.0L438.0 255.0L440.3 255.0L442.7 255.0L445.0 255.0L447.3 255.0L449.7 255.0L452.0 255.0L454.3 255.0L456.7 255.0L459.0 255.0L461.3 255.0L463.7 255.0L466.0 255.0L468.3 255.0L470.7 255.0L473.0 255.0L475.3 255.0L477.7 255.0L480.0 255.0L482.3 255.0L484.7 255.0L487.0 255.0L489.3 255.0L491.7 255.0L494.0 255.0L496.3 255.0L498.7 255.0L501.0 255.0L503.3 255.0L505.7 255.0L508.0 255.0L510.3 255.0L512.7 255.0L515.0 255.0L517.3 255.0L519.7 255.0L522.0 255.0L524.3 255.0L526.7 255.0L529.0 255.0L531.3 255.0L533.7 255.0L536.0 255.0L538.3 255.0L540.7 255.0L543.0 255.0L545.3 255.0L547.7 255.0L550.0 255.0L552.3 255.0L554.7 255.0L557.0 255.0L559.3 255.0L561.7 255.0L564.0 255.0L566.3 255.0L568.7 255.0L571.0 255.0L573.3 255.0L575.7 255.0L578.0 255.0L580.3 255.0L582.7 255.0L585.0 255.0L587.3 255.0L589.7 255.0L592.0 255.0L594.3 255.0L596.7 255.0L599.0 255.0L601.3 255.0L603.7 255.0L606.0 255.0L608.3 255.0L610.7 255.0L613.0 255.0L615.3 255.0L617.7 255.0L620.0 255.0"/>
+      <text x="324.0" y="99.8" style="fill:var(--naranja);font:14px var(--sans)">N = 1000</text>
+      <text class="fig-sans" x="620" y="294" text-anchor="end">fracción de éxitos, n/N</text><text class="fig-sans" x="60" y="18">densidad de probabilidad</text>
+    </svg>
+    <figcaption>La fracción $n/N$ de una binomial con $p=0{,}3$ (extendida a $n$ continuo con la función $\Gamma$). El ancho es $\sqrt{p(1-p)/N}$: con $N=10^{23}$ la curva sería una línea.</figcaption>
+  </figure>
+</section>
+
+<!-- ============================ C ============================ -->
+<section class="sec" id="C" data-letra="C" data-titulo="Desarrollo matemático">
+  <span class="rot">C · Desarrollo matemático</span>
+  <h2>Desarrollo matemático</h2>
+  <p>C1 a C4 son combinatoria; C5 a C8, probabilidad. C1 a C3 siguen el orden de la clase práctica del 1.º de septiembre de 2025; las demás son elaboración propia, con los problemas de la guía como hilo.</p>
+  <h3 id="C1" data-corto="C1 Producto y sobreconteo">C1 · Contar de más y dividir</h3>
+  <ol class="deduccion">
+      <li><b>Regla del producto.</b> Si una configuración se arma eligiendo primero entre $i_1$ opciones, después entre $i_2$, y así hasta $i_n$, sin que el <b>número</b> de opciones dependa de lo elegido antes, hay $i_1i_2\cdots i_n$ configuraciones.</li>
+      <li><b>Hilera de $n$ personas.</b> $n$ para el primer lugar, $n-1$ para el segundo…: $n!$.</li>
+      <li><b>Regla de la división.</b> Si a cada configuración buscada le corresponden exactamente $g$ de las que se contaron, el número es el total sobre $g$.<span class="por">El «exactamente» es la clave: si unas se repiten más que otras, no se puede dividir.</span></li>
+      <li><b>Elegir $m$ entre $n$.</b> Se ordenan $m$ personas, $n(n-1)\cdots(n-m+1)=\dfrac{n!}{(n-m)!}$ maneras, y se divide por los $m!$ órdenes de cada grupo.</li>
+      <li><b>Clases de objetos iguales.</b> Con $n_1$ de una clase, $n_2$ de otra, etc., se ponen etiquetas para distinguirlos, $n!$, y se sacan: cada ordenamiento aparece $n_1!n_2!\cdots$ veces.</li>
+    </ol>
+  <div class="ficha ecuacion"><span class="tipo">Combinatorio y multinomial</span>
+    <div class="resultado">$$\binom nm=\frac{n!}{m!\,(n-m)!}$$ $$\frac{n!}{n_1!\,n_2!\cdots n_k!},\quad\sum_in_i=n$$</div>
+    <p class="validez"><b>Lectura:</b> de cuántas maneras se eligen $m$ objetos entre $n$ distintos, sin orden; de cuántas se asignan $n$ objetos distintos a $k$ clases de tamaños dados. <b>Convención:</b> $\binom nm=0$ si $m&lt;0$ o $m&gt;n$. <b>En física:</b> es la $\Omega$ de $N$ elementos con $n_i$ en el estado $i$ (C04).</p></div>
+  <h3 id="C2" data-corto="C2 Barras y estrellas">C2 · Repartir objetos en cajas: barras y estrellas</h3>
+  <ol class="deduccion">
+      <li><b>Objetos distintos, cajas distintas.</b> Una configuración dice en qué caja está cada objeto: $M$ opciones para cada uno de los $N$, o sea $M^N$.</li>
+      <li><b>Objetos iguales, cajas distintas.</b> Una configuración es una lista $(n_1,\dots,n_M)$ con $\sum n_i=N$. Se dibuja como $N$ círculos y $M-1$ barras en fila.</li>
+      <li><b>Se cuenta la fila.</b> Hay $N+M-1$ lugares y se eligen los $N$ que llevan círculo.</li>
+      <li><b>Con función generatriz.</b> Cada caja aporta $1+x+x^2+\cdots=\dfrac1{1-x}$. El número buscado es el coeficiente de $x^N$ en $(1-x)^{-M}$.<span class="por">El exponente de $x$ lleva la cuenta de los objetos. Es la misma suma que la función de partición de $M$ osciladores, con $x=e^{-\beta\hbar\omega}$.</span></li>
+      <li><b>Límite diluido.</b> $\displaystyle\binom{N+M-1}N=\frac{M^N}{N!}\prod_{j=0}^{N-1}\Big(1+\frac jM\Big)$, y el producto es $e^{N(N-1)/2M+\cdots}$.<span class="por">Si casi nunca hay dos objetos en la misma caja, cada configuración de objetos iguales corresponde a $N!$ de objetos distintos.</span></li>
+    </ol>
+  <div class="ficha ecuacion"><span class="tipo">Reparto de objetos iguales</span>
+    <div class="resultado">$$\Omega=\binom{N+M-1}N\simeq\frac{M^N}{N!}$$</div>
+    <p class="validez"><b>Validez:</b> la igualdad, siempre. La aproximación, cuando $N^2\ll M$; para la entropía, $\ln\Omega$, alcanza con $N\ll M$. <b>En física:</b> es la división por $N!$ del gas ideal (C06): vale cuando hay muchos más estados que partículas. Cuando deja de valer aparecen los gases cuánticos (C11).</p></div>
+  <h3 id="C3" data-corto="C3 Inclusión y exclusión">C3 · Inclusión y exclusión</h3>
+  <ol class="deduccion">
+      <li><b>Unión de conjuntos.</b> $N(A\cup B)=N(A)+N(B)-N(A\cap B)$: los que están en los dos se contaron dos veces.</li>
+      <li><b>En general,</b> $$\begin{aligned}N\Big(\bigcup_iA_i\Big)&=\sum_iN(A_i)\\&-\sum_{i&lt;j}N(A_i\cap A_j)+\cdots\end{aligned}$$ Un elemento que está en exactamente $r$ conjuntos aporta $\binom r1-\binom r2+\cdots=1-(1-1)^r=1$.</li>
+      <li><b>Uso típico.</b> $A_i$ es «falla la condición $i$». El número sin fallas es el total menos la unión.</li>
+      <li><b>Ejemplo: ninguna caja vacía.</b> $A_i$ = «la caja $i$ está vacía». Con $N$ objetos distintos, fijar $k$ cajas vacías deja $(M-k)^N$ repartos, y hay $\binom Mk$ elecciones.</li>
+    </ol>
+  <div class="ficha ecuacion"><span class="tipo">Ninguna condición falla</span>
+    <div class="resultado">$$\sum_{k=0}^M(-1)^k\binom Mk\,N_k$$</div>
+    <p class="validez"><b>Donde</b> $N_k$ es el número de configuraciones en las que fallan $k$ condiciones <b>dadas</b> (y tal vez otras). <b>Ejemplo:</b> repartos de $N$ objetos distintos sin cajas vacías, $\sum_k(-1)^k\binom Mk(M-k)^N$. Dividido por $M!$, si las cajas son iguales, da el número de Stirling de segunda especie $S(N,M)$. <b>Cuidado:</b> con muchos términos hay cancelaciones enormes; no sirve para números grandes en una computadora con decimales.</p></div>
+  <h3 id="C4" data-corto="C4 Recurrencias">C4 · Recurrencias y funciones generatrices</h3>
+  <ol class="deduccion">
+      <li><b>Problema.</b> ¿Cuántas secuencias de $n$ monedas no tienen dos caras seguidas? Se clasifica por la última moneda.</li>
+      <li><b>Termina en cruz:</b> lo anterior es cualquier secuencia permitida, $S_{n-1}$. <b>Termina en cara:</b> la anterior es cruz, y antes hay cualquiera, $S_{n-2}$.</li>
+      <li><b>Recurrencia.</b> $S_n=S_{n-1}+S_{n-2}$ con $S_0=1$, $S_1=2$: es Fibonacci corrida, $S_n=F_{n+2}$.</li>
+      <li><b>Función generatriz.</b> $G(x)=\sum_nS_nx^n$. La recurrencia da $G-1-2x=x(G-1)+x^2G$, y $$G(x)=\frac{1+x}{1-x-x^2}.$$</li>
+      <li><b>Se lee el crecimiento.</b> El polo más cercano al origen es $x_0=\dfrac{\sqrt5-1}2$, y $S_n\sim C\,x_0^{-n}=C\,\varphi^n$, con $\varphi=\dfrac{1+\sqrt5}2=1{,}618$.<span class="por">La singularidad más cercana domina: $\ln S_n\simeq n\ln\varphi$ es una entropía por elemento.</span></li>
+    </ol>
+  <div class="ficha ecuacion"><span class="tipo">Recurrencia y crecimiento</span>
+    <div class="resultado">$$S_n=F_{n+2},\qquad\frac{\ln S_n}n\to\ln\frac{1+\sqrt5}2$$</div>
+    <p class="validez"><b>Método general:</b> clasificar por el último elemento da una recurrencia; las recurrencias lineales con coeficientes constantes tienen soluciones $\lambda^n$ y manda la $|\lambda|$ más grande. Es la matriz de transferencia, que se usa en C05 y en Ising (C16). La solución por recurrencia está también en las notas de práctica de 2020.</p></div>
+  <h3 id="C5" data-corto="C5 Condicional y Bayes">C5 · Probabilidad condicional y Bayes</h3>
+  <ol class="deduccion">
+      <li><b>Definición.</b> $P(A|B)=\dfrac{P(A\cap B)}{P(B)}$: se restringe el espacio a los casos con $B$ y se vuelve a normalizar.</li>
+      <li><b>Independencia.</b> $P(A\cap B)=P(A)P(B)$, o sea $P(A|B)=P(A)$: saber $B$ no cambia nada sobre $A$.</li>
+      <li><b>Probabilidad total.</b> Si los $H_i$ son excluyentes y cubren todo, $P(B)=\sum_iP(B|H_i)P(H_i)$.</li>
+      <li><b>Se da vuelta.</b> $P(H_i\cap B)=P(H_i|B)P(B)=P(B|H_i)P(H_i)$.</li>
+    </ol>
+  <div class="ficha ecuacion"><span class="tipo">Teorema de Bayes</span>
+    <div class="resultado">$$P(H_i|B)=\frac{P(B|H_i)\,P(H_i)}{\sum_jP(B|H_j)\,P(H_j)}$$</div>
+    <p class="validez"><b>Lectura:</b> la probabilidad de una hipótesis después de ver $B$ es su probabilidad previa por lo bien que predecía $B$. <b>El error clásico</b> es confundir $P(H|B)$ con $P(B|H)$ (H1). <b>En física:</b> el canónico es una probabilidad condicional, la de un subsistema dado que la energía total está fija.</p></div>
+  <h3 id="C6" data-corto="C6 Indicadores">C6 · Valores medios con variables indicadoras</h3>
+  <ol class="deduccion">
+      <li><b>Linealidad.</b> $\langle X+Y\rangle=\langle X\rangle+\langle Y\rangle$ siempre, sean o no independientes.</li>
+      <li><b>Indicadora de un suceso.</b> $I_A$ vale 1 si pasa $A$ y 0 si no. Entonces $\langle I_A\rangle=P(A)$.</li>
+      <li><b>Contar es sumar indicadoras.</b> Si $X$ cuenta cuántos de los sucesos $A_1,\dots,A_n$ ocurren, $\langle X\rangle=\sum_iP(A_i)$. No hace falta la distribución de $X$.</li>
+      <li><b>Varianza.</b> $\langle X^2\rangle=\sum_{ij}P(A_i\cap A_j)$, así que $\sigma^2=\sum_iP(A_i)\big(1-P(A_i)\big)+\sum_{i\ne j}\big[P(A_i\cap A_j)-P(A_i)P(A_j)\big]$.<span class="por">Si son independientes, el segundo término se anula y las varianzas se suman.</span></li>
+      <li><b>Longitudes.</b> Para un entero $L\ge0$, $\langle L\rangle=\sum_{m\ge1}P(L\ge m)$: es la suma de las indicadoras de «$L$ llega a $m$».</li>
+    </ol>
+  <div class="ficha ecuacion"><span class="tipo">Media de un conteo</span>
+    <div class="resultado">$$\begin{gathered}\langle X\rangle=\sum_iP(A_i)\\[4pt]\langle L\rangle=\sum_{m\ge1}P(L\ge m)\end{gathered}$$</div>
+    <p class="validez"><b>Validez:</b> sin ninguna hipótesis de independencia. <b>En física:</b> el número medio de sitios ocupados, de espines arriba o de partículas en un volumen es $N$ por la probabilidad de uno. Las correlaciones entran recién en la varianza.</p></div>
+  <h3 id="C7" data-corto="C7 Binomial, Poisson, gaussiana">C7 · Binomial y sus dos límites</h3>
+  <ol class="deduccion">
+      <li><b>Binomial.</b> $N$ ensayos independientes con probabilidad $p$: cada secuencia con $n$ éxitos tiene probabilidad $p^nq^{N-n}$, $q=1-p$, y hay $\binom Nn$.</li>
+      <li><b>Media y varianza.</b> Con indicadoras independientes: $\langle n\rangle=Np$ y $\sigma^2=Npq$.</li>
+      <li><b>Sucesos raros.</b> $p\to0$ con $Np=\lambda$ fijo: $\binom Nnp^n\to\dfrac{\lambda^n}{n!}$ y $(1-p)^{N-n}\to e^{-\lambda}$.</li>
+      <li><b>Muchos sucesos.</b> Con $Npq\gg1$, Stirling y un desarrollo alrededor de $n=Np$ dan $\ln P\simeq-\dfrac{(n-Np)^2}{2Npq}+$ constante.<span class="por">La derivada segunda de $\ln P$ en el máximo es $-1/\sigma^2$: es el método de C00, C5.</span></li>
+    </ol>
+  <div class="ficha ecuacion"><span class="tipo">Binomial, Poisson y gaussiana</span>
+    <div class="resultado">$$P(n)=\binom Nnp^n(1-p)^{N-n}$$ $$\begin{aligned}p\to0:&\quad\frac{\lambda^n}{n!}e^{-\lambda}\\Npq\gg1:&\quad\frac{e^{-(n-Np)^2/2Npq}}{\sqrt{2\pi Npq}}\end{aligned}$$</div>
+    <p class="validez"><b>Fluctuación relativa:</b> $\dfrac\sigma{\langle n\rangle}=\sqrt{\dfrac q{Np}}$, que cae como $1/\sqrt N$. <b>Poisson:</b> $\sigma^2=\langle n\rangle=\lambda$. <b>Gaussiana:</b> vale en el centro, a unas pocas $\sigma$; en las colas el error relativo es grande. <b>En física:</b> el número de moléculas en un volumen chico de un gas ideal es binomial, y Poisson si el recipiente es grande (I8).</p></div>
+  <h3 id="C8" data-corto="C8 Variables continuas">C8 · Densidades y cambio de variable</h3>
+  <ol class="deduccion">
+      <li><b>Densidad.</b> $P(x\le X\le x+\dd x)=f(x)\,\dd x$, con $\int f\,\dd x=1$. $f$ tiene unidades, las de $1/x$, y puede ser mayor que 1.</li>
+      <li><b>Cambio de variable.</b> La probabilidad de un mismo conjunto no cambia: $f(x)|\dd x|=g(y)|\dd y|$. Si varios $x_i$ dan el mismo $y$, se suman.</li>
+      <li><b>Bayes con densidades.</b> Un parámetro $p$ con densidad previa $f(p)$ y un dato $D$: $f(p|D)=\dfrac{P(D|p)f(p)}{\int P(D|p^\prime)f(p^\prime)\,\dd p^\prime}$.</li>
+      <li><b>Predicción.</b> La probabilidad del próximo resultado es la media sobre lo que se sabe: $\int P(\text{éxito}|p)\,f(p|D)\,\dd p$.</li>
+    </ol>
+  <div class="ficha ecuacion"><span class="tipo">Cambio de variable</span>
+    <div class="resultado">$$g(y)=\sum_i\frac{f(x_i)}{|\dd y/\dd x|_{x_i}}$$</div>
+    <p class="validez"><b>Con delta:</b> $g(y)=\int f(x)\,\delta\big(y-y(x)\big)\,\dd x$, la misma fórmula. <b>Ejemplo:</b> si un ángulo es uniforme en $[0,2\pi)$, $y=\cos\theta$ tiene $g(y)=\dfrac1{\pi\sqrt{1-y^2}}$, que se amontona en los extremos.</p></div>
+</section>
+
+<!-- ============================ D ============================ -->
+<section class="sec" id="D" data-letra="D" data-titulo="Caja de herramientas">
+  <span class="rot">D · Caja matemática</span>
+  <h2>Caja de herramientas matemáticas</h2>
+  <p>Identidades y trucos que ahorran cuentas en toda la materia.</p>
+  <div class="ficha mate"><span class="tipo">D1 · Identidades del combinatorio</span>
+    <p><b>Regla:</b> $\binom nm=\binom n{n-m}$; $\;\binom nm=\binom{n-1}m+\binom{n-1}{m-1}$; $\;\sum_m\binom nmx^m=(1+x)^n$; $\;\sum_j\binom rj\binom s{k-j}=\binom{r+s}k$ (Vandermonde).</p>
+    <p><b>Ejemplo físico:</b> $Z=\sum_m\binom Nme^{-\beta\epsilon m}=(1+e^{-\beta\epsilon})^N$: el binomio de Newton es la factorización de la función de partición.</p></div>
+  <div class="ficha mate"><span class="tipo">D2 · Binomio negativo</span>
+    <p><b>Regla:</b> $\dfrac1{(1-x)^M}=\displaystyle\sum_{k\ge0}\binom{k+M-1}kx^k$, para $|x|&lt;1$.</p>
+    <p><b>Ejemplo físico:</b> la degeneración de $M$ osciladores con $k$ cuantos es ese coeficiente (<a href="clase-04.html#G2">C04, G2</a>).</p></div>
+  <div class="ficha mate"><span class="tipo">D3 · Sumas con $m$ adelante</span>
+    <p><b>Regla:</b> $\sum_mm\,a_mx^m=x\dfrac{\dd}{\dd x}\sum_ma_mx^m$. Dos veces da $m^2$.</p>
+    <p><b>Ejemplo físico:</b> $\langle n\rangle=x\,\pd_x\ln\sum_na_nx^n$: así se saca $\langle N\rangle$ del gran canónico, con $x=z$ (C07).</p></div>
+  <div class="ficha mate"><span class="tipo">D4 · Productos de muchos factores casi 1</span>
+    <p><b>Regla:</b> tomá logaritmo: $\displaystyle\prod_{k&lt;n}\Big(1-\frac kD\Big)\simeq e^{-n(n-1)/2D}$, con error relativo del exponente del orden de $n/D$.</p>
+    <p><b>Ejemplo físico:</b> los cumpleaños de G4 y la dilución de C2.</p></div>
+  <div class="ficha mate"><span class="tipo">D5 · Complemento</span>
+    <p><b>Regla:</b> «al menos uno» es 1 menos «ninguno». «Ninguno» suele ser un producto; «al menos uno», no.</p>
+    <p><b>Ejemplo físico:</b> probabilidad de que un compartimento esté vacío (I4).</p></div>
+  <div class="ficha mate"><span class="tipo">D6 · Simetría</span>
+    <p><b>Regla:</b> si los $n$ elementos cumplen el mismo papel, cada uno tiene la misma probabilidad. Buscala antes de sumar.</p>
+    <p><b>Ejemplo físico:</b> la última persona en sentarse (H2) y los puntos fijos (G5).</p></div>
+  <h3 id="D-cont" data-corto="D7 Receta para contar">D7 · Receta para contar</h3>
+  <p>La receta es de este curso.</p>
+<ol class="deduccion">
+      <li><b>Completá:</b> «una configuración queda determinada cuando digo…».</li>
+      <li><b>Enumerá a mano</b> los casos $n=1,2,3$. Sirven para descartar fórmulas.</li>
+      <li><b>¿Se arma por etapas</b> con un número fijo de opciones? Producto. ¿Se cuenta cada una $g$ veces? Dividí por $g$.</li>
+      <li><b>¿Hay una condición</b> «ninguno» o «al menos»? Complemento, o inclusión y exclusión.</li>
+      <li><b>¿Agregar un elemento</b> modifica el conteo de manera simple? Recurrencia.</li>
+      <li><b>Controlá</b> con los casos chicos y con un caso límite.</li>
+    </ol>
+</section>
+
+<!-- ============================ E ============================ -->
+<section class="sec" id="E" data-letra="E" data-titulo="Interpretación y tablas" data-subindice="no">
+  <span class="rot">E · Interpretación</span>
+  <h2>Interpretación y tablas de referencia</h2>
+  <h3 id="E-caj" data-corto="Libros y cajas">$N$ objetos en $M$ cajas</h3>
+  <div class="tabla stack"><table>
+    <thead><tr><th>Objetos</th><th>Cajas</th><th>Condición</th><th>Número</th><th>Dónde aparece</th></tr></thead><tbody>
+    <tr><td data-l="Objetos">Distintos</td><td data-l="Cajas">Distintas</td><td data-l="Condición">Ninguna</td><td data-l="Número">$M^N$</td><td data-l="Dónde aparece">Partículas distinguibles en $M$ niveles</td></tr>
+    <tr><td data-l="Objetos">Distintos</td><td data-l="Cajas">Distintas</td><td data-l="Condición">A lo sumo uno por caja</td><td data-l="Número">$\dfrac{M!}{(M-N)!}$</td><td data-l="Dónde aparece">Palabras sin letras repetidas</td></tr>
+    <tr><td data-l="Objetos">Distintos</td><td data-l="Cajas">Distintas</td><td data-l="Condición">Ninguna vacía</td><td data-l="Número">$\sum_k(-1)^k\binom Mk(M-k)^N$</td><td data-l="Dónde aparece">C3</td></tr>
+    <tr><td data-l="Objetos">Iguales</td><td data-l="Cajas">Distintas</td><td data-l="Condición">Ninguna</td><td data-l="Número">$\binom{N+M-1}N$</td><td data-l="Dónde aparece">Cuantos en osciladores, bosones</td></tr>
+    <tr><td data-l="Objetos">Iguales</td><td data-l="Cajas">Distintas</td><td data-l="Condición">A lo sumo uno por caja</td><td data-l="Número">$\binom MN$</td><td data-l="Dónde aparece">Celdas de C04, fermiones</td></tr>
+    <tr><td data-l="Objetos">Iguales</td><td data-l="Cajas">Distintas</td><td data-l="Condición">Ninguna vacía</td><td data-l="Número">$\binom{N-1}{M-1}$</td><td data-l="Dónde aparece">Rachas de una cadena (C05)</td></tr>
+    <tr><td data-l="Objetos">Distintos</td><td data-l="Cajas">Iguales</td><td data-l="Condición">Ninguna vacía</td><td data-l="Número">$S(N,M)$</td><td data-l="Dónde aparece">Agrupar en $M$ grupos</td></tr>
+    <tr><td data-l="Objetos">Iguales</td><td data-l="Cajas">Iguales</td><td data-l="Condición">Ninguna</td><td data-l="Número">Particiones de $N$ en a lo sumo $M$ partes</td><td data-l="Dónde aparece">No tiene fórmula cerrada</td></tr>
+  </tbody></table></div>
+  <h3 id="E-dis" data-corto="Distribuciones">Distribuciones que se repiten en la materia</h3>
+  <div class="tabla stack"><table>
+    <thead><tr><th>Distribución</th><th>Probabilidad</th><th>Media</th><th>Varianza</th><th>Cuándo</th></tr></thead><tbody>
+    <tr><td data-l="Distribución">Binomial</td><td data-l="Probabilidad">$\binom Nnp^nq^{N-n}$</td><td data-l="Media">$Np$</td><td data-l="Varianza">$Npq$</td><td data-l="Cuándo">$N$ ensayos independientes</td></tr>
+    <tr><td data-l="Distribución">Poisson</td><td data-l="Probabilidad">$\lambda^ne^{-\lambda}/n!$</td><td data-l="Media">$\lambda$</td><td data-l="Varianza">$\lambda$</td><td data-l="Cuándo">Sucesos raros; partículas en el gran canónico clásico (C07)</td></tr>
+    <tr><td data-l="Distribución">Geométrica</td><td data-l="Probabilidad">$(1-x)x^n$</td><td data-l="Media">$\dfrac x{1-x}$</td><td data-l="Varianza">$\dfrac x{(1-x)^2}$</td><td data-l="Cuándo">Un oscilador; adsorción en multicapas</td></tr>
+    <tr><td data-l="Distribución">Hipergeométrica</td><td data-l="Probabilidad">$\dfrac{\binom Kk\binom{M-K}{n-k}}{\binom Mn}$</td><td data-l="Media">$\dfrac{nK}M$</td><td data-l="Varianza">$n\dfrac KM\Big(1-\dfrac KM\Big)\dfrac{M-n}{M-1}$</td><td data-l="Cuándo">Extraer sin reponer (I3)</td></tr>
+    <tr><td data-l="Distribución">Gaussiana</td><td data-l="Probabilidad">$\dfrac{e^{-(x-\mu)^2/2\sigma^2}}{\sqrt{2\pi\sigma^2}}$</td><td data-l="Media">$\mu$</td><td data-l="Varianza">$\sigma^2$</td><td data-l="Cuándo">Suma de muchas variables independientes</td></tr>
+    <tr><td data-l="Distribución">Exponencial</td><td data-l="Probabilidad">$e^{-x/a}/a$</td><td data-l="Media">$a$</td><td data-l="Varianza">$a^2$</td><td data-l="Cuándo">Altura en la atmósfera, tiempo de espera</td></tr>
+  </tbody></table></div>
+  <p><b>Cómo leer las tablas.</b> En la primera, las filas 1 y 4 son la misma situación con objetos distintos o iguales, y su cociente es $N!$ sólo si $N^2\ll M$. En la segunda, compará media y varianza: Poisson las tiene iguales; la geométrica tiene $\sigma\gtrsim\langle n\rangle$, siempre ancha; la binomial es la más angosta de las tres. Las varianzas de los gases cuánticos van a repetir ese orden (C11).</p>
+</section>
+
+<!-- ============================ F ============================ -->
+<section class="sec" id="F" data-letra="F" data-titulo="Método de resolución">
+  <span class="rot">F · Método sistemático</span>
+  <h2>Método sistemático de resolución</h2>
+  <h3 id="F-14" data-corto="Los 14 pasos">Los 14 pasos, adaptados al conteo</h3>
+  <div class="tabla stack"><table>
+    <thead><tr><th>#</th><th>Paso</th><th>En un problema de conteo o de probabilidad</th></tr></thead><tbody>
+    <tr><td data-l="#">1</td><td data-l="Paso">Leer y reformular</td><td data-l="En un problema de conteo o de probabilidad">Escribí con tus palabras qué se cuenta. ¿Importa el orden? ¿Los objetos son iguales?</td></tr>
+    <tr><td data-l="#">2</td><td data-l="Paso">Identificar la familia</td><td data-l="En un problema de conteo o de probabilidad">Una de las seis de abajo.</td></tr>
+    <tr><td data-l="#">3</td><td data-l="Paso">Datos</td><td data-l="En un problema de conteo o de probabilidad">Cuántos objetos, cuántas cajas, qué restricciones, qué probabilidades son condicionales.</td></tr>
+    <tr><td data-l="#">4</td><td data-l="Paso">Incógnitas</td><td data-l="En un problema de conteo o de probabilidad">¿Un número, una probabilidad, una media o una distribución?</td></tr>
+    <tr><td data-l="#">5</td><td data-l="Paso">Diagrama</td><td data-l="En un problema de conteo o de probabilidad">Dibujá una configuración típica y una prohibida. Para probabilidades en etapas, un árbol.</td></tr>
+    <tr><td data-l="#">6</td><td data-l="Paso">Hipótesis</td><td data-l="En un problema de conteo o de probabilidad">¿Qué casos son equiprobables? ¿Qué es independiente de qué?</td></tr>
+    <tr><td data-l="#">7</td><td data-l="Paso">Elegir el modelo</td><td data-l="En un problema de conteo o de probabilidad">Producto y división, barras y estrellas, inclusión y exclusión, recurrencia, Bayes o indicadoras.</td></tr>
+    <tr><td data-l="#">8</td><td data-l="Paso">Ecuaciones</td><td data-l="En un problema de conteo o de probabilidad">La identidad que corresponde (D1 a D4).</td></tr>
+    <tr><td data-l="#">9</td><td data-l="Paso">Vínculos</td><td data-l="En un problema de conteo o de probabilidad">$\sum n_i=N$; normalización, $\sum P=1$.</td></tr>
+    <tr><td data-l="#">10</td><td data-l="Paso">Resolución</td><td data-l="En un problema de conteo o de probabilidad">Contá. Si hay una suma sin forma cerrada, dejala o acotala.</td></tr>
+    <tr><td data-l="#">11</td><td data-l="Paso">Verificar</td><td data-l="En un problema de conteo o de probabilidad">Enumerá a mano para $n=1,2,3$.</td></tr>
+    <tr><td data-l="#">12</td><td data-l="Paso">Dimensiones</td><td data-l="En un problema de conteo o de probabilidad">Un número de configuraciones es un entero; una probabilidad está entre 0 y 1.</td></tr>
+    <tr><td data-l="#">13</td><td data-l="Paso">Casos límite</td><td data-l="En un problema de conteo o de probabilidad">$n\to\infty$: ¿la probabilidad tiende a 0, a 1 o a algo como $1/e$?</td></tr>
+    <tr><td data-l="#">14</td><td data-l="Paso">Interpretación</td><td data-l="En un problema de conteo o de probabilidad">¿Qué domina, los pares, los casos raros, la simetría?</td></tr>
+  </tbody></table></div>
+  <h3 id="F-fam" data-corto="Familias y árbol">Familias y árbol de decisión</h3>
+  <div class="tabla stack"><table>
+    <thead><tr><th>Familia</th><th>Reconocimiento</th><th>Camino</th><th>Ejemplos</th></tr></thead><tbody>
+    <tr><td data-l="Familia">T1 · Producto y división</td><td data-l="Reconocimiento">Ordenar, elegir, repartir en grupos</td><td data-l="Camino">Etiquetar, contar $n!$, dividir</td><td data-l="Ejemplos">G1, I1, I2</td></tr>
+    <tr><td data-l="Familia">T2 · Objetos en cajas</td><td data-l="Reconocimiento">«De cuántas maneras se distribuyen»</td><td data-l="Camino">Barras y estrellas; tabla de E</td><td data-l="Ejemplos">G2, I4</td></tr>
+    <tr><td data-l="Familia">T3 · «Ninguno» o «al menos»</td><td data-l="Reconocimiento">Desarreglos, cajas vacías, grafos sin vértices aislados</td><td data-l="Camino">Complemento; inclusión y exclusión</td><td data-l="Ejemplos">G5, I2, I4</td></tr>
+    <tr><td data-l="Familia">T4 · Secuencias con restricciones</td><td data-l="Reconocimiento">Sin dos caras seguidas, primera aparición</td><td data-l="Camino">Clasificar por el último: recurrencia</td><td data-l="Ejemplos">G3, H2</td></tr>
+    <tr><td data-l="Familia">T5 · Condicional</td><td data-l="Reconocimiento">«Dado que», «si el test da positivo»</td><td data-l="Camino">Bayes</td><td data-l="Ejemplos">H1, I6</td></tr>
+    <tr><td data-l="Familia">T6 · Valor medio</td><td data-l="Reconocimiento">«Cuántos en promedio»</td><td data-l="Camino">Indicadoras, sin la distribución</td><td data-l="Ejemplos">G3, G5, I8</td></tr>
+  </tbody></table></div>
+  <ul class="arbol">
+    <li><span class="q">¿Piden un número medio?</span>
+      <ul>
+        <li><span class="r">Sí →</span> sumá probabilidades de sucesos individuales (C6). No busques la distribución.</li>
+        <li><span class="r">No →</span> ¿hay información parcial («dado que…»)? Si la hay, Bayes. Si no, seguí.</li>
+      </ul></li>
+    <li><span class="q">¿Los casos que contás son equiprobables?</span>
+      <ul>
+        <li><span class="r">Sí →</span> favorables sobre posibles.</li>
+        <li><span class="r">No →</span> pesá cada uno con su probabilidad: es lo que hace el factor de Boltzmann.</li>
+      </ul></li>
+    <li><span class="q">¿La condición dice «al menos uno»?</span>
+      <ul>
+        <li><span class="r">Sí →</span> calculá «ninguno». Si los sucesos no son independientes, inclusión y exclusión.</li>
+      </ul></li>
+  </ul>
+</section>
+
+<!-- ============================ G ============================ -->
+<section class="sec" id="G" data-letra="G" data-titulo="Problemas resueltos">
+  <span class="rot">G · Problemas resueltos</span>
+  <h2>Problemas resueltos</h2>
+  <p>Cinco problemas, de menor a mayor dificultad, que reúnen diez de los diecisiete de la Guía 2.</p>
+  <article class="problema" id="G1">
+    <header><h3 id="G1-t" data-corto="G1 Personas y palabras">G1 · Ordenar, elegir y agrupar</h3><span class="nivel">Nivel 1</span><span class="fuente">Guía 2 (2.º cuatrimestre de 2025), problemas 1 y 2 (enunciado parafraseado).</span></header>
+    <div class="cuerpo">
+      <div class="campo"><span class="et">Enunciado</span><div>(a) ¿De cuántas maneras se ordenan $n$ personas en hilera? ¿Y en ronda? (b) ¿Cuántos pares hay entre $n$ personas? ¿Y grupos de $m$? (c) ¿De cuántas formas se distribuyen $2n$ personas en $n$ parejas? ¿Y $mn$ personas en $n$ grupos de $m$? (d) ¿Cuántas palabras de $n$ letras hay con un alfabeto de $m$, con y sin repetición? (e) ¿Cuántos anagramas tiene «manzana»? (f) ¿Cuántos palíndromos de $n$ letras?</div></div>
+      <div class="campo"><span class="et">Datos e incógnitas</span><div>Datos: $n$ y $m$. Incógnita: ocho números de configuraciones.</div></div>
+      <div class="campo"><span class="et">Familia y modelo</span><div>T1. Producto y división.</div></div>
+      <div class="campo"><span class="et">Hipótesis</span><div>Las personas y las letras del alfabeto son distintas entre sí. Los grupos no llevan nombre ni orden. En la ronda sólo importa quién está al lado de quién, con sentido de giro.</div></div>
+      <div class="campo"><span class="et">Estrategia</span><div>Contar ordenamientos y dividir por la cantidad de veces que aparece cada configuración.</div></div>
+      <details><summary>Resolución</summary><div class="cuerpo">
+        <ol class="deduccion">
+      <li><b>(a)</b> Hilera: $n!$. Cada ronda se puede leer empezando en cualquiera de las $n$ personas: $\dfrac{n!}n=(n-1)!$.</li>
+      <li><b>(b)</b> Pares: $\dfrac{n(n-1)}2$. Grupos de $m$: $\binom nm$.</li>
+      <li><b>(c)</b> Se ordenan las $mn$ personas y se corta la hilera de a $m$. Cada distribución aparece $(m!)^n$ veces por los órdenes internos y $n!$ por el orden de los grupos: $\dfrac{(mn)!}{(m!)^n\,n!}$.</li>
+      <li><b>Parejas:</b> $m=2$: $\dfrac{(2n)!}{2^nn!}=(2n-1)(2n-3)\cdots3\cdot1=(2n-1)!!$.<span class="por">Otra lectura: la primera persona elige entre $2n-1$; la primera de las que quedan, entre $2n-3$; y así.</span></li>
+      <li><b>(d)</b> Con repetición, $m^n$. Sin repetición, $\dfrac{m!}{(m-n)!}$, que es cero si $n&gt;m$.</li>
+      <li><b>(e)</b> Siete letras, con tres «a» y dos «n»: $\dfrac{7!}{3!\,2!}=420$.</li>
+      <li><b>(f)</b> La primera mitad determina la segunda. Si $n$ es impar, la del medio es libre: $m^{\lceil n/2\rceil}$.</li>
+    </ol>
+        <div class="resultado">$n!$, $\;(n-1)!$, $\;\binom n2$, $\;\binom nm$, $\;(2n-1)!!$, $\;\dfrac{(mn)!}{(m!)^nn!}$, $\;m^n$ y $\dfrac{m!}{(m-n)!}$, $\;420$, $\;m^{\lceil n/2\rceil}$</div>
+      </div></details>
+      <div class="campo"><span class="et">Verificación</span><div>Cuatro personas en dos parejas: A puede ir con B, C o D, y el resto queda fijo. Son $3=3!!$. Tres personas en ronda: 2, los dos sentidos de giro.</div></div>
+      <div class="campo"><span class="et">Interpretación física</span><div>Los grupos «sin nombre» dividen por $n!$; si cada grupo fuera a una mesa numerada, no. Es la diferencia entre partículas en sitios fijos de una red y partículas de un gas.</div></div>
+      <label class="marca-resuelto"><input type="checkbox" data-id="G1"> Lo entendí</label>
+    </div>
+  </article>
+  <article class="problema" id="G2">
+    <header><h3 id="G2-t" data-corto="G2 Libros y cajas">G2 · Los seis casos de los libros y las cajas</h3><span class="nivel">Nivel 2</span><span class="fuente">Guía 2 (2.º cuatrimestre de 2025), problema 3 (enunciado parafraseado).</span></header>
+    <div class="cuerpo">
+      <div class="campo"><span class="et">Enunciado</span><div>Hay $n$ libros y $m$ cajas. ¿De cuántas maneras se distribuyen si (a) los libros son iguales y las cajas distintas; (b) libros y cajas son distintos; (c) libros y cajas son iguales; (d) los libros son distintos, las cajas iguales y ninguna queda vacía; (e) lo mismo que (d), pero puede haber cajas vacías; (f) los libros son iguales, las cajas distintas y en cada una entran a lo sumo $k$?</div></div>
+      <div class="campo"><span class="et">Datos e incógnitas</span><div>Datos: $n$, $m$, $k$. Incógnita: seis números.</div></div>
+      <div class="campo"><span class="et">Familia y modelo</span><div>T2, y T3 para (d) y (f).</div></div>
+      <div class="campo"><span class="et">Hipótesis</span><div>No importa el orden dentro de cada caja.</div></div>
+      <div class="campo"><span class="et">Estrategia</span><div>Para cada caso, decir qué determina una configuración. (a) y (b) salen de C2; (d), de C3; (f), de C2 con inclusión y exclusión.</div></div>
+      <details><summary>Resolución</summary><div class="cuerpo">
+        <ol class="deduccion">
+      <li><b>(a)</b> Cuántos libros en cada caja: $\binom{n+m-1}n$.</li>
+      <li><b>(b)</b> En qué caja está cada libro: $m^n$.</li>
+      <li><b>(c)</b> Sólo importa la lista de ocupaciones sin orden: las particiones de $n$ en a lo sumo $m$ sumandos, $\sum_{k=1}^mp_k(n)$. No hay fórmula cerrada.<span class="por">No se puede dividir (a) por $m!$: la ocupación $(2,2,0)$ tiene 3 órdenes y $(4,0,0)$, también 3, pero $(3,1,0)$ tiene 6.</span></li>
+      <li><b>(d)</b> Con cajas distintas y ninguna vacía, C3 da $\sum_j(-1)^j\binom mj(m-j)^n$. Ahora sí se puede dividir por $m!$, porque los contenidos son todos distintos: $$\begin{aligned}&S(n,m)=\\&\frac1{m!}\sum_{j=0}^m(-1)^j\binom mj(m-j)^n.\end{aligned}$$</li>
+      <li><b>(e)</b> Se suma sobre el número de cajas ocupadas: $\sum_{j=1}^mS(n,j)$.</li>
+      <li><b>(f)</b> $A_i$ = «la caja $i$ tiene más de $k$». Si $j$ cajas dadas se pasan, se les ponen $k+1$ libros a cada una y el resto se reparte libremente: $$\sum_{j\ge0}(-1)^j\binom mj\binom{n_j+m-1}{m-1},$$ con $n_j=n-j(k+1)$ y los términos con $n_j&lt;0$ iguales a cero.</li>
+    </ol>
+        <div class="resultado">(a) $\binom{n+m-1}n$; (b) $m^n$; (c) particiones de $n$ en a lo sumo $m$ partes; (d) $S(n,m)$; (e) $\sum_{j\le m}S(n,j)$; (f) la suma de arriba</div>
+      </div></details>
+      <div class="campo"><span class="et">Verificación</span><div>Con $n=4$ y $m=3$: (a) 15; (b) 81; (c) 4, que son $4$, $3+1$, $2+2$, $2+1+1$; (d) $\tfrac16(81-48+3)=6$; (e) $1+7+6=14$; (f) con $k=2$, $15-3\cdot3=6$. Con $k=1$, (f) tiene que dar $\binom mn$: para $n=2$, $m=3$ es $6-3=3$.</div></div>
+      <div class="campo"><span class="et">Interpretación física</span><div>(f) con $k=1$ son fermiones y con $k\to\infty$, bosones: los dos estados límite de la mecánica cuántica son casos de un problema de libros. Las estadísticas intermedias se pueden contar, pero en tres dimensiones la naturaleza no las usa.</div></div>
+      <label class="marca-resuelto"><input type="checkbox" data-id="G2"> Lo entendí</label>
+    </div>
+  </article>
+  <article class="problema" id="G3">
+    <header><h3 id="G3-t" data-corto="G3 Monedas en fila">G3 · Secuencias con restricciones y la racha inicial</h3><span class="nivel">Nivel 2–3</span><span class="fuente">Guía 2 (2.º cuatrimestre de 2025), problemas 4 y 15 (enunciado parafraseado).</span></header>
+    <div class="cuerpo">
+      <div class="campo"><span class="et">Enunciado</span><div>Se tira $n$ veces una moneda. ¿Cuántas secuencias hay (a) con $m$ caras; (b) sin dos caras seguidas; (c) en las que dos caras seguidas aparecen por primera vez en los dos últimos tiros; (d) que empiezan con exactamente $m$ caras; (e) con un número par de caras? (f) ¿Cuál es la longitud media de la racha inicial de caras?</div></div>
+      <div class="campo"><span class="et">Datos e incógnitas</span><div>Dato: $n$. Incógnitas: cinco números y una media.</div></div>
+      <div class="campo"><span class="et">Familia y modelo</span><div>T1, T4 y T6.</div></div>
+      <div class="campo"><span class="et">Hipótesis</span><div>Moneda equilibrada, tiros independientes: las $2^n$ secuencias son equiprobables.</div></div>
+      <div class="campo"><span class="et">Estrategia</span><div>(b) está en C4. (c) se reduce a (b). La media sale sin conocer la distribución (C6).</div></div>
+      <details><summary>Resolución</summary><div class="cuerpo">
+        <ol class="deduccion">
+      <li><b>(a)</b> $\binom nm$.</li>
+      <li><b>(b)</b> $S_n=F_{n+2}$, con $F_1=F_2=1$.</li>
+      <li><b>(c)</b> Termina en cara, cara. El tiro anterior, si existe, es cruz: si fuera cara, la aparición sería antes. Los primeros $n-3$ son una secuencia sin dos caras seguidas: $S_{n-3}=F_{n-1}$.<span class="por">Para $n=2$ también vale: $F_1=1$.</span></li>
+      <li><b>(d)</b> Si $m=n$, una sola. Si $m&lt;n$, después de las $m$ caras viene una cruz y los $n-m-1$ restantes son libres: $2^{n-m-1}$.</li>
+      <li><b>(e)</b> Los primeros $n-1$ tiros son libres y el último queda fijado por la paridad: $2^{n-1}$.</li>
+      <li><b>(f)</b> La racha llega a $m$ si los primeros $m$ tiros son cara: $P(L\ge m)=2^{-m}$. $$\langle L\rangle=\sum_{m=1}^n2^{-m}=1-2^{-n}.$$</li>
+    </ol>
+        <div class="resultado">(a) $\binom nm$; (b) $F_{n+2}$; (c) $F_{n-1}$; (d) $2^{n-m-1}$, o 1 si $m=n$; (e) $2^{n-1}$; (f) $\langle L\rangle=1-2^{-n}$</div>
+      </div></details>
+      <div class="campo"><span class="et">Verificación</span><div>(d) tiene que sumar $2^n$: $1+\sum_{m=0}^{n-1}2^{n-m-1}=1+(2^n-1)$. (c) con $n=4$: CXCC y XXCC, que son $F_3=2$. (f) con $n=2$: las secuencias CC, CX, XC, XX tienen rachas 2, 1, 0, 0, con media $\tfrac34$.</div></div>
+      <div class="campo"><span class="et">Interpretación física</span><div>La racha media no crece con $n$: tiende a 1. Si cada cara tuviera además un peso de Boltzmann, la racha inicial podría volverse macroscópica a una temperatura crítica. Es un problema de parcial que se resuelve en C05.</div></div>
+      <label class="marca-resuelto"><input type="checkbox" data-id="G3"> Lo entendí</label>
+    </div>
+  </article>
+  <article class="problema" id="G4">
+    <header><h3 id="G4-t" data-corto="G4 Cumpleaños">G4 · Cumpleaños en un aula y en un planeta enorme</h3><span class="nivel">Nivel 2–3</span><span class="fuente">Guía 2 (2.º cuatrimestre de 2025), problemas 7 y 8 (enunciado parafraseado).</span></header>
+    <div class="cuerpo">
+      <div class="campo"><span class="et">Enunciado</span><div>(a) En un aula hay $n$ personas con cumpleaños independientes y uniformes en 365 días. ¿Cuál es la probabilidad $p_n$ de que al menos dos coincidan? ¿Desde qué $n$ supera el 50 %? (b) En un planeta con un año de $10^{30}$ días vive un mol de personas. ¿Cuál es la probabilidad de que todas cumplan en días distintos?</div></div>
+      <div class="campo"><span class="et">Datos e incógnitas</span><div>Datos: $D=365$; $D=10^{30}$ y $n=6{,}022\cdot10^{23}$. Incógnitas: $p_n$ y $1-p_n$.</div></div>
+      <div class="campo"><span class="et">Familia y modelo</span><div>T3. «Al menos dos» es el complemento de «ninguna coincidencia».</div></div>
+      <div class="campo"><span class="et">Hipótesis</span><div>Independencia y uniformidad.</div></div>
+      <div class="campo"><span class="et">Estrategia</span><div>Producto para el complemento. En (b) hay que trabajar con el logaritmo.</div></div>
+  <figure>
+    <svg viewBox="0 0 640 300" role="img" aria-label="Probabilidad de coincidencia de cumpleaños en función del número de personas: pasa por un medio en 23">
+      <path class="fig-ink" stroke-width="1.2" d="M60 30V255H620"/>
+      <path class="fig-ink" d="M60.0 255v5"/><text class="fig-sans" x="60.0" y="275" text-anchor="middle">0</text>
+      <path class="fig-ink" d="M153.3 255v5"/><text class="fig-sans" x="153.3" y="275" text-anchor="middle">10</text>
+      <path class="fig-ink" d="M246.7 255v5"/><text class="fig-sans" x="246.7" y="275" text-anchor="middle">20</text>
+      <path class="fig-ink" d="M340.0 255v5"/><text class="fig-sans" x="340.0" y="275" text-anchor="middle">30</text>
+      <path class="fig-ink" d="M433.3 255v5"/><text class="fig-sans" x="433.3" y="275" text-anchor="middle">40</text>
+      <path class="fig-ink" d="M526.7 255v5"/><text class="fig-sans" x="526.7" y="275" text-anchor="middle">50</text>
+      <path class="fig-ink" d="M620.0 255v5"/><text class="fig-sans" x="620.0" y="275" text-anchor="middle">60</text>
+      <path class="fig-ink" d="M60 255.0h-5"/><text class="fig-sans" x="51" y="259.0" text-anchor="end">0</text>
+      <path class="fig-ink" d="M60 201.4h-5"/><text class="fig-sans" x="51" y="205.4" text-anchor="end">0,25</text>
+      <path class="fig-ink" d="M60 147.9h-5"/><text class="fig-sans" x="51" y="151.9" text-anchor="end">0,5</text>
+      <path class="fig-ink" d="M60 94.3h-5"/><text class="fig-sans" x="51" y="98.3" text-anchor="end">0,75</text>
+      <path class="fig-ink" d="M60 40.7h-5"/><text class="fig-sans" x="51" y="44.7" text-anchor="end">1</text>
+      <path fill="none" stroke="var(--acc)" stroke-width="2.4" d="M60.0 255.0L62.3 255.1L64.7 255.1L67.0 255.1L69.3 255.0L71.7 254.9L74.0 254.8L76.3 254.6L78.7 254.4L81.0 254.2L83.3 253.9L85.7 253.6L88.0 253.2L90.3 252.9L92.7 252.4L95.0 252.0L97.3 251.5L99.7 251.0L102.0 250.4L104.3 249.8L106.7 249.2L109.0 248.5L111.3 247.8L113.7 247.1L116.0 246.3L118.3 245.5L120.7 244.7L123.0 243.8L125.3 242.9L127.7 242.0L130.0 241.1L132.3 240.1L134.7 239.1L137.0 238.0L139.3 237.0L141.7 235.9L144.0 234.7L146.3 233.6L148.7 232.4L151.0 231.2L153.3 229.9L155.7 228.7L158.0 227.4L160.3 226.1L162.7 224.8L165.0 223.4L167.3 222.0L169.7 220.6L172.0 219.2L174.3 217.8L176.7 216.3L179.0 214.8L181.3 213.3L183.7 211.8L186.0 210.3L188.3 208.8L190.7 207.2L193.0 205.6L195.3 204.0L197.7 202.4L200.0 200.8L202.3 199.2L204.7 197.5L207.0 195.9L209.3 194.2L211.7 192.6L214.0 190.9L216.3 189.2L218.7 187.5L221.0 185.8L223.3 184.1L225.7 182.4L228.0 180.7L230.3 178.9L232.7 177.2L235.0 175.5L237.3 173.8L239.7 172.0L242.0 170.3L244.3 168.6L246.7 166.8L249.0 165.1L251.3 163.4L253.7 161.6L256.0 159.9L258.3 158.2L260.7 156.5L263.0 154.8L265.3 153.1L267.7 151.4L270.0 149.7L272.3 148.0L274.7 146.3L277.0 144.6L279.3 143.0L281.7 141.3L284.0 139.6L286.3 138.0L288.7 136.4L291.0 134.7L293.3 133.1L295.7 131.5L298.0 129.9L300.3 128.4L302.7 126.8L305.0 125.3L307.3 123.7L309.7 122.2L312.0 120.7L314.3 119.2L316.7 117.7L319.0 116.2L321.3 114.8L323.7 113.3L326.0 111.9L328.3 110.5L330.7 109.1L333.0 107.7L335.3 106.3L337.7 105.0L340.0 103.6L342.3 102.3L344.7 101.0L347.0 99.7L349.3 98.5L351.7 97.2L354.0 96.0L356.3 94.8L358.7 93.6L361.0 92.4L363.3 91.2L365.7 90.1L368.0 88.9L370.3 87.8L372.7 86.7L375.0 85.6L377.3 84.6L379.7 83.5L382.0 82.5L384.3 81.5L386.7 80.5L389.0 79.5L391.3 78.5L393.7 77.6L396.0 76.7L398.3 75.8L400.7 74.9L403.0 74.0L405.3 73.1L407.7 72.3L410.0 71.5L412.3 70.6L414.7 69.8L417.0 69.1L419.3 68.3L421.7 67.5L424.0 66.8L426.3 66.1L428.7 65.4L431.0 64.7L433.3 64.0L435.7 63.4L438.0 62.7L440.3 62.1L442.7 61.5L445.0 60.9L447.3 60.3L449.7 59.7L452.0 59.1L454.3 58.6L456.7 58.1L459.0 57.5L461.3 57.0L463.7 56.5L466.0 56.0L468.3 55.6L470.7 55.1L473.0 54.6L475.3 54.2L477.7 53.8L480.0 53.4L482.3 53.0L484.7 52.6L487.0 52.2L489.3 51.8L491.7 51.4L494.0 51.1L496.3 50.7L498.7 50.4L501.0 50.1L503.3 49.8L505.7 49.5L508.0 49.2L510.3 48.9L512.7 48.6L515.0 48.3L517.3 48.0L519.7 47.8L522.0 47.5L524.3 47.3L526.7 47.1L529.0 46.8L531.3 46.6L533.7 46.4L536.0 46.2L538.3 46.0L540.7 45.8L543.0 45.6L545.3 45.4L547.7 45.3L550.0 45.1L552.3 44.9L554.7 44.8L557.0 44.6L559.3 44.5L561.7 44.3L564.0 44.2L566.3 44.0L568.7 43.9L571.0 43.8L573.3 43.7L575.7 43.5L578.0 43.4L580.3 43.3L582.7 43.2L585.0 43.1L587.3 43.0L589.7 42.9L592.0 42.8L594.3 42.7L596.7 42.7L599.0 42.6L601.3 42.5L603.7 42.4L606.0 42.4L608.3 42.3L610.7 42.2L613.0 42.2L615.3 42.1L617.7 42.0L620.0 42.0"/>
+      <text x="349.3" y="122.1" style="fill:var(--acc);font:14px var(--sans)">exacta</text>
+      <path fill="none" stroke="var(--naranja)" stroke-width="2.4" stroke-dasharray="7 5" d="M60.0 255.0L62.3 255.1L64.7 255.1L67.0 255.1L69.3 255.0L71.7 254.9L74.0 254.8L76.3 254.6L78.7 254.4L81.0 254.2L83.3 253.9L85.7 253.6L88.0 253.2L90.3 252.9L92.7 252.4L95.0 252.0L97.3 251.5L99.7 251.0L102.0 250.4L104.3 249.8L106.7 249.2L109.0 248.5L111.3 247.9L113.7 247.1L116.0 246.4L118.3 245.6L120.7 244.8L123.0 243.9L125.3 243.0L127.7 242.1L130.0 241.2L132.3 240.2L134.7 239.2L137.0 238.1L139.3 237.1L141.7 236.0L144.0 234.9L146.3 233.7L148.7 232.6L151.0 231.4L153.3 230.1L155.7 228.9L158.0 227.6L160.3 226.3L162.7 225.0L165.0 223.7L167.3 222.3L169.7 221.0L172.0 219.6L174.3 218.1L176.7 216.7L179.0 215.2L181.3 213.8L183.7 212.3L186.0 210.8L188.3 209.3L190.7 207.7L193.0 206.2L195.3 204.6L197.7 203.0L200.0 201.4L202.3 199.8L204.7 198.2L207.0 196.6L209.3 195.0L211.7 193.3L214.0 191.7L216.3 190.0L218.7 188.3L221.0 186.7L223.3 185.0L225.7 183.3L228.0 181.6L230.3 179.9L232.7 178.2L235.0 176.5L237.3 174.8L239.7 173.1L242.0 171.4L244.3 169.7L246.7 168.0L249.0 166.3L251.3 164.6L253.7 162.9L256.0 161.3L258.3 159.6L260.7 157.9L263.0 156.2L265.3 154.5L267.7 152.8L270.0 151.2L272.3 149.5L274.7 147.9L277.0 146.2L279.3 144.6L281.7 142.9L284.0 141.3L286.3 139.7L288.7 138.1L291.0 136.5L293.3 134.9L295.7 133.3L298.0 131.8L300.3 130.2L302.7 128.7L305.0 127.1L307.3 125.6L309.7 124.1L312.0 122.6L314.3 121.1L316.7 119.7L319.0 118.2L321.3 116.8L323.7 115.4L326.0 113.9L328.3 112.6L330.7 111.2L333.0 109.8L335.3 108.4L337.7 107.1L340.0 105.8L342.3 104.5L344.7 103.2L347.0 101.9L349.3 100.7L351.7 99.4L354.0 98.2L356.3 97.0L358.7 95.8L361.0 94.6L363.3 93.4L365.7 92.3L368.0 91.2L370.3 90.0L372.7 88.9L375.0 87.9L377.3 86.8L379.7 85.7L382.0 84.7L384.3 83.7L386.7 82.7L389.0 81.7L391.3 80.7L393.7 79.8L396.0 78.9L398.3 77.9L400.7 77.0L403.0 76.1L405.3 75.3L407.7 74.4L410.0 73.6L412.3 72.8L414.7 71.9L417.0 71.1L419.3 70.4L421.7 69.6L424.0 68.9L426.3 68.1L428.7 67.4L431.0 66.7L433.3 66.0L435.7 65.3L438.0 64.7L440.3 64.0L442.7 63.4L445.0 62.8L447.3 62.1L449.7 61.6L452.0 61.0L454.3 60.4L456.7 59.8L459.0 59.3L461.3 58.8L463.7 58.2L466.0 57.7L468.3 57.2L470.7 56.8L473.0 56.3L475.3 55.8L477.7 55.4L480.0 54.9L482.3 54.5L484.7 54.1L487.0 53.7L489.3 53.3L491.7 52.9L494.0 52.5L496.3 52.2L498.7 51.8L501.0 51.5L503.3 51.1L505.7 50.8L508.0 50.5L510.3 50.1L512.7 49.8L515.0 49.5L517.3 49.3L519.7 49.0L522.0 48.7L524.3 48.4L526.7 48.2L529.0 47.9L531.3 47.7L533.7 47.5L536.0 47.2L538.3 47.0L540.7 46.8L543.0 46.6L545.3 46.4L547.7 46.2L550.0 46.0L552.3 45.8L554.7 45.6L557.0 45.5L559.3 45.3L561.7 45.1L564.0 45.0L566.3 44.8L568.7 44.7L571.0 44.5L573.3 44.4L575.7 44.2L578.0 44.1L580.3 44.0L582.7 43.9L585.0 43.7L587.3 43.6L589.7 43.5L592.0 43.4L594.3 43.3L596.7 43.2L599.0 43.1L601.3 43.0L603.7 42.9L606.0 42.9L608.3 42.8L610.7 42.7L613.0 42.6L615.3 42.5L617.7 42.5L620.0 42.4"/>
+      <text x="172.0" y="137.1" style="fill:var(--naranja);font:14px var(--sans)">aproximada</text>
+      <circle cx="274.7" cy="146.3" r="4.5" fill="var(--naranja)"/><text class="fig-sans" x="286.7" y="162.3">n = 23: 0,507</text>
+      <text class="fig-sans" x="620" y="294" text-anchor="end">personas en el aula, n</text><text class="fig-sans" x="60" y="18">probabilidad de que dos coincidan</text>
+    </svg>
+    <figcaption>La coincidencia es casi segura con 60 personas porque lo que cuenta es el número de pares, $n(n-1)/2$, y no el de personas. La curva de trazos es $1-e^{-n(n-1)/2D}$ con $D=365$.</figcaption>
+  </figure>
+      <details><summary>Resolución</summary><div class="cuerpo">
+        <ol class="deduccion">
+      <li><b>(a) Todos distintos.</b> El segundo evita un día, el tercero dos…: $$\begin{aligned}1-p_n&=\prod_{k=0}^{n-1}\Big(1-\frac k{365}\Big)\\&=\frac{365!}{(365-n)!\,365^n}.\end{aligned}$$</li>
+      <li><b>Se evalúa.</b> $p_{22}=0{,}476$ y $p_{23}=0{,}507$: alcanza con 23 personas.</li>
+      <li><b>Aproximación.</b> $\ln(1-p_n)\simeq-\dfrac{n(n-1)}{2D}$; la mitad se alcanza en $n\simeq\sqrt{2D\ln2}=22{,}5$.</li>
+      <li><b>(b)</b> $\ln P=\sum_{k&lt;n}\ln\Big(1-\dfrac kD\Big)=-\dfrac{n^2}{2D}-\dfrac{n^3}{6D^2}-\cdots$</li>
+      <li><b>Con números.</b> $\dfrac{n^2}{2D}=\dfrac{(6{,}022\cdot10^{23})^2}{2\cdot10^{30}}=1{,}813\cdot10^{17}$. El término siguiente es $3{,}6\cdot10^{10}$: enorme como número, pero diez millones de veces menor que el primero.</li>
+      <li>$\log_{10}P=-\dfrac{1{,}813\cdot10^{17}}{\ln10}=-7{,}875\cdot10^{16}$.</li>
+    </ol>
+        <div class="resultado">(a) $p_n=1-\dfrac{365!}{(365-n)!\,365^n}$, y supera 1/2 desde $n=23$. (b) $P\simeq e^{-1{,}81\cdot10^{17}}\simeq10^{-7{,}9\cdot10^{16}}$</div>
+      </div></details>
+      <div class="campo"><span class="et">Verificación</span><div>$p_1=0$ y $p_{366}=1$. En (b), los argumentos son chicos en todo el producto, $k/D&lt;10^{-6}$, así que el desarrollo del logaritmo está justificado.</div></div>
+      <div class="campo"><span class="et">Interpretación física</span><div>Hay más de un millón de días por persona y aun así es seguro que hay coincidencias: lo que cuenta es el número de pares, $n^2/2$, comparado con $D$. Por eso la condición exacta de dilución de C2 es $N^2\ll M$ y no $N\ll M$. Para la entropía, en cambio, alcanza con $N\ll M$: la corrección a $\ln\Omega$ es $N^2/2M$, despreciable frente a $N$.</div></div>
+      <label class="marca-resuelto"><input type="checkbox" data-id="G4"> Lo entendí</label>
+    </div>
+  </article>
+  <article class="problema" id="G5">
+    <header><h3 id="G5-t" data-corto="G5 Desarreglos">G5 · Ningún objeto en su lugar: el problema de los reencuentros</h3><span class="nivel">Nivel 4</span><span class="fuente">Guía 2 (2.º cuatrimestre de 2025), problemas 12 y 13 (enunciado parafraseado). El desarrollo con función generatriz es el que propone la guía.</span></header>
+    <div class="cuerpo">
+      <div class="campo"><span class="et">Enunciado</span><div>$n$ objetos en $n$ sitios se permutan al azar. (a) Hallá la probabilidad $p_n$ de que ninguno quede en su sitio, con la recurrencia $d_n=(n-1)(d_{n-1}+d_{n-2})$ y con inclusión y exclusión. ¿Cuál es el límite $n\to\infty$? (b) ¿Cuántos quedan en su sitio en promedio?</div></div>
+      <div class="campo"><span class="et">Datos e incógnitas</span><div>Dato: $n$. Incógnitas: $d_n$, $p_n=d_n/n!$ y $\langle X\rangle$.</div></div>
+      <div class="campo"><span class="et">Familia y modelo</span><div>T3 y T6, con una recurrencia de por medio.</div></div>
+      <div class="campo"><span class="et">Hipótesis</span><div>Las $n!$ permutaciones son equiprobables.</div></div>
+      <div class="campo"><span class="et">Estrategia</span><div>La recurrencia se convierte en una ecuación diferencial para $F(x)=\sum_np_nx^n$. El valor medio, con indicadoras.</div></div>
+      <details><summary>Resolución</summary><div class="cuerpo">
+        <ol class="deduccion">
+      <li><b>Casos chicos.</b> $d_1=0$, $d_2=1$, $d_3=2$, $d_4=9$. Se define $d_0=1$.</li>
+      <li><b>Recurrencia.</b> El objeto 1 va a un sitio $j$: $n-1$ opciones. Si $j$ va al sitio 1, los otros $n-2$ forman un desarreglo: $d_{n-2}$. Si no, se puede pensar que el sitio 1 es ahora «el propio» de $j$: $d_{n-1}$.</li>
+      <li><b>En probabilidades.</b> Se divide por $n!$: $\;n\,p_n=(n-1)p_{n-1}+p_{n-2}$. Con $p_0=1$, $n=1$ da $p_1=p_{-1}$, y $n=0$, $p_{-1}=p_{-2}$: con $p_n=0$ para $n&lt;0$ la relación vale para todo entero.<span class="por">Así las sumas no tienen bordes.</span></li>
+      <li><b>Ecuación diferencial.</b> Se multiplica por $x^{n-1}$ y se suma: $F^\prime=xF^\prime+xF$, con $F(0)=1$.</li>
+      <li><b>Se resuelve.</b> $\dfrac{F^\prime}F=\dfrac x{1-x}=-1+\dfrac1{1-x}$, y $F(x)=\dfrac{e^{-x}}{1-x}$.</li>
+      <li><b>Se desarrolla.</b> $\dfrac1{1-x}$ suma los coeficientes de $e^{-x}$ hasta el orden $n$: $$p_n=\sum_{k=0}^n\frac{(-1)^k}{k!}.$$</li>
+      <li><b>Con inclusión y exclusión.</b> $A_i$ = «el objeto $i$ queda en su sitio». Con $k$ dados fijos quedan $(n-k)!$ permutaciones: $d_n=\sum_k(-1)^k\binom nk(n-k)!=n!\sum_k\dfrac{(-1)^k}{k!}$. Es lo mismo.</li>
+      <li><b>(b)</b> $P(A_i)=\dfrac{(n-1)!}{n!}=\dfrac1n$. Son $n$ indicadoras: $\langle X\rangle=n\cdot\dfrac1n=1$.</li>
+    </ol>
+        <div class="resultado">$p_n=\displaystyle\sum_{k=0}^n\frac{(-1)^k}{k!}\to\frac1e=0{,}3679$, $\qquad\langle X\rangle=1$ para todo $n$</div>
+      </div></details>
+      <div class="campo"><span class="et">Verificación</span><div>$p_4=1-1+\tfrac12-\tfrac16+\tfrac1{24}=\tfrac38=\tfrac9{24}$. La varianza también es 1 para $n\ge2$: $\langle X^2\rangle=n\cdot\tfrac1n+n(n-1)\cdot\tfrac1{n(n-1)}=2$.</div></div>
+      <div class="campo"><span class="et">Interpretación física</span><div>La convergencia es rapidísima: con $n=7$ ya hay cuatro cifras. Que $p_n\to e^{-1}$ no es casual: el número de puntos fijos tiende a una Poisson de media 1, porque son muchos sucesos raros y casi independientes. La media y la varianza ya lo anticipaban.</div></div>
+      <label class="marca-resuelto"><input type="checkbox" data-id="G5"> Lo entendí</label>
+    </div>
+  </article>
+</section>
+
+<!-- ============================ H ============================ -->
+<section class="sec" id="H" data-letra="H" data-titulo="Resolución guiada">
+  <span class="rot">H · Resolución guiada</span>
+  <h2>Resolución guiada</h2>
+  <p>Resolvé cada paso antes de pasar al siguiente. Si te trabás, pedí una pista; la resolución del paso aparece cuando respondés bien o cuando la pedís. Se puede escribir con coma decimal, fracciones, <code>pi</code> o <code>sqrt()</code>.</p>
+  <div class="guiado" id="guiado-h1">
+    <header><h3 id="H1" data-corto="H1 El test casi perfecto">H1 · Un test «99,9999 % infalible»</h3><span class="fuente">Guía 2 (2.º cuatrimestre de 2025), problema 9 (enunciado parafraseado).</span></header>
+    <div class="enunciado"><p>Una enfermedad afecta a una de cada 100 millones de personas. Un test falla una vez en un millón, tanto con las personas sanas (falso positivo) como con las enfermas (falso negativo). Te lo hacés y da positivo. ¿Tenés que preocuparte?</p></div>
+    <div class="paso" data-tipo="opcion" data-nombre="Qué se pide">
+      <p>Sea $S$ «está sana», $E$ «está enferma» y $+$ «dio positivo». El dato $10^{-6}$ es…</p>
+      <div class="opciones">
+        <button type="button" data-ok>$P(+|S)$</button>
+        <button type="button" data-fb="Esa es la pregunta. El dato es sobre personas que ya se sabe que están sanas.">$P(S|+)$</button>
+        <button type="button" data-fb="La conjunta es $P(+|S)P(S)$. Aquí casi coinciden en número, pero no son lo mismo.">$P(S\cap+)$</button>
+      </div>
+      <template class="pista">«Aplicado a una persona sana»: ¿qué está dado?</template>
+      <div class="resol-paso"><p>$P(+|S)=10^{-6}$ y $P(-|E)=10^{-6}$. La previa es $P(E)=10^{-8}$.</p></div>
+    </div>
+    <div class="paso" data-tipo="numero" data-nombre="Contar personas">
+      <p>Imaginá que se testean 100 millones de personas. ¿Cuántos positivos esperás entre las sanas y cuántos entre las enfermas?</p>
+      <div class="entradas">
+        <label>Sanas con positivo = <input inputmode="decimal" data-valor="100" data-mostrar="100" data-tol="0.02" data-nombre="positivos entre sanas" data-errores="[{&quot;valor&quot;: 1, &quot;tol&quot;: 0.1, &quot;fb&quot;: &quot;Un millón de tests da un falso positivo. Son cien millones.&quot;}]"></label>
+        <label>Enfermas con positivo = <input inputmode="decimal" data-valor="1" data-mostrar="1" data-tol="0.02" data-nombre="positivos entre enfermas" data-errores="[{&quot;valor&quot;: 1e-06, &quot;tol&quot;: 1e-07, &quot;fb&quot;: &quot;Hay una enferma y el test acierta casi siempre.&quot;}]"></label>
+      </div>
+      <template class="pista">$10^8\cdot10^{-6}$ de un lado; una persona enferma del otro.</template>
+      <div class="resol-paso"><p>Cien falsos positivos por cada positivo verdadero.</p></div>
+    </div>
+    <div class="paso" data-tipo="numero" data-nombre="Bayes">
+      <p>¿Cuál es la probabilidad de estar sana habiendo dado positivo?</p>
+      <div class="entradas">
+        <label>$P(S|+)$ = <input inputmode="decimal" data-valor="0.9900990196059211" data-mostrar="0,990099" data-tol="0.0005" data-nombre="probabilidad de estar sana" data-errores="[{&quot;valor&quot;: 1e-06, &quot;tol&quot;: 1e-07, &quot;fb&quot;: &quot;Eso es $P(+|S)$.&quot;}, {&quot;valor&quot;: 0.0099, &quot;tol&quot;: 0.0003, &quot;fb&quot;: &quot;Esa es la probabilidad de estar enferma.&quot;}]"></label>
+      </div>
+      <template class="pista">$\dfrac{P(+|S)P(S)}{P(+|S)P(S)+P(+|E)P(E)}$, o $100/101$ con las personas del paso anterior.</template>
+      <div class="resol-paso"><p>$P(S|+)=\dfrac{100}{101}=0{,}9901$. Hay más de 99 % de probabilidad de estar sana.</p></div>
+    </div>
+    <div class="paso" data-tipo="opcion" data-nombre="Si da negativo">
+      <p>¿Cuál es el orden de $P(E|-)$?</p>
+      <div class="opciones">
+        <button type="button" data-fb="Eso es $P(-|E)$. Falta multiplicar por la previa.">$10^{-6}$</button>
+        <button type="button" data-ok>$10^{-14}$</button>
+        <button type="button" data-fb="Eso es la previa: el negativo tiene que bajarla.">$10^{-8}$</button>
+      </div>
+      <template class="pista">$P(-|E)P(E)$ sobre algo que es casi 1.</template>
+      <div class="resol-paso"><p>$P(E|-)\simeq10^{-6}\cdot10^{-8}=10^{-14}$.</p></div>
+    </div>
+    <div class="paso" data-tipo="numero" data-nombre="Repetir el test">
+      <p>El segundo test, independiente del primero, también da positivo. ¿Cuál es ahora la probabilidad de estar sana?</p>
+      <div class="entradas">
+        <label>$P(S|{+}{+})$ = <input inputmode="decimal" data-valor="9.999019996040388e-05" data-mostrar="9,99902e-05" data-tol="2e-06" data-nombre="probabilidad con dos positivos" data-errores="[{&quot;valor&quot;: 0.980296068624606, &quot;tol&quot;: 0.001, &quot;fb&quot;: &quot;Los dos resultados no se combinan multiplicando probabilidades posteriores: hay que rehacer Bayes.&quot;}, {&quot;valor&quot;: 1e-12, &quot;tol&quot;: 1e-13, &quot;fb&quot;: &quot;Eso es $P({+}{+}|S)$.&quot;}]"></label>
+      </div>
+      <template class="pista">La previa del segundo test es la posterior del primero: $\dfrac{0{,}99\cdot10^{-6}}{0{,}99\cdot10^{-6}+0{,}0099}$.</template>
+      <div class="resol-paso"><p>$P(S|{+}{+})\simeq\dfrac{10^{-12}}{10^{-12}+10^{-8}}\simeq10^{-4}$. Ahora sí conviene preocuparse.</p></div>
+    </div>
+    <div class="paso" data-tipo="opcion" data-nombre="En general">
+      <p>Con prevalencia $p$, falsos positivos $a$ y falsos negativos $b$, un positivo es más probablemente verdadero que falso cuando…</p>
+      <div class="opciones">
+        <button type="button" data-fb="No alcanza: acá $a=10^{-6}$ y el positivo casi siempre es falso.">$a&lt;\tfrac12$</button>
+        <button type="button" data-ok>$p(1-b)&gt;(1-p)a$</button>
+        <button type="button" data-fb="La comparación es entre el error y la prevalencia.">$b&lt;a$</button>
+      </div>
+      <template class="pista">Comparás los dos términos del denominador de Bayes.</template>
+      <div class="resol-paso"><p>$P(S|+)=\dfrac{(1-p)a}{(1-p)a+p(1-b)}$ y $P(E|-)=\dfrac{pb}{pb+(1-p)(1-a)}$. Para enfermedades raras, el positivo informa sólo si $a\lesssim p$.</p></div>
+    </div>
+    <div class="solucion-final"><p>$P(S|+)=0{,}990$, $\;P(E|-)\simeq10^{-14}$ y $P(S|{+}{+})\simeq10^{-4}$. <b>Para pensar:</b> el segundo cálculo supone que los errores son independientes. ¿Qué pasa si el falso positivo se debe a algo propio de esa persona?</p></div>
+  </div>
+  <div class="guiado" id="guiado-h2">
+    <header><h3 id="H2" data-corto="H2 La última silla">H2 · La última persona que se sienta</h3><span class="fuente">Guía 2 (2.º cuatrimestre de 2025), problema 10 (enunciado parafraseado). Los dos últimos pasos son propios.</span></header>
+    <div class="enunciado"><p>Hay 111 sillas con el nombre de 111 personas, que entran de a una. La primera ignora las tarjetas y se sienta al azar. Cada una de las demás va a su silla si está libre y, si no, elige al azar entre las que quedan. ¿Cuál es la probabilidad de que la última encuentre libre su silla?</p></div>
+    <div class="paso" data-tipo="numero" data-nombre="Dos personas">
+      <p>Con $n=2$, ¿cuánto vale la probabilidad $P_2$?</p>
+      <div class="entradas">
+        <label>$P_2$ = <input inputmode="decimal" data-valor="0.5" data-mostrar="0,5" data-tol="0.001" data-nombre="P₂" data-errores="[{&quot;valor&quot;: 1, &quot;tol&quot;: 0.01, &quot;fb&quot;: &quot;La primera se equivoca la mitad de las veces.&quot;}]"></label>
+      </div>
+      <template class="pista">La primera elige entre dos sillas.</template>
+      <div class="resol-paso"><p>$P_2=\tfrac12$.</p></div>
+    </div>
+    <div class="paso" data-tipo="opcion" data-nombre="Reducir el problema">
+      <p>Con $n$ personas, la primera se sienta en la silla de la persona $k$, con $1&lt;k&lt;n$. Las personas $2,\dots,k-1$ encuentran su silla. Cuando llega la $k$…</p>
+      <div class="opciones">
+        <button type="button" data-ok>elige al azar entre $n-k+1$ sillas: es el problema original con $n-k+1$ personas</button>
+        <button type="button" data-fb="Las ya ocupadas no cuentan.">elige al azar entre $n$ sillas</button>
+        <button type="button" data-fb="Termina sólo si alguien se sienta en la silla 1 o en la $n$.">el problema termina</button>
+      </div>
+      <template class="pista">La silla 1 está libre y nadie que falte la tiene asignada: hace el papel de «silla propia» de $k$.</template>
+      <div class="resol-paso"><p>Queda el mismo problema, más chico: $P_{n-k+1}$.</p></div>
+    </div>
+    <div class="paso" data-tipo="numero" data-nombre="Tres personas">
+      <p>La recurrencia es $P_n=\dfrac1n\Big(1+\displaystyle\sum_{k=2}^{n-1}P_{n-k+1}\Big)$. ¿Cuánto vale $P_3$?</p>
+      <div class="entradas">
+        <label>$P_3$ = <input inputmode="decimal" data-valor="0.5" data-mostrar="0,5" data-tol="0.001" data-nombre="P₃" data-errores="[{&quot;valor&quot;: 0.3333333333333333, &quot;tol&quot;: 0.001, &quot;fb&quot;: &quot;Falta el caso en que la primera se sienta en la silla 2: aporta $P_2$.&quot;}, {&quot;valor&quot;: 0.6666666666666666, &quot;tol&quot;: 0.001, &quot;fb&quot;: &quot;Si la primera se sienta en la silla 2, la última acierta con probabilidad $P_2=\\tfrac12$, no 1.&quot;}]"></label>
+      </div>
+      <template class="pista">$\tfrac13(1+P_2)$. El caso $k=n$ aporta cero.</template>
+      <div class="resol-paso"><p>$P_3=\tfrac13\big(1+\tfrac12\big)=\tfrac12$.</p></div>
+    </div>
+    <div class="paso" data-tipo="numero" data-nombre="El caso general">
+      <p>Si $P_m=\tfrac12$ para todo $m&lt;n$, ¿cuánto vale $P_{111}$?</p>
+      <div class="entradas">
+        <label>$P_{111}$ = <input inputmode="decimal" data-valor="0.5" data-mostrar="0,5" data-tol="0.001" data-nombre="P₁₁₁" data-errores="[{&quot;valor&quot;: 0.009009009009009009, &quot;tol&quot;: 0.001, &quot;fb&quot;: &quot;No depende de cuántas personas haya: hacé la suma.&quot;}]"></label>
+      </div>
+      <template class="pista">La suma tiene $n-2$ términos iguales a $\tfrac12$.</template>
+      <div class="resol-paso"><p>$P_n=\dfrac1n\Big(1+\dfrac{n-2}2\Big)=\dfrac12$, para todo $n\ge2$.</p></div>
+    </div>
+    <div class="paso" data-tipo="opcion" data-nombre="Sin cuentas">
+      <p>¿Cuál es el argumento de simetría?</p>
+      <div class="opciones">
+        <button type="button" data-fb="No lo son: a la última sólo le puede quedar una de dos sillas.">Todas las sillas son equivalentes para la última persona</button>
+        <button type="button" data-ok>Cuando alguien elige al azar, las sillas 1 y $n$ tienen siempre la misma probabilidad; la que se ocupe primero decide todo</button>
+        <button type="button" data-fb="No elige: le queda una sola.">La última persona elige entre dos sillas</button>
+      </div>
+      <template class="pista">¿Qué sillas pueden estar libres cuando entra la última? Si la silla $k$, con $1&lt;k&lt;n$, estuviera libre, la persona $k$ se habría sentado ahí.</template>
+      <div class="resol-paso"><p>A la última le queda la silla 1 o la $n$. Quien elige al azar no distingue entre las dos, así que cada una tiene probabilidad $\tfrac12$.</p></div>
+    </div>
+    <div class="paso" data-tipo="numero" data-nombre="Cuántas se mudan">
+      <p>La persona $k\ge2$ encuentra ocupada su silla con probabilidad $\dfrac1{n-k+2}$. ¿Cuántas personas, sin contar la primera, terminan en promedio en una silla ajena cuando $n=111$?</p>
+      <div class="entradas">
+        <label>$\langle X\rangle$ = <input inputmode="decimal" data-valor="4.291243607252986" data-mostrar="4,29124" data-tol="0.02" data-nombre="número medio de personas desplazadas" data-errores="[{&quot;valor&quot;: 55, &quot;tol&quot;: 1, &quot;fb&quot;: &quot;La mitad vale sólo para la última. Las primeras casi nunca encuentran ocupada su silla.&quot;}]"></label>
+      </div>
+      <template class="pista">Indicadoras (C6): $\displaystyle\sum_{j=2}^{111}\frac1j$, con $\sum_{j=1}^m\frac1j\simeq\ln m+0{,}5772$.</template>
+      <div class="resol-paso"><p>$\langle X\rangle=H_{111}-1\simeq\ln111+0{,}577+0{,}005-1=4{,}29$. El desorden crece sólo como un logaritmo.</p></div>
+    </div>
+    <div class="solucion-final"><p>$P_n=\tfrac12$ para todo $n\ge2$. En la simulación K2 se puede hacer el experimento que propone la guía. <b>Para pensar:</b> ¿por qué el argumento de simetría no sirve para la anteúltima persona, cuya probabilidad de acertar es $\tfrac23$?</p></div>
+  </div>
+</section>
+
+<!-- ============================ I ============================ -->
+<section class="sec" id="I" data-letra="I" data-titulo="Práctica autónoma" data-subindice="no">
+  <span class="rot">I · Práctica autónoma</span>
+  <h2>Práctica autónoma</h2>
+  <p>Ocho problemas. Los que siguen a la Guía 2 completan sus diecisiete ejercicios. Abrí la pista sólo después de haberlo intentado. El progreso queda guardado en este navegador.</p>
+  <article class="problema" id="I1">
+    <header><h3>I1 · Una fila de monedas sin dirección</h3><span class="nivel">Nivel 2</span><span class="fuente">Guía 2 (2.º cuatrimestre de 2025), problema 5 (enunciado parafraseado).</span></header>
+    <div class="cuerpo">
+      <p>$N$ monedas en fila muestran cara o cruz y la fila se puede leer en cualquiera de los dos sentidos: dos secuencias que se obtienen una de otra por reflexión son la misma. ¿Cuántas hay?</p>
+      <details><summary>Pista</summary><div class="cuerpo">¿Todas las secuencias se cuentan dos veces?</div></details>
+      <details><summary>Resultado</summary><div class="cuerpo">$\dfrac{2^N+2^{\lceil N/2\rceil}}2$.</div></details>
+      <details><summary>Solución completa</summary><div class="cuerpo"><p>De las $2^N$ secuencias, las que no son simétricas se agrupan de a dos; las simétricas (palíndromos, G1) quedan solas y son $s=2^{\lceil N/2\rceil}$. El número de clases es $s+\dfrac{2^N-s}2$.</p><p>Con $N=4$: $(16+4)/2=10$. Con $N$ grande la corrección es despreciable: $\ln\Omega\simeq N\ln2-\ln2$, y la entropía por moneda no cambia. Un problema de parcial con una cadena sin extremos distinguibles usa esto mismo (C05).</p></div></details>
+      <label class="marca-resuelto"><input type="checkbox" data-id="I1"> Lo resolví</label>
+    </div>
+  </article>
+  <article class="problema" id="I2">
+    <header><h3>I2 · Contar grafos</h3><span class="nivel">Nivel 3</span><span class="fuente">Guía 2 (2.º cuatrimestre de 2025), problema 6 (enunciado parafraseado).</span></header>
+    <div class="cuerpo">
+      <p>Con $N$ vértices distinguibles: (a) ¿cuántos grafos simples no dirigidos hay con $\ell$ aristas? (b) ¿Cuántos en total? (c) ¿Cuántos con $\ell$ aristas y sin vértices aislados? (d) ¿Cuántos dirigidos con $\ell$ aristas, si entre dos vértices puede haber una arista en cada sentido?</p>
+      <details><summary>Pista</summary><div class="cuerpo">Una arista es un par de vértices. En (c), $A_i$ es «el vértice $i$ está aislado».</div></details>
+      <details><summary>Resultado</summary><div class="cuerpo">(a) $\displaystyle\binom{N(N-1)/2}\ell$. (b) $2^{N(N-1)/2}$. (c) $\displaystyle\sum_k(-1)^k\binom Nk\binom{(N-k)(N-k-1)/2}\ell$. (d) $\displaystyle\binom{N(N-1)}\ell$.</div></details>
+      <details><summary>Solución completa</summary><div class="cuerpo"><p>(a) Hay $\binom N2$ pares y se eligen $\ell$. (b) Cada par tiene arista o no.</p><p>(c) Si $k$ vértices dados están aislados, las aristas se eligen entre los pares de los otros $N-k$. Inclusión y exclusión da la suma. Control: $N=3$, $\ell=2$: $\binom32-3\binom12+3\binom02=3$, los tres caminos de dos aristas. Con $\ell=1$ da $3-3\cdot1=0$, como tiene que ser.</p><p>(d) Los pares ordenados son $N(N-1)$. En C04 estos números son la multiplicidad de un sistema con energía por arista (<a href="clase-04.html#H2">H2</a>).</p></div></details>
+      <label class="marca-resuelto"><input type="checkbox" data-id="I2"> Lo resolví</label>
+    </div>
+  </article>
+  <article class="problema" id="I3">
+    <header><h3>I3 · El Quini-n</h3><span class="nivel">Nivel 2</span><span class="fuente">Guía 2 (2.º cuatrimestre de 2025), problema 11 (enunciado parafraseado). El ejemplo numérico y la media son propios.</span></header>
+    <div class="cuerpo">
+      <p>Se eligen $n$ números distintos entre $m$ y se sortean otros $n$. (a) ¿Cuál es la probabilidad de $k$ aciertos? (b) ¿Cuál es el número medio de aciertos? (c) Evaluá para $n=6$ y $m=46$ la probabilidad de acertar los seis.</p>
+      <details><summary>Pista</summary><div class="cuerpo">Fijá tu boleta: entre los $n$ sorteados hay $k$ de los tuyos y $n-k$ de los otros.</div></details>
+      <details><summary>Resultado</summary><div class="cuerpo">(a) $\dfrac{\binom nk\binom{m-n}{n-k}}{\binom mn}$. (b) $\dfrac{n^2}m$. (c) $1/9\,366\,819$.</div></details>
+      <details><summary>Solución completa</summary><div class="cuerpo"><p>(a) Hay $\binom mn$ sorteos equiprobables. Los que tienen $k$ aciertos eligen $k$ de tus $n$ y $n-k$ de los $m-n$ restantes. La suma sobre $k$ da 1 por la identidad de Vandermonde (D1).</p><p>(b) Cada uno de tus $n$ números sale con probabilidad $n/m$: $\langle k\rangle=n\cdot\dfrac nm$. Con 6 de 46 son 0,78 aciertos por boleta.</p><p>(c) $\binom{46}6=9\,366\,819$.</p></div></details>
+      <label class="marca-resuelto"><input type="checkbox" data-id="I3"> Lo resolví</label>
+    </div>
+  </article>
+  <article class="problema" id="I4">
+    <header><h3>I4 · Un compartimento vacío</h3><span class="nivel">Nivel 3</span><span class="fuente">Guía 2 (2.º cuatrimestre de 2025), problema 14 (enunciado parafraseado).</span></header>
+    <div class="cuerpo">
+      <p>$N$ fichas iguales se reparten al azar entre $m$ compartimentos. ¿Cuál es la probabilidad de que haya al menos uno vacío? Hacelo con los dos sentidos posibles de «al azar»: (a) cada ficha cae en cualquier compartimento con la misma probabilidad; (b) todas las listas de ocupación son equiprobables. Compará con $N=12$ y $m=5$.</p>
+      <details><summary>Pista</summary><div class="cuerpo">(a) Inclusión y exclusión. (b) Repartos sin cajas vacías sobre repartos totales.</div></details>
+      <details><summary>Resultado</summary><div class="cuerpo">(a) $1-\displaystyle\sum_{j=0}^m(-1)^j\binom mj\Big(1-\frac jm\Big)^N=0{,}322$. (b) $1-\dfrac{\binom{N-1}{m-1}}{\binom{N+m-1}{m-1}}=0{,}819$.</div></details>
+      <details><summary>Solución completa</summary><div class="cuerpo"><p>(a) Que las fichas sean iguales a la vista no cambia la probabilidad: se puede numerarlas. Con $j$ compartimentos dados vacíos, cada ficha cae afuera con probabilidad $1-j/m$. Es la lectura más natural de «distribuidas al azar uniformemente».</p><p>(b) Repartos sin vacíos: se pone una ficha en cada compartimento y las $N-m$ restantes se reparten libremente, $\binom{N-1}{m-1}$. El total es $\binom{N+m-1}{m-1}$.</p><p>Con $N=12$ y $m=5$: (a) $1-\big(1-5\cdot0{,}8^{12}+10\cdot0{,}6^{12}-10\cdot0{,}4^{12}+5\cdot0{,}2^{12}\big)=0{,}322$; (b) $1-\tfrac{330}{1820}=0{,}819$. La diferencia no es de cálculo sino de qué se postula equiprobable: en (a) son partículas clásicas y en (b), bosones, que se amontonan más.</p></div></details>
+      <label class="marca-resuelto"><input type="checkbox" data-id="I4"> Lo resolví</label>
+    </div>
+  </article>
+  <article class="problema" id="I5">
+    <header><h3>I5 · Arnulfo y Burgundófora</h3><span class="nivel">Nivel 2</span><span class="fuente">Guía 2 (2.º cuatrimestre de 2025), problema 16 (enunciado parafraseado).</span></header>
+    <div class="cuerpo">
+      <p>Arnulfo y Burgundófora tiran una moneda por turnos y gana quien saque cara primero. Empieza Arnulfo. ¿Qué probabilidad tiene cada uno? Hacelo sumando la serie y, después, con un argumento de una línea.</p>
+      <details><summary>Pista</summary><div class="cuerpo">¿En qué situación queda Burgundófora si Arnulfo saca cruz?</div></details>
+      <details><summary>Resultado</summary><div class="cuerpo">$\tfrac23$ y $\tfrac13$.</div></details>
+      <details><summary>Solución completa</summary><div class="cuerpo"><p>Arnulfo gana en los tiros 1, 3, 5…: $\displaystyle\sum_{k\ge0}\Big(\frac14\Big)^k\frac12=\frac{1/2}{1-1/4}=\frac23$.</p><p>De una línea: si Arnulfo saca cruz, Burgundófora pasa a ser quien empieza. Entonces $P_B=\tfrac12P_A$ y, como $P_A+P_B=1$, $P_A=\tfrac23$.</p><p>Con una moneda de probabilidad $p$, $P_A=\dfrac1{2-p}$: con $p$ chico, empezar casi no da ventaja.</p></div></details>
+      <label class="marca-resuelto"><input type="checkbox" data-id="I5"> Lo resolví</label>
+    </div>
+  </article>
+  <article class="problema" id="I6">
+    <header><h3>I6 · Diez caras seguidas</h3><span class="nivel">Nivel 3</span><span class="fuente">Guía 2 (2.º cuatrimestre de 2025), problema 17 (enunciado parafraseado).</span></header>
+    <div class="cuerpo">
+      <p>De una moneda sólo se sabe que la densidad de probabilidad de su sesgo $p$ es uniforme en $[0,1]$. (a) Se tira $n$ veces y sale cara $n$ veces. ¿Cuál es la probabilidad de cara en el tiro siguiente? (b) Encontrás una moneda en la calle, la tirás 10 veces y sale cara las 10. ¿Qué probabilidad le das a la próxima cara?</p>
+      <details><summary>Pista</summary><div class="cuerpo">Bayes con densidades y predicción (C8).</div></details>
+      <details><summary>Resultado</summary><div class="cuerpo">(a) $\dfrac{n+1}{n+2}$. (b) Depende de la previa: $\tfrac{11}{12}$ con la uniforme; casi $\tfrac12$ si confiás en que las monedas son equilibradas.</div></details>
+      <details><summary>Solución completa</summary><div class="cuerpo"><p>(a) $f(p|n\text{ caras})=\dfrac{p^n}{\int_0^1p^n\dd p}=(n+1)p^n$. La probabilidad del próximo es $\int_0^1p\,(n+1)p^n\,\dd p=\dfrac{n+1}{n+2}$, la regla de sucesión de Laplace.</p><p>(b) La cuenta con la previa uniforme da $\tfrac{11}{12}=0{,}917$. Pero una moneda de la calle no es una moneda de sesgo desconocido: casi todas son equilibradas. Si una fracción $q$ de las monedas tiene dos caras y el resto son normales, la posterior de «dos caras» es $\dfrac{q}{q+(1-q)2^{-10}}$. Con $q=10^{-4}$ es 0,093 y la próxima cara tiene probabilidad 0,55. El dato es el mismo; lo que cambia es la información previa.</p></div></details>
+      <label class="marca-resuelto"><input type="checkbox" data-id="I6"> Lo resolví</label>
+    </div>
+  </article>
+  <article class="problema" id="I7">
+    <header><h3>I7 · Verdadero o falso, con justificación</h3><span class="nivel">Nivel 1</span><span class="fuente">Propio.</span></header>
+    <div class="cuerpo">
+      <p>(a) $\binom nm$ cuenta grupos ordenados de $m$ personas. (b) Si dos sucesos son excluyentes, son independientes. (c) $\langle X+Y\rangle=\langle X\rangle+\langle Y\rangle$ exige independencia. (d) Una densidad de probabilidad no puede superar 1. (e) $P(A|B)=P(B|A)$ si $P(A)=P(B)$. (f) Repartir $N$ objetos iguales en $M$ cajas da siempre $M^N/N!$.</p>
+      <details><summary>Pista</summary><div class="cuerpo">En (b), ¿qué dice de $A$ saber que pasó $B$?</div></details>
+      <details><summary>Resultado</summary><div class="cuerpo">F, F, F, F, V, F.</div></details>
+      <details><summary>Solución completa</summary><div class="cuerpo"><p>(a) Falso: sin orden. (b) Falso: si son excluyentes, saber que pasó uno asegura que no pasó el otro; son lo menos independientes que hay. (c) Falso: la linealidad vale siempre; la independencia se usa para sumar varianzas. (d) Falso: una uniforme en $[0;0{,}1]$ vale 10. (e) Verdadero: las dos son $P(A\cap B)$ sobre el mismo número. (f) Falso: eso es el límite diluido; ni siquiera es un entero en general.</p></div></details>
+      <label class="marca-resuelto"><input type="checkbox" data-id="I7"> Lo resolví</label>
+    </div>
+  </article>
+  <article class="problema" id="I8">
+    <header><h3>I8 · Las moléculas de un volumen chico</h3><span class="nivel">Nivel 3</span><span class="fuente">Propio.</span></header>
+    <div class="cuerpo">
+      <p>Un recipiente de volumen $V$ tiene $N$ moléculas de un gas ideal, independientes y con posición uniforme. (a) ¿Cuál es la distribución del número $n$ en un subvolumen $v$? (b) Hallá $\langle n\rangle$ y $\sigma$. (c) ¿A qué tiende si $N,V\to\infty$ con $N/V=\rho$ fija? (d) A temperatura y presión ambiente, $\rho=2{,}45\cdot10^{25}$ m$^{-3}$. ¿Qué fluctuación relativa de densidad hay en un cubo de 1 cm y en uno de 400 nm, del tamaño de la longitud de onda de la luz violeta?</p>
+      <details><summary>Pista</summary><div class="cuerpo">Cada molécula está en $v$ con probabilidad $p=v/V$.</div></details>
+      <details><summary>Resultado</summary><div class="cuerpo">(b) $N\dfrac vV$ y $\sqrt{N\dfrac vV\Big(1-\dfrac vV\Big)}$. (c) Poisson con $\lambda=\rho v$. (d) $2{,}0\cdot10^{-10}$ y $8{,}0\cdot10^{-4}$.</div></details>
+      <details><summary>Solución completa</summary><div class="cuerpo"><p>(a) Binomial con $p=v/V$. (b) Media $Np$ y varianza $Np(1-p)$. Si $v=V$ no hay fluctuaciones: están todas.</p><p>(c) $p\to0$ con $Np=\rho v$: $P(n)=\dfrac{(\rho v)^n}{n!}e^{-\rho v}$. Es también lo que da el gran canónico (C07).</p><p>(d) $\sigma/\langle n\rangle=1/\sqrt{\rho v}$. Para 1 cm³, $\rho v=2{,}45\cdot10^{19}$. Para $(400\text{ nm})^3=6{,}4\cdot10^{-20}$ m³, $\rho v=1{,}57\cdot10^6$. Ese casi uno por mil es suficiente para dispersar la luz: es la razón por la que el cielo es azul.</p></div></details>
+      <label class="marca-resuelto"><input type="checkbox" data-id="I8"> Lo resolví</label>
+    </div>
+  </article>
+</section>
+
+<!-- ============================ J ============================ -->
+<section class="sec" id="J" data-letra="J" data-titulo="Errores frecuentes">
+  <span class="rot">J · Errores frecuentes</span>
+  <h2>Errores frecuentes</h2>
+  <div class="tabla stack"><table>
+    <thead><tr><th>Error</th><th>Por qué está mal</th><th>Cómo evitarlo</th></tr></thead><tbody>
+    <tr><td data-l="Error">Empezar a contar sin decir qué es una configuración</td><td data-l="Por qué está mal">Se termina contando otra cosa</td><td data-l="Cómo evitarlo">Completar «queda determinada cuando digo…» (D7)</td></tr>
+    <tr><td data-l="Error">Dividir por $g$ cuando no todas se repiten $g$ veces</td><td data-l="Por qué está mal">El resultado puede no ser entero</td><td data-l="Cómo evitarlo">Separar los casos simétricos (I1) o usar inclusión y exclusión</td></tr>
+    <tr><td data-l="Error">Tratar como equiprobables casos que no lo son</td><td data-l="Por qué está mal">Tres resultados no son tres probabilidades de 1/3</td><td data-l="Cómo evitarlo">Bajar hasta los casos elementales</td></tr>
+    <tr><td data-l="Error">Confundir $P(A|B)$ con $P(B|A)$</td><td data-l="Por qué está mal">Pueden diferir en órdenes de magnitud (H1)</td><td data-l="Cómo evitarlo">Escribir el dato con palabras: «entre las personas sanas…»</td></tr>
+    <tr><td data-l="Error">Multiplicar probabilidades de sucesos dependientes</td><td data-l="Por qué está mal">«La caja 1 no está vacía» y «la caja 2 no está vacía» no son independientes</td><td data-l="Cómo evitarlo">Verificar la independencia o condicionar</td></tr>
+    <tr><td data-l="Error">Sumar probabilidades de sucesos que pueden ocurrir juntos</td><td data-l="Por qué está mal">Cuenta dos veces la intersección</td><td data-l="Cómo evitarlo">C3, o el complemento</td></tr>
+    <tr><td data-l="Error">Buscar la distribución para hallar una media</td><td data-l="Por qué está mal">Suele ser mucho más difícil</td><td data-l="Cómo evitarlo">Indicadoras (C6)</td></tr>
+    <tr><td data-l="Error">Usar $M^N/N!$ con $N$ comparable a $M$</td><td data-l="Por qué está mal">Es el límite diluido</td><td data-l="Cómo evitarlo">$\binom{N+M-1}N$ o $\binom MN$</td></tr>
+    <tr><td data-l="Error">Usar la gaussiana en las colas</td><td data-l="Por qué está mal">El error relativo crece con la distancia al centro</td><td data-l="Cómo evitarlo">Usar $\ln P$ exacto con Stirling</td></tr>
+    <tr><td data-l="Error">Olvidar el jacobiano al cambiar de variable</td><td data-l="Por qué está mal">$f(x)$ no es la densidad de $y$</td><td data-l="Cómo evitarlo">$f\,|\dd x|=g\,|\dd y|$ (C8)</td></tr>
+  </tbody></table></div>
+  <div class="ficha aviso">
+    <span class="tipo">Observaciones sobre el material</span>
+    <ul>
+      <li><b>«Al azar» no alcanza.</b> El problema 14 de la guía admite dos lecturas con resultados muy distintos. En I4 están las dos y se dice cuál parece la buscada.</li>
+      <li><b>Una errata inofensiva.</b> El problema 17 de la guía habla de la «densidad de probabilidad de que al arrojarla salga cara»: la densidad es la del sesgo $p$ de la moneda.</li>
+      <li><b>Sin problemas de parcial propios.</b> En los parciales que se revisaron no hay ninguno que sea sólo de combinatoria: aparece adentro de los problemas de ensambles. Por eso los ejemplos físicos están en C04 y C05.</li>
+      <li><b>Procesos aleatorios.</b> El programa pone en la misma unidad el camino al azar y la entropía de Shannon. Van en C03, junto con la ecuación maestra.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================ K ============================ -->
+<section class="sec" id="K" data-letra="K" data-titulo="Simulaciones">
+  <span class="rot">K · Simulaciones</span>
+  <h2>Simulaciones</h2>
+  <p>K1 y K3 dibujan las fórmulas exactas; K2 hace el experimento al azar. La semilla es fija, así que se puede repetir.</p>
+  <div class="sim" id="sim-cumple">
+    <header><h3 id="K1" data-corto="K1 Cumpleaños">K1 · Coincidencias de cumpleaños</h3>
+      <p>Probabilidad de que al menos dos de $n$ personas cumplan años el mismo día en un año de $D$ días. La curva de trazos es la aproximación de G4.</p></header>
+    <div class="zona">
+      <div class="lienzo" role="img" aria-label="Probabilidad de coincidencia en función del número de personas"></div>
+      <div class="panel">
+        <div class="ctrl"><label for="u-n"><span>personas $n$</span> <output id="u-n-o"></output></label><input type="range" id="u-n" min="2" max="80" step="1" value="23"></div>
+        <div class="ctrl"><label for="u-d"><span>días del año $D$</span> <output id="u-d-o"></output></label><input type="range" id="u-d" min="50" max="1000" step="5" value="365"></div>
+        <div class="lectura" id="cumple-lectura" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="nota"><b>Para explorar.</b> (1) Con $D=365$, el salto de 22 a 23 personas cruza el 50 %. (2) Multiplicá $D$ por 4, de 200 a 800: el $n$ de la mitad se duplica, porque va como $\sqrt D$. (3) Mirá los pares: la mitad se alcanza cuando hay unos $0{,}69\,D$. <b>Número de control:</b> 0,507 con 23 personas.</div>
+  </div>
+  <div class="sim" id="sim-sillas">
+    <header><h3 id="K2" data-corto="K2 La última silla">K2 · La última silla</h3>
+      <p>El experimento de H2. Cada cuadro sienta a las $n$ personas muchas veces y anota si la última encontró su silla y cuántas terminaron en una silla ajena.</p></header>
+    <div class="zona">
+      <div class="lienzo" role="img" aria-label="Fracción de aciertos de la última persona en función del número de experimentos, y personas desplazadas"></div>
+      <div class="panel">
+        <div class="ctrl"><label for="s-n"><span>personas $n$</span> <output id="s-n-o"></output></label><input type="range" id="s-n" min="2" max="150" step="1" value="111"></div>
+        <p><button type="button" class="btn" id="s-ir">Repetir 20 000 veces</button> <button type="button" class="btn" id="s-cero">Borrar</button></p>
+        <div class="lectura" id="sillas-lectura" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="nota"><b>Para explorar.</b> (1) La fracción tiende a 1/2 con cualquier $n$. (2) La banda es $\pm1/\sqrt{R}$, dos desviaciones estándar después de $R$ repeticiones: angostarla a la mitad cuesta cuatro veces más. (3) El número medio de personas desplazadas crece como $\ln n$.</div>
+  </div>
+  <div class="sim" id="sim-binom">
+    <header><h3 id="K3" data-corto="K3 Binomial y límites">K3 · De la binomial a sus límites</h3>
+      <p>Barras: la binomial exacta. Curva naranja: la gaussiana con la misma media y varianza. Puntos: Poisson con la misma media.</p></header>
+    <div class="zona">
+      <div class="lienzo" role="img" aria-label="Distribución binomial con sus aproximaciones de Poisson y gaussiana"></div>
+      <div class="panel">
+        <div class="ctrl"><label for="b-n"><span>ensayos $N$</span> <output id="b-n-o"></output></label><input type="range" id="b-n" min="4" max="400" step="1" value="40"></div>
+        <div class="ctrl"><label for="b-p"><span>probabilidad $p$</span> <output id="b-p-o"></output></label><input type="range" id="b-p" min="0.01" max="0.99" step="0.01" value="0.3"></div>
+        <div class="lectura" id="binom-lectura" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="nota"><b>Para explorar.</b> (1) $N=400$ y $p=0{,}01$: Poisson es excelente y la gaussiana, mala. (2) $p=0{,}5$: al revés. (3) Dejá $p$ fijo y subí $N$: el ancho en $n$ crece, pero la fracción $\sigma/\langle n\rangle$ baja. (4) Con $p$ cerca de 1, lo raro son los fracasos: ¿qué distribución tiene $N-n$?</div>
+  </div>
+</section>
+
+<!-- ============================ L ============================ -->
+<section class="sec" id="L" data-letra="L" data-titulo="Síntesis y autoevaluación">
+  <span class="rot">L · Síntesis</span>
+  <h2>Síntesis, autoevaluación y diagnóstico</h2>
+  <h3 id="L-sint" data-corto="Síntesis">Síntesis</h3>
+  <ul>
+    <li>Antes de contar, decí qué determina una configuración. Contar ordenamientos y dividir vale si todos se repiten la misma cantidad de veces.</li>
+    <li>Objetos iguales en cajas distintas: $\binom{N+M-1}N$; en el límite diluido, $M^N/N!$.</li>
+    <li>«Ninguno» y «al menos uno» se cuentan con inclusión y exclusión.</li>
+    <li>Las secuencias con restricciones locales dan recurrencias, y la raíz más grande fija la entropía por elemento.</li>
+    <li>Bayes da vuelta un condicional: la previa pesa tanto como el dato.</li>
+    <li>La media de un conteo es la suma de las probabilidades individuales, con correlaciones o sin ellas.</li>
+    <li>Las fluctuaciones relativas de $N$ sucesos independientes caen como $1/\sqrt N$.</li>
+  </ul>
+  <h3 id="L-mapa" data-corto="Mapa conceptual">Mapa conceptual</h3>
+  <figure>
+    <svg viewBox="0 0 640 300" role="img" aria-label="Mapa: de la definición de configuración salen producto y división, cajas, y restricciones; de los casos equiprobables, la probabilidad condicional, los valores medios y la binomial">
+      <g class="fig-sans" stroke-width="1.3">
+        <line x1="180" y1="46" x2="90" y2="84" class="fig-acc"/>
+        <line x1="180" y1="46" x2="270" y2="84" class="fig-acc"/>
+        <line x1="460" y1="46" x2="460" y2="84" class="fig-acc"/>
+        <line x1="90" y1="122" x2="90" y2="160" class="fig-acc"/>
+        <line x1="270" y1="122" x2="270" y2="160" class="fig-acc"/>
+        <line x1="460" y1="122" x2="380" y2="160" class="fig-acc"/>
+        <line x1="460" y1="122" x2="550" y2="160" class="fig-acc"/>
+        <line x1="90" y1="198" x2="230" y2="240" class="fig-acc"/>
+        <line x1="270" y1="198" x2="300" y2="240" class="fig-acc"/>
+        <line x1="380" y1="198" x2="350" y2="240" class="fig-acc"/>
+        <line x1="550" y1="198" x2="420" y2="240" class="fig-acc"/>
+        <rect x="40" y="8" width="280" height="38" rx="8" class="fig-acc"/><text x="180" y="32" text-anchor="middle">¿Qué determina una configuración?</text>
+        <rect x="350" y="8" width="240" height="38" rx="8" class="fig-acc"/><text x="470" y="32" text-anchor="middle">¿Qué es equiprobable?</text>
+        <rect x="10" y="84" width="165" height="38" rx="8" class="fig-ink"/><text x="92.5" y="108" text-anchor="middle">Producto y división</text>
+        <rect x="190" y="84" width="165" height="38" rx="8" class="fig-ink"/><text x="272.5" y="108" text-anchor="middle">Restricciones</text>
+        <rect x="380" y="84" width="165" height="38" rx="8" class="fig-ink"/><text x="462.5" y="108" text-anchor="middle">Condicional, Bayes</text>
+        <rect x="10" y="160" width="165" height="38" rx="8" class="fig-ink"/><text x="92.5" y="184" text-anchor="middle">Cajas: M^N / N!</text>
+        <rect x="190" y="160" width="165" height="38" rx="8" class="fig-ink"/><text x="272.5" y="184" text-anchor="middle">Recurrencias</text>
+        <rect x="368" y="160" width="110" height="38" rx="8" class="fig-ink"/><text x="423" y="184" text-anchor="middle">Indicadoras</text>
+        <rect x="490" y="160" width="130" height="38" rx="8" class="fig-ink"/><text x="555" y="184" text-anchor="middle">Binomial, 1/√N</text>
+        <rect x="150" y="240" width="340" height="38" rx="8" class="fig-acc"/><text x="320" y="264" text-anchor="middle">Ω y Z: C04 a C08</text>
+      </g>
+    </svg>
+    <figcaption>Contar da $\Omega$; pesar los casos da $Z$; los valores medios y las fluctuaciones son probabilidad.</figcaption>
+  </figure>
+  <h3 id="L-quiz" data-corto="Autoevaluación">Autoevaluación</h3>
+  <div class="quiz" id="quiz-c02">
+    <div class="preg"><p>1. Seis personas se reparten en tres parejas para jugar. ¿De cuántas maneras?</p>
+      <div class="opciones">
+        <button type="button" data-fb="Contaste el orden de las parejas: $\frac{6!}{2^3}=90$. Falta dividir por $3!$.">90</button>
+        <button type="button" data-ok data-fb="Correcto: $5!!=5\cdot3\cdot1$.">15</button>
+        <button type="button" data-fb="Eso es $\binom63$, elegir tres personas.">20</button>
+      </div></div>
+    <div class="preg"><p>2. ¿De cuántas maneras se reparten 3 cuantos iguales en 3 osciladores?</p>
+      <div class="opciones">
+        <button type="button" data-fb="Eso es con cuantos distinguibles.">27</button>
+        <button type="button" data-ok data-fb="Correcto: $\binom53$.">10</button>
+        <button type="button" data-fb="$M^N/N!$ es una aproximación para $N\ll M$; ni siquiera es entero.">27/6</button>
+      </div></div>
+    <div class="preg"><p>3. Un test con 1 % de falsos positivos y ningún falso negativo da positivo. La enfermedad afecta al 0,1 % de la población. La probabilidad de estar enfermo es cercana a…</p>
+      <div class="opciones">
+        <button type="button" data-fb="Eso ignora la prevalencia.">99 %</button>
+        <button type="button" data-ok data-fb="Correcto: $0{,}001/(0{,}001+0{,}00999)=0{,}091$.">9 %</button>
+        <button type="button" data-fb="El positivo sí aporta información: la multiplica por casi 100.">0,1 %</button>
+      </div></div>
+    <div class="preg"><p>4. Se permutan 50 objetos al azar. En promedio, quedan en su lugar…</p>
+      <div class="opciones">
+        <button type="button" data-ok data-fb="Correcto: $50\cdot\frac1{50}$.">1</button>
+        <button type="button" data-fb="$1/e$ es la probabilidad de que no quede ninguno.">$50/e$</button>
+        <button type="button" data-fb="La probabilidad de cada uno es chica, pero son 50.">casi 0</button>
+      </div></div>
+    <div class="preg"><p>5. El número de caras en $N$ tiros tiene fluctuación relativa del 1 %. Para bajarla al 0,1 % hay que multiplicar $N$ por…</p>
+      <div class="opciones">
+        <button type="button" data-fb="La fluctuación relativa cae como $1/\sqrt N$.">10</button>
+        <button type="button" data-ok data-fb="Correcto.">100</button>
+        <button type="button" data-fb="Con $1/\sqrt N$ alcanza con 100.">1000</button>
+      </div></div>
+    <div class="preg"><p>6. El número de secuencias de $n$ monedas sin dos cruces seguidas crece como…</p>
+      <div class="opciones">
+        <button type="button" data-fb="Es el total, sin la restricción.">$2^n$</button>
+        <button type="button" data-ok data-fb="Correcto: la recurrencia de Fibonacci.">$1{,}618^n$</button>
+        <button type="button" data-fb="La restricción es local: el crecimiento sigue siendo exponencial.">$n^2$</button>
+      </div></div>
+  </div>
+  <h3 id="L-diag" data-corto="Criterios y diagnóstico">Criterios de dominio y diagnóstico</h3>
+  <div class="diag">
+    <label><input type="checkbox" data-id="d1"> <span>Digo con precisión qué determina una configuración antes de contar.</span></label>
+    <label><input type="checkbox" data-id="d2"> <span>Reconozco cuándo se puede dividir por el número de repeticiones.</span></label>
+    <label><input type="checkbox" data-id="d3"> <span>Reparto objetos iguales y distintos en cajas, con restricciones o sin ellas.</span></label>
+    <label><input type="checkbox" data-id="d4"> <span>Uso inclusión y exclusión para «ninguno» y «al menos uno».</span></label>
+    <label><input type="checkbox" data-id="d5"> <span>Planteo una recurrencia y saco de ella el crecimiento.</span></label>
+    <label><input type="checkbox" data-id="d6"> <span>Aplico Bayes sin confundir los dos condicionales.</span></label>
+    <label><input type="checkbox" data-id="d7"> <span>Calculo medias con indicadoras y sé cuándo se suman las varianzas.</span></label>
+    <label><input type="checkbox" data-id="d8"> <span>Paso de la binomial a Poisson o a la gaussiana y sé cuándo vale cada una.</span></label>
+    <div class="veredicto" aria-live="polite"></div>
+  </div>
+  <p>Anterior: <a href="clase-01.html">C01 · Termodinámica y potenciales</a>. Siguiente en el recorrido del primer parcial: <a href="clase-04.html">C04 · Contar estados</a>. C03, Procesos aleatorios, corresponde al segundo parcial. <a href="../index.html">Volver al índice</a>.</p>
+</section>
+</main>
+</div>
+
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/katex/auto-render.min.js"></script>
+<script src="../assets/js/graficos.js"></script>
+<script src="../assets/js/curso.js"></script>
+<script src="../assets/js/componentes.js"></script>
+<script src="../assets/js/sim-base.js"></script>
+<script src="../assets/js/sim-azar.js"></script>
+<script src="../assets/js/estrellas.js"></script>
+</body>
+</html>

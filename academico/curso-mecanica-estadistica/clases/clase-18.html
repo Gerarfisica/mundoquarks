@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clase 18 · Renormalización · Física Teórica 3</title>
+<meta name="description" content="Clase 18 de Física Teórica 3 (Mecánica Estadística, FCEyN-UBA): grupo de renormalización, decimación de Ising y Potts, puntos fijos, exponentes, leyes de escala y redes jerárquicas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Syne:wght@800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/curso.css">
+<link rel="stylesheet" href="../assets/css/mundoquarks.css">
+</head>
+<body data-clase="c18">
+
+<header class="top">
+  <button id="menu" class="btn" type="button" aria-expanded="false" aria-controls="lateral">Índice</button>
+  <a class="mq-logo" href="../../../index.html" aria-label="Mundo Quarks, inicio">Mundo<span>Quarks</span></a>
+  <a class="marca" href="../index.html">Física Teórica 3 <span>· Clase 18 · Renormalización</span></a>
+  <nav aria-label="Accesos rápidos">
+    <a href="../index.html">Curso</a>
+    <a href="../recursos/guias.html">Guías</a>
+    <a href="../recursos/parciales.html">Parciales</a>
+    <a class="opc" href="#E">Ecuaciones</a>
+    <a class="opc" href="#G">Resueltos</a>
+    <a class="opc" href="#I">Práctica</a>
+    <a class="opc" href="#K">Simulaciones</a>
+  </nav>
+  <div class="barra" id="barra"></div>
+</header>
+
+<div class="marco">
+<aside class="lateral" id="lateral" aria-label="Índice de la clase">
+  <div class="prog">
+    <b id="prog-num">0%</b>
+    secciones leídas de esta clase
+    <div class="riel"><i id="prog-riel"></i></div>
+  </div>
+  <nav id="toc"></nav>
+  <p style="margin-top:18px"><button id="reiniciar" class="btn" type="button">Reiniciar progreso</button></p>
+</aside>
+
+<main>
+<div class="portada">
+  <div class="unidad">Clase 18 · Segundo parcial</div>
+  <h1>Grupo de renormalización</h1>
+  <p class="bajada">Eliminar espines una y otra vez y mirar hacia dónde van las constantes.</p>
+  <div class="datos">
+    <div><b>En el programa</b>«Grupos de renormalización» y sus ejemplos en el modelo de Ising; «universalidad».</div>
+    <div><b>Guía</b>Guía 8 (2025, 2.º cuatrimestre), completa.</div>
+    <div><b>Parciales</b>Seis problemas del tema Landau y renormalización.</div>
+    <div><b>Dónde aparece</b>La guía 8 es posterior a la 7. Conviene confirmar en cada cursada si entra en el segundo parcial.</div>
+  </div>
+</div>
+<div class="ficha aviso"><span class="tipo">Notación</span>
+  <p>$K=\beta J$, $b=\beta\mu B$, $t=\tanh K$, $x=e^K$ salvo que se aclare, $\eta=e^{-2b}$, $\tau=e^{-4K}$. Una barra (o una prima, si así está en el enunciado) indica una constante renormalizada. $\ell$ es el factor de escala, $\Lambda$ un autovalor e $y=\ln\Lambda/\ln\ell$. En C5 e I8, $\alpha$, $\beta$, $\gamma$ y $\delta$ son exponentes críticos. Lo que no indica otra fuente (explicaciones, deducciones, figuras, simulaciones y datos numéricos) es elaboración propia de este curso.</p></div>
+
+<!-- ============================ A ============================ -->
+<section class="sec" id="A" data-letra="A" data-titulo="Introducción y objetivos">
+  <span class="rot">A · Introducción y objetivos</span>
+  <h2>Introducción y objetivos</h2>
+  <p>En C16 se sumaron espines intermedios y quedó una cadena igual a la original, con otras constantes. El grupo de renormalización es hacer eso una y otra vez, y mirar hacia dónde van las constantes. De ese movimiento salen la existencia de una transición, su temperatura y sus exponentes, sin calcular nunca la función de partición.</p>
+  <p>La guía tiene cuatro problemas del tema y el compilado, seis. En todos hay una red que se puede reducir de manera exacta. Primero se aprende a reducir; después, a leer el flujo.</p>
+  <h3 id="A-obj" data-corto="Objetivos">Objetivos</h3>
+  <ol>
+    <li>Eliminar una parte de los espines y hallar las constantes renormalizadas y el factor que sale.</li>
+    <li>Elegir variables en que la transformación sea un cociente de polinomios.</li>
+    <li>Hallar puntos fijos y estudiar su estabilidad lineal.</li>
+    <li>Deducir leyes de escala y exponentes a partir de los autovalores.</li>
+    <li>Usar la transformación como recurrencia para calcular $Z$ de una red finita.</li>
+    <li>Explicar por qué en dos dimensiones hace falta aproximar.</li>
+  </ol>
+  <h3 id="A-pre" data-corto="Requisitos y conexiones">Requisitos previos y conexiones</h3>
+  <p><b>Necesitás:</b> eliminar espines y la longitud de correlación (<a href="clase-16.html#C6">C16, C6</a> y <a href="clase-16.html#C5">C5</a>), y los exponentes de campo medio (<a href="clase-17.html#C4">C17, C4</a>).</p>
+  <p><b>Lo vas a usar en:</b> los fenómenos críticos (C19), donde la invariancia de escala se toma como hipótesis. Acá se ve de dónde sale.</p>
+</section>
+
+<!-- ============================ B ============================ -->
+<section class="sec" id="B" data-letra="B" data-titulo="Fundamentación física">
+  <span class="rot">B · Fundamentación física</span>
+  <h2>Fundamentación física</h2>
+  <h3 id="B-zoom" data-corto="Mirar desde más lejos">Mirar desde más lejos</h3>
+  <p>Si se alejan los ojos de un imán, los detalles de un espín se pierden y se ven dominios. Decimar es eso: olvidar una fracción de los espines y describir los que quedan. El sistema nuevo tiene menos sitios, pero la misma física a distancias grandes. La longitud de correlación, medida en metros, no cambió; medida en sitios, se achicó.</p>
+  <figure>
+    <svg viewBox="0 0 640 165" role="img" aria-label="Una cadena de dieciséis espines, la misma sin los impares y otra vez"><path d="M70.0 30L550.0 30" stroke="var(--ink-2)" stroke-width="2" fill="none"/><text class="fig-sans" x="30" y="35" text-anchor="middle">K</text><circle cx="70.0" cy="30" r="6" fill="var(--acc)"/><circle cx="102.0" cy="30" r="6" fill="var(--naranja)"/><circle cx="134.0" cy="30" r="6" fill="var(--acc)"/><circle cx="166.0" cy="30" r="6" fill="var(--naranja)"/><circle cx="198.0" cy="30" r="6" fill="var(--acc)"/><circle cx="230.0" cy="30" r="6" fill="var(--naranja)"/><circle cx="262.0" cy="30" r="6" fill="var(--acc)"/><circle cx="294.0" cy="30" r="6" fill="var(--naranja)"/><circle cx="326.0" cy="30" r="6" fill="var(--acc)"/><circle cx="358.0" cy="30" r="6" fill="var(--naranja)"/><circle cx="390.0" cy="30" r="6" fill="var(--acc)"/><circle cx="422.0" cy="30" r="6" fill="var(--naranja)"/><circle cx="454.0" cy="30" r="6" fill="var(--acc)"/><circle cx="486.0" cy="30" r="6" fill="var(--naranja)"/><circle cx="518.0" cy="30" r="6" fill="var(--acc)"/><circle cx="550.0" cy="30" r="6" fill="var(--naranja)"/><path d="M70.0 42L70.0 72" stroke="var(--line)" stroke-width="1.5" fill="none"/><path d="M134.0 42L134.0 72" stroke="var(--line)" stroke-width="1.5" fill="none"/><path d="M198.0 42L198.0 72" stroke="var(--line)" stroke-width="1.5" fill="none"/><path d="M262.0 42L262.0 72" stroke="var(--line)" stroke-width="1.5" fill="none"/><path d="M326.0 42L326.0 72" stroke="var(--line)" stroke-width="1.5" fill="none"/><path d="M390.0 42L390.0 72" stroke="var(--line)" stroke-width="1.5" fill="none"/><path d="M454.0 42L454.0 72" stroke="var(--line)" stroke-width="1.5" fill="none"/><path d="M518.0 42L518.0 72" stroke="var(--line)" stroke-width="1.5" fill="none"/><path d="M70.0 85L518.0 85" stroke="var(--ink-2)" stroke-width="2" fill="none"/><text class="fig-sans" x="30" y="90" text-anchor="middle">K̄</text><circle cx="70.0" cy="85" r="6" fill="var(--acc)"/><circle cx="134.0" cy="85" r="6" fill="var(--naranja)"/><circle cx="198.0" cy="85" r="6" fill="var(--acc)"/><circle cx="262.0" cy="85" r="6" fill="var(--naranja)"/><circle cx="326.0" cy="85" r="6" fill="var(--acc)"/><circle cx="390.0" cy="85" r="6" fill="var(--naranja)"/><circle cx="454.0" cy="85" r="6" fill="var(--acc)"/><circle cx="518.0" cy="85" r="6" fill="var(--naranja)"/><path d="M70.0 97L70.0 127" stroke="var(--line)" stroke-width="1.5" fill="none"/><path d="M198.0 97L198.0 127" stroke="var(--line)" stroke-width="1.5" fill="none"/><path d="M326.0 97L326.0 127" stroke="var(--line)" stroke-width="1.5" fill="none"/><path d="M454.0 97L454.0 127" stroke="var(--line)" stroke-width="1.5" fill="none"/><path d="M70.0 140L454.0 140" stroke="var(--ink-2)" stroke-width="2" fill="none"/><text class="fig-sans" x="30" y="145" text-anchor="middle">K̿</text><circle cx="70.0" cy="140" r="6" fill="var(--acc)"/><circle cx="198.0" cy="140" r="6" fill="var(--acc)"/><circle cx="326.0" cy="140" r="6" fill="var(--acc)"/><circle cx="454.0" cy="140" r="6" fill="var(--acc)"/></svg>
+    <figcaption>Decimación de una cadena. Los espines en naranja se suman; los que quedan forman una cadena con la mitad de los sitios y otro acoplamiento.</figcaption>
+  </figure>
+  <h3 id="B-tres" data-corto="Tres destinos">Tres destinos posibles</h3>
+  <p>Un sistema desordenado, visto desde lejos, parece más desordenado: su acoplamiento baja en cada paso y termina en cero. Uno ordenado parece más ordenado, y su acoplamiento crece. En el medio hay un sistema que se ve igual a cualquier distancia. Tiene manchas de todos los tamaños y su longitud de correlación es infinita. Ese es el punto crítico: un punto fijo inestable.</p>
+  <figure>
+    <svg viewBox="0 0 640 300" role="img" aria-label="Transformación del acoplamiento: la de la cadena está siempre por debajo de la diagonal; la de la red de rombos la corta">
+      <path class="fig-ink" stroke-width="1.2" d="M60 30V255H620"/>
+      <path class="fig-ink" d="M60.0 255v5"/><text class="fig-sans" x="60.0" y="275" text-anchor="middle">0</text>
+      <path class="fig-ink" d="M172.0 255v5"/><text class="fig-sans" x="172.0" y="275" text-anchor="middle">0,25</text>
+      <path class="fig-ink" d="M284.0 255v5"/><text class="fig-sans" x="284.0" y="275" text-anchor="middle">0,5</text>
+      <path class="fig-ink" d="M396.0 255v5"/><text class="fig-sans" x="396.0" y="275" text-anchor="middle">0,75</text>
+      <path class="fig-ink" d="M508.0 255v5"/><text class="fig-sans" x="508.0" y="275" text-anchor="middle">1</text>
+      <path class="fig-ink" d="M620.0 255v5"/><text class="fig-sans" x="620.0" y="275" text-anchor="middle">1,25</text>
+      <path class="fig-ink" d="M60 255.0h-5"/><text class="fig-sans" x="51" y="259.0" text-anchor="end">0</text>
+      <path class="fig-ink" d="M60 165.0h-5"/><text class="fig-sans" x="51" y="169.0" text-anchor="end">0,5</text>
+      <path class="fig-ink" d="M60 75.0h-5"/><text class="fig-sans" x="51" y="79.0" text-anchor="end">1</text>
+      <path fill="none" stroke="var(--ink-2)" stroke-width="2.4" stroke-dasharray="7 5" d="M60.0 255.0L62.3 254.1L64.7 253.1L67.0 252.2L69.3 251.2L71.7 250.3L74.0 249.4L76.3 248.4L78.7 247.5L81.0 246.6L83.3 245.6L85.7 244.7L88.0 243.8L90.3 242.8L92.7 241.9L95.0 240.9L97.3 240.0L99.7 239.1L102.0 238.1L104.3 237.2L106.7 236.2L109.0 235.3L111.3 234.4L113.7 233.4L116.0 232.5L118.3 231.6L120.7 230.6L123.0 229.7L125.3 228.8L127.7 227.8L130.0 226.9L132.3 225.9L134.7 225.0L137.0 224.1L139.3 223.1L141.7 222.2L144.0 221.2L146.3 220.3L148.7 219.4L151.0 218.4L153.3 217.5L155.7 216.6L158.0 215.6L160.3 214.7L162.7 213.8L165.0 212.8L167.3 211.9L169.7 210.9L172.0 210.0L174.3 209.1L176.7 208.1L179.0 207.2L181.3 206.2L183.7 205.3L186.0 204.4L188.3 203.4L190.7 202.5L193.0 201.6L195.3 200.6L197.7 199.7L200.0 198.8L202.3 197.8L204.7 196.9L207.0 195.9L209.3 195.0L211.7 194.1L214.0 193.1L216.3 192.2L218.7 191.2L221.0 190.3L223.3 189.4L225.7 188.4L228.0 187.5L230.3 186.6L232.7 185.6L235.0 184.7L237.3 183.8L239.7 182.8L242.0 181.9L244.3 180.9L246.7 180.0L249.0 179.1L251.3 178.1L253.7 177.2L256.0 176.2L258.3 175.3L260.7 174.4L263.0 173.4L265.3 172.5L267.7 171.6L270.0 170.6L272.3 169.7L274.7 168.8L277.0 167.8L279.3 166.9L281.7 165.9L284.0 165.0L286.3 164.1L288.7 163.1L291.0 162.2L293.3 161.2L295.7 160.3L298.0 159.4L300.3 158.4L302.7 157.5L305.0 156.6L307.3 155.6L309.7 154.7L312.0 153.8L314.3 152.8L316.7 151.9L319.0 150.9L321.3 150.0L323.7 149.1L326.0 148.1L328.3 147.2L330.7 146.2L333.0 145.3L335.3 144.4L337.7 143.4L340.0 142.5L342.3 141.6L344.7 140.6L347.0 139.7L349.3 138.8L351.7 137.8L354.0 136.9L356.3 135.9L358.7 135.0L361.0 134.1L363.3 133.1L365.7 132.2L368.0 131.2L370.3 130.3L372.7 129.4L375.0 128.4L377.3 127.5L379.7 126.6L382.0 125.6L384.3 124.7L386.7 123.8L389.0 122.8L391.3 121.9L393.7 120.9L396.0 120.0L398.3 119.1L400.7 118.1L403.0 117.2L405.3 116.2L407.7 115.3L410.0 114.4L412.3 113.4L414.7 112.5L417.0 111.6L419.3 110.6L421.7 109.7L424.0 108.8L426.3 107.8L428.7 106.9L431.0 105.9L433.3 105.0L435.7 104.1L438.0 103.1L440.3 102.2L442.7 101.2L445.0 100.3L447.3 99.4L449.7 98.4L452.0 97.5L454.3 96.6L456.7 95.6L459.0 94.7L461.3 93.8L463.7 92.8L466.0 91.9L468.3 90.9L470.7 90.0L473.0 89.1L475.3 88.1L477.7 87.2L480.0 86.2L482.3 85.3L484.7 84.4L487.0 83.4L489.3 82.5L491.7 81.6L494.0 80.6L496.3 79.7L498.7 78.8L501.0 77.8L503.3 76.9L505.7 75.9L508.0 75.0L510.3 74.1L512.7 73.1L515.0 72.2L517.3 71.2L519.7 70.3L522.0 69.4L524.3 68.4L526.7 67.5L529.0 66.6L531.3 65.6L533.7 64.7L536.0 63.8L538.3 62.8L540.7 61.9L543.0 60.9L545.3 60.0L547.7 59.1L550.0 58.1L552.3 57.2L554.7 56.2L557.0 55.3L559.3 54.4L561.7 53.4L564.0 52.5L566.3 51.6L568.7 50.6L571.0 49.7L573.3 48.8L575.7 47.8L578.0 46.9L580.3 45.9L582.7 45.0L585.0 44.1L587.3 43.1L589.7 42.2L592.0 41.2L594.3 40.3L596.7 39.4L599.0 38.4L601.3 37.5L603.7 36.6L606.0 35.6L608.3 34.7L610.7 33.8L613.0 32.8L615.3 31.9L617.7 30.9L620.0 30.0"/>
+      <text x="561.8" y="42.6" style="fill:var(--ink-2);font:14px var(--sans)">K</text>
+      <path fill="none" stroke="var(--acc)" stroke-width="2.4" d="M60.0 255.0L62.3 255.0L64.7 255.0L67.0 255.0L69.3 254.9L71.7 254.9L74.0 254.8L76.3 254.8L78.7 254.7L81.0 254.6L83.3 254.5L85.7 254.4L88.0 254.3L90.3 254.2L92.7 254.0L95.0 253.9L97.3 253.8L99.7 253.6L102.0 253.4L104.3 253.2L106.7 253.1L109.0 252.9L111.3 252.7L113.7 252.4L116.0 252.2L118.3 252.0L120.7 251.7L123.0 251.5L125.3 251.2L127.7 251.0L130.0 250.7L132.3 250.4L134.7 250.1L137.0 249.8L139.3 249.5L141.7 249.1L144.0 248.8L146.3 248.5L148.7 248.1L151.0 247.8L153.3 247.4L155.7 247.0L158.0 246.6L160.3 246.3L162.7 245.9L165.0 245.5L167.3 245.0L169.7 244.6L172.0 244.2L174.3 243.8L176.7 243.3L179.0 242.9L181.3 242.4L183.7 241.9L186.0 241.5L188.3 241.0L190.7 240.5L193.0 240.0L195.3 239.5L197.7 239.0L200.0 238.5L202.3 237.9L204.7 237.4L207.0 236.9L209.3 236.3L211.7 235.8L214.0 235.2L216.3 234.7L218.7 234.1L221.0 233.5L223.3 232.9L225.7 232.3L228.0 231.8L230.3 231.2L232.7 230.6L235.0 229.9L237.3 229.3L239.7 228.7L242.0 228.1L244.3 227.4L246.7 226.8L249.0 226.2L251.3 225.5L253.7 224.9L256.0 224.2L258.3 223.6L260.7 222.9L263.0 222.2L265.3 221.5L267.7 220.9L270.0 220.2L272.3 219.5L274.7 218.8L277.0 218.1L279.3 217.4L281.7 216.7L284.0 216.0L286.3 215.2L288.7 214.5L291.0 213.8L293.3 213.1L295.7 212.3L298.0 211.6L300.3 210.9L302.7 210.1L305.0 209.4L307.3 208.6L309.7 207.9L312.0 207.1L314.3 206.4L316.7 205.6L319.0 204.8L321.3 204.1L323.7 203.3L326.0 202.5L328.3 201.7L330.7 200.9L333.0 200.2L335.3 199.4L337.7 198.6L340.0 197.8L342.3 197.0L344.7 196.2L347.0 195.4L349.3 194.6L351.7 193.8L354.0 193.0L356.3 192.2L358.7 191.3L361.0 190.5L363.3 189.7L365.7 188.9L368.0 188.1L370.3 187.2L372.7 186.4L375.0 185.6L377.3 184.7L379.7 183.9L382.0 183.1L384.3 182.2L386.7 181.4L389.0 180.5L391.3 179.7L393.7 178.9L396.0 178.0L398.3 177.2L400.7 176.3L403.0 175.5L405.3 174.6L407.7 173.7L410.0 172.9L412.3 172.0L414.7 171.2L417.0 170.3L419.3 169.4L421.7 168.6L424.0 167.7L426.3 166.8L428.7 166.0L431.0 165.1L433.3 164.2L435.7 163.4L438.0 162.5L440.3 161.6L442.7 160.7L445.0 159.8L447.3 159.0L449.7 158.1L452.0 157.2L454.3 156.3L456.7 155.4L459.0 154.6L461.3 153.7L463.7 152.8L466.0 151.9L468.3 151.0L470.7 150.1L473.0 149.2L475.3 148.3L477.7 147.4L480.0 146.5L482.3 145.6L484.7 144.8L487.0 143.9L489.3 143.0L491.7 142.1L494.0 141.2L496.3 140.3L498.7 139.4L501.0 138.5L503.3 137.6L505.7 136.7L508.0 135.7L510.3 134.8L512.7 133.9L515.0 133.0L517.3 132.1L519.7 131.2L522.0 130.3L524.3 129.4L526.7 128.5L529.0 127.6L531.3 126.7L533.7 125.8L536.0 124.9L538.3 123.9L540.7 123.0L543.0 122.1L545.3 121.2L547.7 120.3L550.0 119.4L552.3 118.5L554.7 117.6L557.0 116.6L559.3 115.7L561.7 114.8L564.0 113.9L566.3 113.0L568.7 112.1L571.0 111.1L573.3 110.2L575.7 109.3L578.0 108.4L580.3 107.5L582.7 106.5L585.0 105.6L587.3 104.7L589.7 103.8L592.0 102.9L594.3 101.9L596.7 101.0L599.0 100.1L601.3 99.2L603.7 98.2L606.0 97.3L608.3 96.4L610.7 95.5L613.0 94.6L615.3 93.6L617.7 92.7L620.0 91.8"/>
+      <text x="508.0" y="161.4" style="fill:var(--acc);font:14px var(--sans)">cadena</text>
+      <path fill="none" stroke="var(--naranja)" stroke-width="2.4" d="M60.0 255.0L62.3 255.0L64.7 255.0L67.0 254.9L69.3 254.8L71.7 254.8L74.0 254.6L76.3 254.5L78.7 254.4L81.0 254.2L83.3 254.0L85.7 253.8L88.0 253.6L90.3 253.4L92.7 253.1L95.0 252.8L97.3 252.5L99.7 252.2L102.0 251.9L104.3 251.5L106.7 251.1L109.0 250.7L111.3 250.3L113.7 249.9L116.0 249.4L118.3 249.0L120.7 248.5L123.0 248.0L125.3 247.4L127.7 246.9L130.0 246.4L132.3 245.8L134.7 245.2L137.0 244.6L139.3 243.9L141.7 243.3L144.0 242.6L146.3 241.9L148.7 241.3L151.0 240.5L153.3 239.8L155.7 239.1L158.0 238.3L160.3 237.5L162.7 236.7L165.0 235.9L167.3 235.1L169.7 234.2L172.0 233.4L174.3 232.5L176.7 231.6L179.0 230.7L181.3 229.8L183.7 228.9L186.0 227.9L188.3 226.9L190.7 226.0L193.0 225.0L195.3 224.0L197.7 223.0L200.0 221.9L202.3 220.9L204.7 219.8L207.0 218.7L209.3 217.7L211.7 216.6L214.0 215.4L216.3 214.3L218.7 213.2L221.0 212.0L223.3 210.9L225.7 209.7L228.0 208.5L230.3 207.3L232.7 206.1L235.0 204.9L237.3 203.7L239.7 202.4L242.0 201.2L244.3 199.9L246.7 198.6L249.0 197.3L251.3 196.0L253.7 194.7L256.0 193.4L258.3 192.1L260.7 190.8L263.0 189.4L265.3 188.1L267.7 186.7L270.0 185.3L272.3 184.0L274.7 182.6L277.0 181.2L279.3 179.8L281.7 178.3L284.0 176.9L286.3 175.5L288.7 174.0L291.0 172.6L293.3 171.1L295.7 169.7L298.0 168.2L300.3 166.7L302.7 165.2L305.0 163.8L307.3 162.3L309.7 160.7L312.0 159.2L314.3 157.7L316.7 156.2L319.0 154.6L321.3 153.1L323.7 151.6L326.0 150.0L328.3 148.4L330.7 146.9L333.0 145.3L335.3 143.7L337.7 142.2L340.0 140.6L342.3 139.0L344.7 137.4L347.0 135.8L349.3 134.2L351.7 132.5L354.0 130.9L356.3 129.3L358.7 127.7L361.0 126.0L363.3 124.4L365.7 122.8L368.0 121.1L370.3 119.5L372.7 117.8L375.0 116.1L377.3 114.5L379.7 112.8L382.0 111.1L384.3 109.5L386.7 107.8L389.0 106.1L391.3 104.4L393.7 102.7L396.0 101.0L398.3 99.3L400.7 97.6L403.0 95.9L405.3 94.2L407.7 92.5L410.0 90.8L412.3 89.1L414.7 87.3L417.0 85.6L419.3 83.9L421.7 82.2L424.0 80.4L426.3 78.7L428.7 76.9L431.0 75.2L433.3 73.5L435.7 71.7L438.0 70.0L440.3 68.2L442.7 66.5L445.0 64.7L447.3 62.9L449.7 61.2L452.0 59.4L454.3 57.6L456.7 55.9L459.0 54.1L461.3 52.3L463.7 50.6L466.0 48.8L468.3 47.0L470.7 45.2L473.0 43.4L475.3 41.7L477.7 39.9L480.0 38.1L482.3 36.3L484.7 34.5L487.0 32.7L489.3 30.9L491.7 29.1L494.0 27.3L496.3 25.5L498.7 23.7L501.0 21.9L503.3 20.1L505.7 18.3L508.0 16.5L510.3 14.7L512.7 12.9L515.0 11.1L517.3 9.3L519.7 7.4L522.0 5.6L524.3 3.8L526.7 2.0L529.0 0.2L531.3 -1.6L533.7 -3.5L536.0 -5.3L538.3 -7.1L540.7 -8.9L543.0 -10.8L545.3 -12.6L547.7 -14.4L550.0 -16.2L552.3 -18.1L554.7 -19.9L557.0 -21.7L559.3 -23.6L561.7 -25.4L564.0 -27.2L566.3 -29.1L568.7 -30.9L571.0 -32.7L573.3 -34.6L575.7 -36.4L578.0 -38.2L580.3 -40.1L582.7 -41.9L585.0 -43.8L587.3 -45.6L589.7 -47.4L592.0 -49.3L594.3 -51.1L596.7 -53.0L599.0 -54.8L601.3 -56.7L603.7 -58.5L606.0 -60.4L608.3 -62.2L610.7 -64.0L613.0 -65.9L615.3 -67.7L617.7 -69.6L620.0 -71.4"/>
+      <text x="337.8" y="89.4" style="fill:var(--naranja);font:14px var(--sans)">red de rombos</text>
+      <circle cx="333.0" cy="145.3" r="4.5" fill="var(--naranja)"/><text class="fig-sans" x="343.0" y="163.3">0,609</text>
+      <text class="fig-sans" x="620" y="294" text-anchor="end">K</text><text class="fig-sans" x="60" y="18">K después de un paso</text>
+    </svg>
+    <figcaption>En la cadena, $\bar K\lt K$ siempre: el acoplamiento se va a cero. En la red de rombos hay un corte con la diagonal, inestable. Es la temperatura crítica.</figcaption>
+  </figure>
+  <h3 id="B-univ" data-corto="Universalidad">Por qué sistemas distintos se comportan igual</h3>
+  <p>Cerca del punto fijo la transformación es lineal, y los exponentes salen de cuánto crece un apartamiento en cada paso. Eso es una propiedad del punto fijo, no del sistema del que se partió. Dos materiales con interacciones diferentes que fluyen al mismo punto tienen los mismos exponentes.</p>
+</section>
+
+<!-- ============================ C ============================ -->
+<section class="sec" id="C" data-letra="C" data-titulo="Desarrollo matemático">
+  <span class="rot">C · Desarrollo matemático</span>
+  <h2>Desarrollo matemático</h2>
+  <p>$K=\beta J$, $b=\beta\mu B$ y $t=\tanh K$. Una barra indica la constante renormalizada, y $\ell$, el factor de escala: $\bar N=N/\ell^d$.</p>
+  <h3 id="C1" data-corto="C1 Sumar parte de los espines">C1 · Sumar una parte de los espines</h3>
+  <ol class="deduccion">
+      <li><b>La probabilidad de los que quedan</b> es la marginal: se suma la distribución canónica sobre los otros.</li>
+      <li><b>Si la suma tiene la misma forma</b> que el factor de Boltzmann original, salvo una constante, define $\bar K$ y $\bar b$.</li>
+      <li><b>Los valores medios de los que quedan</b> son los mismos antes y después: $m(b,K)=m(\bar b,\bar K)$.</li>
+    </ol>
+  <div class="ficha ecuacion"><span class="tipo">Transformación</span>
+    <div class="resultado">$$\begin{gathered}Z(N,b,K)=A(b,K)^{\bar N}\,Z(\bar N,\bar b,\bar K)\\\xi(b,K)=\ell\,\xi(\bar b,\bar K)\end{gathered}$$</div>
+    <p class="validez"><b>$A$</b> no afecta a los valores medios, pero sí a la energía libre. <b>«Grupo»</b> es un nombre histórico: la transformación no tiene inversa, porque se pierde información.</p></div>
+  <h3 id="C2" data-corto="C2 La cadena sin campo">C2 · La cadena sin campo</h3>
+  <ol class="deduccion">
+      <li><b>Quedarse con uno de cada $\ell$</b> es multiplicar $\ell$ matrices: $\bar q\propto q^\ell$.</li>
+      <li><b>Autovalores de $q$:</b> $2\cosh K$ y $2\operatorname{senh}K$. El cociente es $t$.</li>
+      <li><b>El cociente de los de $q^\ell$</b> es $t^\ell$.</li>
+    </ol>
+  <div class="ficha ecuacion"><span class="tipo">Decimación de la cadena</span>
+    <div class="resultado">$$\tanh\bar K=(\tanh K)^\ell$$</div>
+    <p class="validez"><b>Con $\ell=2$:</b> $\bar K=\frac12\ln\cosh2K$. <b>Puntos fijos:</b> $t=0$, estable, y $t=1$, inestable. <b>Longitud:</b> $t^\ell=e^{-\ell/\xi}$, o sea $\bar\xi=\xi/\ell$, como tiene que ser. <b>Conclusión:</b> todo sistema con $T\gt0$ fluye a $K=0$. No hay transición.</p></div>
+  <h3 id="C3" data-corto="C3 La cadena con campo">C3 · La cadena con campo</h3>
+  <ol class="deduccion">
+      <li><b>Un espín eliminado</b> deja $2\cosh\big[K(s+s^\prime)+b\big]$ (C16, C6).</li>
+      <li><b>Variables:</b> $\eta=e^{-2b}$ y $\tau=e^{-4K}$, entre 0 y 1. Son las de la guía.</li>
+      <li><b>$\cosh(2K-b)/\cosh(2K+b)=\dfrac{\eta+\tau}{1+\eta\tau}$</b>, y lo mismo para $\bar K$.</li>
+    </ol>
+  <div class="ficha ecuacion"><span class="tipo">Recurrencia</span>
+    <div class="resultado">$$\begin{gathered}\bar\eta=\eta\,\frac{\eta+\tau}{1+\eta\tau}\\\bar\tau=\tau\,\frac{(1+\eta)^2}{(\eta+\tau)(1+\eta\tau)}\end{gathered}$$</div>
+    <p class="validez"><b>Fijos:</b> $(1,0)$, el crítico; la línea $\tau=1$, espines independientes; y $(0,0)$, orden total en un campo. <b>Cerca de $(1,0)$:</b> $\delta\bar\eta=2\,\delta\eta$ y $\bar\tau=4\tau$.</p></div>
+  <figure>
+    <svg viewBox="0 0 660 335" role="img" aria-label="Flujo de la decimación en el plano de los parámetros eta y tau: las trayectorias salen del punto uno, cero y terminan en la línea tau igual a uno"><path d="M70 30L70 300L600 300L600 30" stroke="var(--ink-2)" stroke-width="1.5" fill="none"/><path d="M70 30L600 30" stroke="var(--naranja)" stroke-width="4" fill="none"/><path d="M599.5 299.9L598.9 299.6L597.9 298.3L595.8 293.2L591.9 274.1L585.2 213.8L577.8 101.9L574.4 36.4L574.1 30.0L574.1 30.0L574.1 30.0L574.1 30.0L574.1 30.0L574.1 30.0L574.1 30.0" stroke="var(--acc)" stroke-width="1.8" fill="none"/><circle cx="598.9" cy="299.6" r="3" fill="var(--acc)"/><circle cx="597.9" cy="298.3" r="3" fill="var(--acc)"/><circle cx="595.8" cy="293.2" r="3" fill="var(--acc)"/><circle cx="591.9" cy="274.1" r="3" fill="var(--acc)"/><circle cx="585.2" cy="213.8" r="3" fill="var(--acc)"/><circle cx="577.8" cy="101.9" r="3" fill="var(--acc)"/><circle cx="574.4" cy="36.4" r="3" fill="var(--acc)"/><circle cx="574.1" cy="30.0" r="3" fill="var(--acc)"/><circle cx="574.1" cy="30.0" r="3" fill="var(--acc)"/><circle cx="574.1" cy="30.0" r="3" fill="var(--acc)"/><circle cx="574.1" cy="30.0" r="3" fill="var(--acc)"/><circle cx="574.1" cy="30.0" r="3" fill="var(--acc)"/><circle cx="574.1" cy="30.0" r="3" fill="var(--acc)"/><circle cx="574.1" cy="30.0" r="3" fill="var(--acc)"/><path d="M597.4 299.9L594.7 299.6L589.5 298.3L579.3 293.2L560.4 274.1L530.0 213.7L497.7 101.5L484.0 36.2L482.8 30.0L482.8 30.0L482.8 30.0L482.8 30.0L482.8 30.0L482.8 30.0L482.8 30.0" stroke="var(--acc)" stroke-width="1.8" fill="none"/><circle cx="594.7" cy="299.6" r="3" fill="var(--acc)"/><circle cx="589.5" cy="298.3" r="3" fill="var(--acc)"/><circle cx="579.3" cy="293.2" r="3" fill="var(--acc)"/><circle cx="560.4" cy="274.1" r="3" fill="var(--acc)"/><circle cx="530.0" cy="213.7" r="3" fill="var(--acc)"/><circle cx="497.7" cy="101.5" r="3" fill="var(--acc)"/><circle cx="484.0" cy="36.2" r="3" fill="var(--acc)"/><circle cx="482.8" cy="30.0" r="3" fill="var(--acc)"/><circle cx="482.8" cy="30.0" r="3" fill="var(--acc)"/><circle cx="482.8" cy="30.0" r="3" fill="var(--acc)"/><circle cx="482.8" cy="30.0" r="3" fill="var(--acc)"/><circle cx="482.8" cy="30.0" r="3" fill="var(--acc)"/><circle cx="482.8" cy="30.0" r="3" fill="var(--acc)"/><circle cx="482.8" cy="30.0" r="3" fill="var(--acc)"/><path d="M589.4 299.9L579.0 299.6L558.9 298.3L521.5 293.2L457.7 273.9L369.9 211.8L295.9 95.5L272.1 34.3L270.6 30.0L270.6 30.0L270.6 30.0L270.6 30.0L270.6 30.0L270.6 30.0L270.6 30.0" stroke="var(--acc)" stroke-width="1.8" fill="none"/><circle cx="579.0" cy="299.6" r="3" fill="var(--acc)"/><circle cx="558.9" cy="298.3" r="3" fill="var(--acc)"/><circle cx="521.5" cy="293.2" r="3" fill="var(--acc)"/><circle cx="457.7" cy="273.9" r="3" fill="var(--acc)"/><circle cx="369.9" cy="211.8" r="3" fill="var(--acc)"/><circle cx="295.9" cy="95.5" r="3" fill="var(--acc)"/><circle cx="272.1" cy="34.3" r="3" fill="var(--acc)"/><circle cx="270.6" cy="30.0" r="3" fill="var(--acc)"/><circle cx="270.6" cy="30.0" r="3" fill="var(--acc)"/><circle cx="270.6" cy="30.0" r="3" fill="var(--acc)"/><circle cx="270.6" cy="30.0" r="3" fill="var(--acc)"/><circle cx="270.6" cy="30.0" r="3" fill="var(--acc)"/><circle cx="270.6" cy="30.0" r="3" fill="var(--acc)"/><circle cx="270.6" cy="30.0" r="3" fill="var(--acc)"/><path d="M573.5 299.9L548.3 299.8L501.8 299.1L422.2 296.5L306.6 285.9L185.3 242.2L117.5 110.3L105.4 32.5L105.1 30.0L105.1 30.0L105.1 30.0L105.1 30.0L105.1 30.0L105.1 30.0L105.1 30.0" stroke="var(--acc)" stroke-width="1.8" fill="none"/><circle cx="548.3" cy="299.8" r="3" fill="var(--acc)"/><circle cx="501.8" cy="299.1" r="3" fill="var(--acc)"/><circle cx="422.2" cy="296.5" r="3" fill="var(--acc)"/><circle cx="306.6" cy="285.9" r="3" fill="var(--acc)"/><circle cx="185.3" cy="242.2" r="3" fill="var(--acc)"/><circle cx="117.5" cy="110.3" r="3" fill="var(--acc)"/><circle cx="105.4" cy="32.5" r="3" fill="var(--acc)"/><circle cx="105.1" cy="30.0" r="3" fill="var(--acc)"/><circle cx="105.1" cy="30.0" r="3" fill="var(--acc)"/><circle cx="105.1" cy="30.0" r="3" fill="var(--acc)"/><circle cx="105.1" cy="30.0" r="3" fill="var(--acc)"/><circle cx="105.1" cy="30.0" r="3" fill="var(--acc)"/><circle cx="105.1" cy="30.0" r="3" fill="var(--acc)"/><circle cx="105.1" cy="30.0" r="3" fill="var(--acc)"/><path d="M592.0 300.0L584.2 299.9L568.9 299.6L539.8 298.3L487.0 293.2L402.0 273.7L296.6 209.4L221.2 88.4L202.1 32.8L201.3 30.0L201.3 30.0L201.3 30.0L201.3 30.0L201.3 30.0L201.3 30.0" stroke="var(--acc)" stroke-width="1.8" fill="none"/><circle cx="584.2" cy="299.9" r="3" fill="var(--acc)"/><circle cx="568.9" cy="299.6" r="3" fill="var(--acc)"/><circle cx="539.8" cy="298.3" r="3" fill="var(--acc)"/><circle cx="487.0" cy="293.2" r="3" fill="var(--acc)"/><circle cx="402.0" cy="273.7" r="3" fill="var(--acc)"/><circle cx="296.6" cy="209.4" r="3" fill="var(--acc)"/><circle cx="221.2" cy="88.4" r="3" fill="var(--acc)"/><circle cx="202.1" cy="32.8" r="3" fill="var(--acc)"/><circle cx="201.3" cy="30.0" r="3" fill="var(--acc)"/><circle cx="201.3" cy="30.0" r="3" fill="var(--acc)"/><circle cx="201.3" cy="30.0" r="3" fill="var(--acc)"/><circle cx="201.3" cy="30.0" r="3" fill="var(--acc)"/><circle cx="201.3" cy="30.0" r="3" fill="var(--acc)"/><circle cx="201.3" cy="30.0" r="3" fill="var(--acc)"/><path d="M547.0 300.0L499.3 300.0L417.8 299.8L298.3 299.3L168.9 296.6L89.7 275.7L72.5 95.0L71.9 30.1L71.9 30.0L71.9 30.0L71.9 30.0L71.9 30.0L71.9 30.0L71.9 30.0L71.9 30.0" stroke="var(--acc)" stroke-width="1.8" fill="none"/><circle cx="499.3" cy="300.0" r="3" fill="var(--acc)"/><circle cx="417.8" cy="299.8" r="3" fill="var(--acc)"/><circle cx="298.3" cy="299.3" r="3" fill="var(--acc)"/><circle cx="168.9" cy="296.6" r="3" fill="var(--acc)"/><circle cx="89.7" cy="275.7" r="3" fill="var(--acc)"/><circle cx="72.5" cy="95.0" r="3" fill="var(--acc)"/><circle cx="71.9" cy="30.1" r="3" fill="var(--acc)"/><circle cx="71.9" cy="30.0" r="3" fill="var(--acc)"/><circle cx="71.9" cy="30.0" r="3" fill="var(--acc)"/><circle cx="71.9" cy="30.0" r="3" fill="var(--acc)"/><circle cx="71.9" cy="30.0" r="3" fill="var(--acc)"/><circle cx="71.9" cy="30.0" r="3" fill="var(--acc)"/><circle cx="71.9" cy="30.0" r="3" fill="var(--acc)"/><circle cx="71.9" cy="30.0" r="3" fill="var(--acc)"/><path d="M494.0 300.0L409.2 300.0L287.1 300.0L158.9 299.9L85.0 299.3L70.5 275.3L70.0 32.1L70.0 30.0L70.0 30.0L70.0 30.0L70.0 30.0L70.0 30.0L70.0 30.0L70.0 30.0L70.0 30.0" stroke="var(--acc)" stroke-width="1.8" fill="none"/><circle cx="409.2" cy="300.0" r="3" fill="var(--acc)"/><circle cx="287.1" cy="300.0" r="3" fill="var(--acc)"/><circle cx="158.9" cy="299.9" r="3" fill="var(--acc)"/><circle cx="85.0" cy="299.3" r="3" fill="var(--acc)"/><circle cx="70.5" cy="275.3" r="3" fill="var(--acc)"/><circle cx="70.0" cy="32.1" r="3" fill="var(--acc)"/><circle cx="70.0" cy="30.0" r="3" fill="var(--acc)"/><circle cx="70.0" cy="30.0" r="3" fill="var(--acc)"/><circle cx="70.0" cy="30.0" r="3" fill="var(--acc)"/><circle cx="70.0" cy="30.0" r="3" fill="var(--acc)"/><circle cx="70.0" cy="30.0" r="3" fill="var(--acc)"/><circle cx="70.0" cy="30.0" r="3" fill="var(--acc)"/><circle cx="70.0" cy="30.0" r="3" fill="var(--acc)"/><circle cx="70.0" cy="30.0" r="3" fill="var(--acc)"/><circle cx="600" cy="300" r="7" fill="var(--naranja)"/><circle cx="70" cy="300" r="7" fill="var(--naranja)"/><text class="fig-sans" x="335" y="325" text-anchor="middle">η = exp(−2b):  campo fuerte a la izquierda, sin campo a la derecha</text><text class="fig-sans" x="62" y="35" text-anchor="end">1</text><text class="fig-sans" x="62" y="305" text-anchor="end">0</text><text class="fig-sans" x="62" y="170.0" text-anchor="end">τ</text><text class="fig-sans" x="335" y="20" text-anchor="middle">temperatura infinita</text><text class="fig-sans" x="604" y="322" text-anchor="middle">crítico</text></svg>
+    <figcaption>Pasos sucesivos de la decimación de la cadena. Las trayectorias salen de la vecindad del punto crítico y terminan en la línea de espines independientes. Cada marca es un paso.</figcaption>
+  </figure>
+  <h3 id="C4" data-corto="C4 Estabilidad">C4 · Estabilidad y exponentes</h3>
+  <ol class="deduccion">
+      <li><b>Cerca de un punto fijo</b> se linealiza: un apartamiento $u$ se multiplica por un autovalor $\Lambda$ en cada paso.</li>
+      <li><b>Se define $y$</b> con $\Lambda=\ell^y$. Así no depende del $\ell$ elegido. $y\gt0$: relevante. $y\lt0$: irrelevante.</li>
+      <li><b>Se itera</b> hasta que $\ell^{ny}u=1$: ahí el sistema está lejos del punto crítico y $\xi\sim1$.</li>
+    </ol>
+  <div class="ficha ecuacion"><span class="tipo">Exponente de la longitud</span>
+    <div class="resultado">$$\xi\sim\ell^n=|u|^{-1/y},\qquad\nu=\frac1y=\frac{\ln\ell}{\ln\Lambda}$$</div>
+    <p class="validez"><b>$u$</b> es la distancia al punto fijo en la variable que se use; si es proporcional a $T-T_c$, $\xi\propto|T-T_c|^{-\nu}$. <b>En la cadena</b> $u=\tau=e^{-4K}$, $\Lambda=4$ y $\nu=\frac12$: $\xi\propto e^{2K}$.</p></div>
+  <h3 id="C5" data-corto="C5 Leyes de escala">C5 · Leyes de escala</h3>
+  <ol class="deduccion">
+      <li><b>Con dos variables relevantes,</b> $u$ (temperatura) y $b$ (campo): $\xi(b,u)=\ell^n\,\xi(\ell^{ny_h}b,\ \ell^{ny_t}u)$.</li>
+      <li><b>Eligiendo $n$</b> con $\ell^{ny_t}u=1$, queda una función de una sola combinación.</li>
+      <li><b>La energía libre por sitio</b> cumple lo mismo con $\ell^{-nd}$ adelante, más una parte regular que viene de $A$.</li>
+    </ol>
+  <div class="ficha ecuacion"><span class="tipo">Escala</span>
+    <div class="resultado">$$\begin{gathered}\xi=u^{-\nu}\,\mathcal X(b\,u^{-\Delta}),\qquad\Delta=\frac{y_h}{y_t}\\f_s=u^{d/y_t}\,\mathcal F(b\,u^{-\Delta})\end{gathered}$$</div>
+    <p class="validez"><b>De $f_s$ salen todos los exponentes</b> derivando (I8): $\alpha=2-\dfrac d{y_t}$, $\beta=\dfrac{d-y_h}{y_t}$, $\gamma=\dfrac{2y_h-d}{y_t}$, $\delta=\dfrac{y_h}{d-y_h}$. <b>Dos números</b> fijan los demás.</p></div>
+  <h3 id="C6" data-corto="C6 Redes que se reducen">C6 · Redes que se reducen de manera exacta</h3>
+    <figure>
+    <svg viewBox="0 0 640 205" role="img" aria-label="Red de rombos en los niveles cero, uno y dos"><path d="M80.0 165.0L80.0 25.0" stroke="var(--ink-2)" stroke-width="2" fill="none"/><circle cx="80" cy="165" r="5" fill="var(--acc)"/><circle cx="80" cy="25" r="5" fill="var(--acc)"/><text class="fig-sans" x="80" y="195" text-anchor="middle">n = 0</text><path d="M230.0 165.0L260.8 95.0" stroke="var(--ink-2)" stroke-width="2" fill="none"/><path d="M260.8 95.0L230.0 25.0" stroke="var(--ink-2)" stroke-width="2" fill="none"/><circle cx="260.8" cy="95.0" r="5" fill="var(--naranja)"/><path d="M230.0 165.0L199.2 95.0" stroke="var(--ink-2)" stroke-width="2" fill="none"/><path d="M199.2 95.0L230.0 25.0" stroke="var(--ink-2)" stroke-width="2" fill="none"/><circle cx="199.2" cy="95.0" r="5" fill="var(--naranja)"/><circle cx="230" cy="165" r="5" fill="var(--acc)"/><circle cx="230" cy="25" r="5" fill="var(--acc)"/><text class="fig-sans" x="230" y="195" text-anchor="middle">n = 1</text><path d="M400.0 165.0L438.5 140.2" stroke="var(--ink-2)" stroke-width="2" fill="none"/><path d="M438.5 140.2L446.2 95.0" stroke="var(--ink-2)" stroke-width="2" fill="none"/><circle cx="438.5" cy="140.164" r="5" fill="var(--naranja)"/><path d="M400.0 165.0L407.7 119.8" stroke="var(--ink-2)" stroke-width="2" fill="none"/><path d="M407.7 119.8L446.2 95.0" stroke="var(--ink-2)" stroke-width="2" fill="none"/><circle cx="407.70000000000005" cy="119.836" r="5" fill="var(--naranja)"/><path d="M446.2 95.0L438.5 49.8" stroke="var(--ink-2)" stroke-width="2" fill="none"/><path d="M438.5 49.8L400.0 25.0" stroke="var(--ink-2)" stroke-width="2" fill="none"/><circle cx="438.5" cy="49.836" r="5" fill="var(--naranja)"/><path d="M446.2 95.0L407.7 70.2" stroke="var(--ink-2)" stroke-width="2" fill="none"/><path d="M407.7 70.2L400.0 25.0" stroke="var(--ink-2)" stroke-width="2" fill="none"/><circle cx="407.70000000000005" cy="70.164" r="5" fill="var(--naranja)"/><circle cx="446.2" cy="95.0" r="5" fill="var(--naranja)"/><path d="M400.0 165.0L392.3 119.8" stroke="var(--ink-2)" stroke-width="2" fill="none"/><path d="M392.3 119.8L353.8 95.0" stroke="var(--ink-2)" stroke-width="2" fill="none"/><circle cx="392.29999999999995" cy="119.836" r="5" fill="var(--naranja)"/><path d="M400.0 165.0L361.5 140.2" stroke="var(--ink-2)" stroke-width="2" fill="none"/><path d="M361.5 140.2L353.8 95.0" stroke="var(--ink-2)" stroke-width="2" fill="none"/><circle cx="361.5" cy="140.164" r="5" fill="var(--naranja)"/><path d="M353.8 95.0L392.3 70.2" stroke="var(--ink-2)" stroke-width="2" fill="none"/><path d="M392.3 70.2L400.0 25.0" stroke="var(--ink-2)" stroke-width="2" fill="none"/><circle cx="392.29999999999995" cy="70.164" r="5" fill="var(--naranja)"/><path d="M353.8 95.0L361.5 49.8" stroke="var(--ink-2)" stroke-width="2" fill="none"/><path d="M361.5 49.8L400.0 25.0" stroke="var(--ink-2)" stroke-width="2" fill="none"/><circle cx="361.5" cy="49.836" r="5" fill="var(--naranja)"/><circle cx="353.8" cy="95.0" r="5" fill="var(--naranja)"/><circle cx="400" cy="165" r="5" fill="var(--acc)"/><circle cx="400" cy="25" r="5" fill="var(--acc)"/><text class="fig-sans" x="400" y="195" text-anchor="middle">n = 2</text><text class="fig-sans" x="560" y="60" text-anchor="middle">cada vínculo se</text><text class="fig-sans" x="560" y="80" text-anchor="middle">reemplaza por</text><text class="fig-sans" x="560" y="100" text-anchor="middle">un rombo</text></svg>
+    <figcaption>La red de rombos. En cada nivel, todo vínculo se cambia por cuatro. Al sumar los espines en naranja se vuelve al nivel anterior, sin aproximar.</figcaption>
+  </figure>
+<ol class="deduccion">
+      <li><b>Red jerárquica:</b> se construye reemplazando cada vínculo o celda por un elemento con espines nuevos. Reducir es deshacer el último paso.</li>
+      <li><b>Rombo:</b> dos caminos de dos vínculos. En serie, $\frac12\ln\cosh2K$; los dos en paralelo se suman.</li>
+      <li><b>Triángulos (G4):</b> tres espines nuevos por elemento.</li>
+    </ol>
+  <div class="ficha ecuacion"><span class="tipo">Red de rombos</span>
+    <div class="resultado">$$\bar K=\ln\cosh2K$$</div>
+    <p class="validez"><b>Fijo inestable:</b> $K^*=0{,}609$. Por encima, $\bar K\gt K$: hay orden a temperatura baja. <b>Autovalor:</b> $\Lambda=2\tanh2K^*=1{,}679$, $\nu=1{,}34$. <b>Dimensión:</b> al duplicar la longitud, los vínculos se multiplican por 4: $d=2$.</p></div>
+  <h3 id="C7" data-corto="C7 Dos dimensiones">C7 · En la red cuadrada la transformación no se cierra</h3>
+  <ol class="deduccion">
+      <li><b>Eliminar la mitad de los sitios</b> de una red cuadrada, como los blancos de un tablero, deja $2\cosh K(s_1+s_2+s_3+s_4)$.</li>
+      <li><b>Toma tres valores distintos</b> con la simetría $s\to-s$. No alcanza con un acoplamiento de vecinos: aparecen uno de segundos vecinos y uno de cuatro espines.</li>
+      <li><b>En el paso siguiente</b> aparecen más. Hay que truncar o usar otra regla.</li>
+    </ol>
+  <div class="ficha ecuacion"><span class="tipo">Dos salidas aproximadas</span>
+    <div class="resultado">$$\begin{gathered}\text{Mover vínculos: }\ \bar K=\tfrac12\ln\cosh4K\\\text{Bloques: }\ \bar K=2K\Big(\frac{e^{3K}+e^{-K}}{e^{3K}+3e^{-K}}\Big)^2\end{gathered}$$</div>
+    <p class="validez"><b>Migdal y Kadanoff</b> (I6): cada segundo vínculo se corre al de al lado. Da $K^*=0{,}305$ contra $0{,}441$. <b>Regla de la mayoría</b> en la red triangular, a primer orden (I7): $K^*=0{,}336$ contra $0{,}275$, y $\nu=1{,}13$ contra 1. <b>Programa completo:</b> Wilson, 1971; Nobel de 1982.</p></div>
+  <h3 id="C8" data-corto="C8 Energía libre">C8 · La energía libre como una serie</h3>
+  <ol class="deduccion">
+      <li><b>Iterando C1:</b> $\ln Z(N,K_0)=\displaystyle\sum_n\frac N{\ell^{d(n+1)}}\ln A(K_n)+\ln Z_{\text{final}}$.</li>
+      <li><b>En una red finita</b> se itera hasta que quede un elemento: es una receta exacta para $Z$.</li>
+      <li><b>En una infinita,</b> la serie converge geométricamente.</li>
+    </ol>
+  <div class="ficha ecuacion"><span class="tipo">Por espín, en la cadena</span>
+    <div class="resultado">$$\begin{gathered}\frac{\ln Z}N=\sum_{n\ge0}\frac1{2^{n+1}}\ln A(K_n)\\A=2\sqrt{\cosh2K}\end{gathered}$$</div>
+    <p class="validez"><b>Suma</b> $\ln(2\cosh K_0)$ (I4). <b>Cada $\ln A(K_n)$ es regular:</b> la singularidad, si hay, aparece por la cantidad infinita de pasos.</p></div>
+</section>
+
+<!-- ============================ D ============================ -->
+<section class="sec" id="D" data-letra="D" data-titulo="Caja de herramientas">
+  <span class="rot">D · Caja matemática</span>
+  <h2>Caja de herramientas matemáticas</h2>
+  <p>Casi todo sale de sumar un factor y de derivar en un punto.</p>
+  <div class="ficha mate"><span class="tipo">D1 · Constantes desde los pesos</span>
+    <p><b>Regla:</b> Si queda $W(s,s^\prime)$: $e^{4\bar K}=\dfrac{W_{++}W_{--}}{W_{+-}^2}$, $\;e^{2\bar b}=\dfrac{W_{++}}{W_{--}}$, $\;A^4=W_{++}W_{--}W_{+-}^2$.</p>
+    <p><b>Ejemplo físico:</b> con el campo repartido por mitades entre los dos vínculos de cada sitio.</p></div>
+  <div class="ficha mate"><span class="tipo">D2 · Sumar deltas</span>
+    <p><b>Regla:</b> $e^{\alpha\delta_{kl}}=1+\delta_{kl}(e^\alpha-1)$, $\;\displaystyle\sum_k\delta_{ik}\delta_{kj}=\delta_{ij}$.</p>
+    <p><b>Ejemplo físico:</b> Potts.</p></div>
+  <div class="ficha mate"><span class="tipo">D3 · Productos de cosenos</span>
+    <p><b>Regla:</b> $4\cosh(p+q)\cosh(p-q)=2\cosh2p+2\cosh2q$.</p>
+    <p><b>Ejemplo físico:</b> pasar a $x$, $y$, $\eta$ o $\tau$.</p></div>
+  <div class="ficha mate"><span class="tipo">D4 · Estabilidad en una variable</span>
+    <p><b>Regla:</b> $\bar x=R(x)$, $x^*=R(x^*)$: estable si $|R^\prime(x^*)|\lt1$, inestable si $\gt1$.</p>
+    <p><b>Ejemplo físico:</b> si $R^\prime=0$, converge más rápido que una exponencial.</p></div>
+  <div class="ficha mate"><span class="tipo">D5 · En dos variables</span>
+    <p><b>Regla:</b> $\begin{pmatrix}\delta\bar\eta\\\delta\bar\tau\end{pmatrix}=\begin{pmatrix}\pd_\eta\bar\eta&\pd_\tau\bar\eta\\\pd_\eta\bar\tau&\pd_\tau\bar\tau\end{pmatrix}\begin{pmatrix}\delta\eta\\\delta\tau\end{pmatrix}$.</p>
+    <p><b>Ejemplo físico:</b> los autovalores de la matriz deciden.</p></div>
+  <div class="ficha mate"><span class="tipo">D6 · Pares como un solo espín</span>
+    <p><b>Regla:</b> $\sigma=ss^\prime$ vale $\pm1$, y cada valor viene de dos estados.</p>
+    <p><b>Ejemplo físico:</b> escaleras sin campo (G5, H1).</p></div>
+  <h3 id="D-rec" data-corto="D7 Receta">D7 · Receta para renormalizar</h3>
+  <p>La receta es de este curso.</p>
+<ol class="deduccion">
+      <li><b>Dibujá el elemento</b> que se repite, con los espines que se van y los que quedan.</li>
+      <li><b>Fijá los que quedan</b> y sumá los otros. Usá la simetría para listar los valores distintos del resultado.</li>
+      <li><b>Contá:</b> tiene que haber tantas constantes como valores distintos. Si sobran valores, falta un acoplamiento.</li>
+      <li><b>Despejá</b> en $x=e^K$, $w$, $\eta$ o $\tau$, no en $K$.</li>
+      <li><b>Puntos fijos:</b> probá primero $K=0$ y $K=\infty$. Después, los demás.</li>
+      <li><b>Derivá</b> en cada uno; $\nu=\ln\ell/\ln\Lambda$.</li>
+      <li><b>Controles:</b> $K=0$ tiene que ser fijo; $A$ con $K=0$ es 2 elevado al número de espines sumados; $K$ chico y grande por separado.</li>
+    </ol>
+</section>
+
+<!-- ============================ E ============================ -->
+<section class="sec" id="E" data-letra="E" data-titulo="Interpretación y tablas" data-subindice="no">
+  <span class="rot">E · Interpretación</span>
+  <h2>Interpretación y tablas de referencia</h2>
+  <h3 id="E-red" data-corto="Transformaciones">Transformaciones exactas de la clase</h3>
+  <div class="tabla stack"><table>
+    <thead><tr><th>Red</th><th>Transformación</th><th>Punto fijo inestable</th><th>Tc</th></tr></thead><tbody>
+    <tr><td data-l="Red">Cadena de Ising, uno de cada $\ell$</td><td data-l="Transformación">$\bar t=t^\ell$</td><td data-l="Punto fijo inestable">$t=1$</td><td data-l="Tc">0</td></tr>
+    <tr><td data-l="Red">Cadena de Potts, $x=e^{-K}$</td><td data-l="Transformación">$\bar x=\frac{x(2+(q-2)x)}{1+(q-1)x^2}$</td><td data-l="Punto fijo inestable">$x=0$</td><td data-l="Tc">0</td></tr>
+    <tr><td data-l="Red">Triángulos</td><td data-l="Transformación">$\bar K=\frac14\ln\frac{A(K)}{B(K)}$</td><td data-l="Punto fijo inestable">$K=\infty$</td><td data-l="Tc">0</td></tr>
+    <tr><td data-l="Red">Rombos</td><td data-l="Transformación">$\bar K=\ln\cosh2K$</td><td data-l="Punto fijo inestable">$K=0{,}609$</td><td data-l="Tc">$1{,}64\,J/k$</td></tr>
+  </tbody></table></div>
+  <h3 id="E-exp" data-corto="Exponentes">Exponentes desde dos autovalores</h3>
+  <div class="tabla stack"><table>
+    <thead><tr><th>Sistema</th><th>yt</th><th>yh</th><th>ν</th><th>β</th><th>δ</th><th>α</th></tr></thead><tbody>
+    <tr><td data-l="Sistema">Cadena, en $\tau=e^{-4K}$</td><td data-l="yt">2</td><td data-l="yh">1</td><td data-l="ν">1/2</td><td data-l="β">0</td><td data-l="δ">∞</td><td data-l="α">3/2</td></tr>
+    <tr><td data-l="Sistema">Red cuadrada, exacto</td><td data-l="yt">1</td><td data-l="yh">15/8</td><td data-l="ν">1</td><td data-l="β">1/8</td><td data-l="δ">15</td><td data-l="α">0 (log)</td></tr>
+    <tr><td data-l="Sistema">Tres dimensiones, numérico</td><td data-l="yt">1,587</td><td data-l="yh">2,482</td><td data-l="ν">0,630</td><td data-l="β">0,326</td><td data-l="δ">4,79</td><td data-l="α">0,110</td></tr>
+    <tr><td data-l="Sistema">Campo medio ($d=4$)</td><td data-l="yt">2</td><td data-l="yh">3</td><td data-l="ν">1/2</td><td data-l="β">1/2</td><td data-l="δ">3</td><td data-l="α">0</td></tr>
+  </tbody></table></div>
+  <p><b>Cómo leer las tablas.</b> La red de triángulos y la de rombos se parecen, pero sólo una se ordena. La diferencia es cuántos vínculos hay que cortar para separar un bloque grande del resto: en los triángulos son siempre dos por vértice, y en los rombos la cantidad crece con el tamaño. En la cadena, $\beta=0$ quiere decir que la magnetización salta de 0 a 1 en $T=0$. Los valores de tres dimensiones son numéricos, de la bibliografía.</p>
+</section>
+
+<!-- ============================ F ============================ -->
+<section class="sec" id="F" data-letra="F" data-titulo="Método de resolución">
+  <span class="rot">F · Método sistemático</span>
+  <h2>Método sistemático de resolución</h2>
+  <h3 id="F-14" data-corto="Los 14 pasos">Los 14 pasos, adaptados a la renormalización</h3>
+  <div class="tabla stack"><table>
+    <thead><tr><th>#</th><th>Paso</th><th>En un problema de renormalización</th></tr></thead><tbody>
+    <tr><td data-l="#">1</td><td data-l="Paso">Leer y reformular</td><td data-l="En un problema de renormalización">¿Qué espines se eliminan?</td></tr>
+    <tr><td data-l="#">2</td><td data-l="Paso">Identificar la familia</td><td data-l="En un problema de renormalización">Una de las cinco de abajo.</td></tr>
+    <tr><td data-l="#">3</td><td data-l="Paso">Datos</td><td data-l="En un problema de renormalización">Constantes originales y variables sugeridas.</td></tr>
+    <tr><td data-l="#">4</td><td data-l="Paso">Incógnitas</td><td data-l="En un problema de renormalización">Ecuaciones, puntos fijos, exponentes o $Z$.</td></tr>
+    <tr><td data-l="#">5</td><td data-l="Paso">Diagrama</td><td data-l="En un problema de renormalización">El elemento antes y después.</td></tr>
+    <tr><td data-l="#">6</td><td data-l="Paso">Hipótesis</td><td data-l="En un problema de renormalización">Red infinita, o finita con $\ell^k$ sitios.</td></tr>
+    <tr><td data-l="#">7</td><td data-l="Paso">Elegir el modelo</td><td data-l="En un problema de renormalización">Suma parcial de la distribución.</td></tr>
+    <tr><td data-l="#">8</td><td data-l="Paso">Ecuaciones</td><td data-l="En un problema de renormalización">$W(s,s^\prime)=A\,e^{\bar Kss^\prime+\dots}$</td></tr>
+    <tr><td data-l="#">9</td><td data-l="Paso">Vínculos</td><td data-l="En un problema de renormalización">¿Cuántos valores distintos toma $W$?</td></tr>
+    <tr><td data-l="#">10</td><td data-l="Paso">Resolución</td><td data-l="En un problema de renormalización">D1 a D6.</td></tr>
+    <tr><td data-l="#">11</td><td data-l="Paso">Verificar</td><td data-l="En un problema de renormalización">El factor $A$ a la potencia correcta.</td></tr>
+    <tr><td data-l="#">12</td><td data-l="Paso">Dimensiones</td><td data-l="En un problema de renormalización">Exponentes adimensionales.</td></tr>
+    <tr><td data-l="#">13</td><td data-l="Paso">Casos límite</td><td data-l="En un problema de renormalización">$K=0$ fijo; comparar con la solución exacta.</td></tr>
+    <tr><td data-l="#">14</td><td data-l="Paso">Interpretación</td><td data-l="En un problema de renormalización">¿Hacia dónde fluye el sistema y qué fase es?</td></tr>
+  </tbody></table></div>
+  <h3 id="F-fam" data-corto="Familias y árbol">Familias y árbol de decisión</h3>
+  <div class="tabla stack"><table>
+    <thead><tr><th>Familia</th><th>Reconocimiento</th><th>Camino</th><th>Ejemplos</th></tr></thead><tbody>
+    <tr><td data-l="Familia">T1 · Cadena</td><td data-l="Reconocimiento">«Decimar sumando sobre los pares», «los que no son múltiplos de 3»</td><td data-l="Camino">$q^\ell$ o C16, C6</td><td data-l="Ejemplos">G1, G2, G3, I3</td></tr>
+    <tr><td data-l="Familia">T2 · Escalera</td><td data-l="Reconocimiento">Dos líneas; interacción de cuatro espines</td><td data-l="Camino">$\sigma=ss^\prime$; pesos de C16</td><td data-l="Ejemplos">G5, H1</td></tr>
+    <tr><td data-l="Familia">T3 · Red jerárquica</td><td data-l="Reconocimiento">«Se construye iterativamente»</td><td data-l="Camino">Un elemento, con los vértices fijos</td><td data-l="Ejemplos">G4, H2</td></tr>
+    <tr><td data-l="Familia">T4 · Árbol o red finita</td><td data-l="Reconocimiento">«Elimine espines desde las ramas»</td><td data-l="Camino">Recurrencia para dos pesos</td><td data-l="Ejemplos">I2, G4</td></tr>
+    <tr><td data-l="Familia">T5 · Escala</td><td data-l="Reconocimiento">«Muestre que satisface la ley de escala»</td><td data-l="Camino">C5: iterar hasta que una variable valga 1</td><td data-l="Ejemplos">G1, I8</td></tr>
+  </tbody></table></div>
+  <ul class="arbol">
+    <li><span class="q">¿Hay campo?</span>
+      <ul>
+        <li><span class="r">Sí →</span> dos constantes: usá $\eta$ y $\tau$, o pesos de cada signo.</li>
+        <li><span class="r">No →</span> una constante por vínculo: usá $t$ o $x$.</li>
+      </ul></li>
+    <li><span class="q">¿El punto fijo está en $K$ finito?</span>
+      <ul>
+        <li><span class="r">Sí →</span> es una transición: $\nu=\ln\ell/\ln\Lambda$.</li>
+        <li><span class="r">No →</span> $T_c=0$. Usá una variable que se anule ahí, como $\tau$ o $e^{-K}$.</li>
+      </ul></li>
+    <li><span class="q">¿Pide $Z$?</span>
+      <ul>
+        <li><span class="r">Sí →</span> cuidá los factores $A$ y cuántos elementos hay en cada nivel.</li>
+        <li><span class="r">No →</span> podés descartarlos.</li>
+      </ul></li>
+  </ul>
+</section>
+
+<!-- ============================ G ============================ -->
+<section class="sec" id="G" data-letra="G" data-titulo="Problemas resueltos">
+  <span class="rot">G · Problemas resueltos</span>
+  <h2>Problemas resueltos</h2>
+  <p>El primero es de la guía y tiene toda la teoría. Los demás son de parcial, y el último está en los dos lados.</p>
+  <article class="problema" id="G1">
+    <header><h3 id="G1-t" data-corto="G1 La cadena con campo">G1 · Decimar, puntos fijos y leyes de escala</h3><span class="nivel">Nivel 4</span><span class="fuente">Guía 8 (2025, 2.º cuatrimestre), problema 1 (enunciado parafraseado).</span></header>
+    <div class="cuerpo">
+      <div class="campo"><span class="et">Enunciado</span><div>Una cadena cerrada de $N=2^k$ espines tiene factor de Boltzmann $\exp\big(K\sum s_is_{i+1}+b\sum s_i\big)$, con $b,K\ge0$. (a) Sumá sobre los espines impares y escribí la transformación en términos de $\eta=e^{-2b}$ y $\tau=e^{-4K}$. (b) Hallá los puntos fijos en $[0,1]\times[0,1]$ y su estabilidad lineal. (c) Mostrá que cerca de $T=0$ y $B=0$ la magnetización cumple $m(b,\tau)\simeq\mathcal M(b\tau^{-\Delta})$ y hallá $\Delta$. (d) Mostrá que $\xi(b,\tau)\simeq\tau^{-\nu}\mathcal X(b\tau^{-\Delta})$ y hallá $\nu$. Comparalos con lo exacto.</div></div>
+      <div class="campo"><span class="et">Datos e incógnitas</span><div>Datos: $b$, $K$. Incógnitas: $\bar\eta$, $\bar\tau$, fijos, $\Delta$, $\nu$.</div></div>
+      <div class="campo"><span class="et">Familia y modelo</span><div>T1 y T5.</div></div>
+      <div class="campo"><span class="et">Hipótesis</span><div>$N\to\infty$; cada paso divide por 2.</div></div>
+      <div class="campo"><span class="et">Estrategia</span><div>C16, C6 para la suma; C4 y C5 para el resto.</div></div>
+      <details><summary>Resolución</summary><div class="cuerpo">
+        <ol class="deduccion">
+      <li><b>(a)</b> Cada par conserva su campo $b$ y recibe el del espín eliminado de cada lado: $e^{2\bar b}=e^{2b}\dfrac{\cosh(2K+b)}{\cosh(2K-b)}$ y $e^{4\bar K}=\dfrac{\cosh(2K+b)\cosh(2K-b)}{\cosh^2b}$. Con D3: $\bar\eta=\eta\dfrac{\eta+\tau}{1+\eta\tau}$, $\bar\tau=\tau\dfrac{(1+\eta)^2}{(\eta+\tau)(1+\eta\tau)}$.</li>
+      <li><b>(b)</b> $\bar\tau=\tau$ con $\tau\ne0$ pide $(1+\eta)^2=(\eta+\tau)(1+\eta\tau)$: sólo $\tau=1$, y ahí $\bar\eta=\eta$. Con $\tau=0$, $\bar\eta=\eta^2$: $\eta=0$ o 1.</li>
+      <li><b>Línea $\tau=1$:</b> $\pd_\tau\bar\tau=1-\dfrac1{1+\eta}-\dfrac\eta{1+\eta}=0$: estable en $\tau$. En $\eta$ es marginal: son todos fijos. <b>$(0,0)$:</b> estable en $\eta$ sobre $\tau=0$; en $\tau$, $\bar\tau=\dfrac\tau{\eta+\tau}$ no es chico: inestable. <b>$(1,0)$:</b> $\delta\bar\eta=2\,\delta\eta$, $\bar\tau=4\tau$: inestable en los dos.</li>
+      <li><b>(c)</b> Cerca de $(1,0)$, $\bar b=2b$ y $\bar\tau=4\tau$. Tras $n$ pasos, $m(b,\tau)=m(2^nb,4^n\tau)$. Se elige $4^n=\dfrac1\tau$: $m=m(b\tau^{-1/2},1)$.</li>
+      <li><b>(d)</b> $\xi(b,\tau)=2^n\xi(2^nb,4^n\tau)$, con el mismo $n$: $2^n=\tau^{-1/2}$.</li>
+    </ol>
+        <div class="resultado">$\Delta=\dfrac12$, $\quad\nu=\dfrac12$, $\quad\mathcal M(x)=\dfrac x{\sqrt{1+x^2}}$, $\quad\mathcal X(x)=\dfrac1{2\sqrt{1+x^2}}$</div>
+      </div></details>
+      <div class="campo"><span class="et">Verificación</span><div>Exacto: $m=\dfrac{\operatorname{senh}b}{\sqrt{\operatorname{senh}^2b+\tau}}\simeq\dfrac b{\sqrt{b^2+\tau}}$ y $\xi=\dfrac1{\ln(\lambda_+/\lambda_-)}\simeq\dfrac1{2\sqrt{b^2+\tau}}$. Son funciones de $b\tau^{-1/2}$, como se dedujo.</div></div>
+      <div class="campo"><span class="et">Interpretación física</span><div>La renormalización da los exponentes sin resolver el modelo; las funciones $\mathcal M$ y $\mathcal X$ hay que buscarlas aparte. Un campo $b$ importa cuando supera a $\sqrt\tau=e^{-2K}$, que es $\frac1{2\xi}$: cuando la energía de un dominio entero en el campo es del orden de $kT$.</div></div>
+      <label class="marca-resuelto"><input type="checkbox" data-id="G1"> Lo entendí</label>
+    </div>
+  </article>
+  <article class="problema" id="G2">
+    <header><h3 id="G2-t" data-corto="G2 La cadena de Potts">G2 · Una transformación de una sola variable</h3><span class="nivel">Nivel 3</span><span class="fuente">Segundo parcial del 1.er cuatrimestre de 2016, problema 3 (enunciado parafraseado).</span></header>
+    <div class="cuerpo">
+      <div class="campo"><span class="et">Enunciado</span><div>Una cadena de Potts tiene $H=-J\displaystyle\sum_{i=1}^N\delta_{s_is_{i+1}}$, con $J\gt0$ y $q\ge2$ valores por espín. (a) Hallá la transformación que resulta de sumar sobre los sitios pares. (b) Con $x=e^{-K}$, escribí $x^\prime=R(x)$, hallá los puntos fijos y su estabilidad.</div></div>
+      <div class="campo"><span class="et">Datos e incógnitas</span><div>Datos: $q$, $K=\beta J$. Incógnitas: $\bar K$, $R(x)$.</div></div>
+      <div class="campo"><span class="et">Familia y modelo</span><div>T1. Cadena.</div></div>
+      <div class="campo"><span class="et">Hipótesis</span><div>Sin campo; $N$ par.</div></div>
+      <div class="campo"><span class="et">Estrategia</span><div>D2: la suma sobre un espín de un producto de dos factores.</div></div>
+      <details><summary>Resolución</summary><div class="cuerpo">
+        <ol class="deduccion">
+      <li><b>(a)</b> Con $a=e^K-1$: $\displaystyle\sum_\sigma(1+a\delta_{s\sigma})(1+a\delta_{\sigma s^\prime})=q+2a+a^2\delta_{ss^\prime}$.</li>
+      <li><b>Se identifica</b> con $A(1+\bar a\,\delta_{ss^\prime})$: $A=q+2a$ y $\bar a=\dfrac{a^2}{q+2a}$, es decir $e^{\bar K}=1+\dfrac{(e^K-1)^2}{q-2+2e^K}$.</li>
+      <li><b>(b)</b> $x^\prime=\dfrac1{1+\bar a}$ con $a=\dfrac{1-x}x$: $x^\prime=\dfrac{x\big[2+(q-2)x\big]}{1+(q-1)x^2}$.</li>
+      <li><b>Fijos:</b> $x=0$, o $1+(q-1)x^2=2+(q-2)x$, que se factoriza como $(x-1)\big[(q-1)x+1\big]=0$. La raíz negativa no es física.</li>
+      <li><b>Estabilidad:</b> $R^\prime(0)=2$. En $x=1$, con $u=\dfrac{1-x}{1+(q-1)x}$ la transformación es $u^\prime=u^2$: derivada nula.</li>
+    </ol>
+        <div class="resultado">$x^\prime=\dfrac{x\,[2+(q-2)x]}{1+(q-1)x^2}$; $\;x=0$ ($T=0$) inestable, $x=1$ ($T=\infty$) estable</div>
+      </div></details>
+      <div class="campo"><span class="et">Verificación</span><div>Con $q=2$, $x^\prime=\dfrac{2x}{1+x^2}$, que es $\tanh\bar K_I=\tanh^2K_I$ con $K=2K_I$. $u$ es el cociente de autovalores de la matriz de transferencia.</div></div>
+      <div class="campo"><span class="et">Interpretación física</span><div>Cualquier temperatura distinta de cero fluye a temperatura infinita: no hay transición para ningún $q$. Cerca de $x=0$, $x$ se duplica en cada paso, así que $\xi\sim\dfrac1x=e^{J/kT}$.</div></div>
+      <label class="marca-resuelto"><input type="checkbox" data-id="G2"> Lo entendí</label>
+    </div>
+  </article>
+  <article class="problema" id="G3">
+    <header><h3 id="G3-t" data-corto="G3 Uno de cada l">G3 · Una decimación con cualquier factor</h3><span class="nivel">Nivel 2</span><span class="fuente">Segundo parcial del 1.er cuatrimestre de 2017, problema 3 (enunciado parafraseado).</span></header>
+    <div class="cuerpo">
+      <div class="campo"><span class="et">Enunciado</span><div>Una cadena de Ising cerrada, sin campo, tiene $N$ espines y acoplamiento $K$. (a) Si $l$ divide a $N$, probá que los espines en los múltiplos de $l$ se comportan como una cadena de Ising con $\tanh K^\prime=(\tanh K)^l$. (b) Hallá los puntos fijos y su estabilidad.</div></div>
+      <div class="campo"><span class="et">Datos e incógnitas</span><div>Datos: $K$, $l$. Incógnita: $K^\prime$.</div></div>
+      <div class="campo"><span class="et">Familia y modelo</span><div>T1.</div></div>
+      <div class="campo"><span class="et">Hipótesis</span><div>Sin campo.</div></div>
+      <div class="campo"><span class="et">Estrategia</span><div>La probabilidad marginal es un producto de elementos de $q^l$.</div></div>
+      <details><summary>Resolución</summary><div class="cuerpo">
+        <ol class="deduccion">
+      <li><b>(a)</b> $P(s_1,\dots,s_N)=\dfrac1Z\displaystyle\prod q_{s_is_{i+1}}$. Al sumar los $l-1$ espines entre dos múltiplos de $l$ queda $(q^l)_{ss^\prime}$.</li>
+      <li><b>$q^l$ en sus autovectores:</b> $\dfrac{1}{\sqrt2}(1,\pm1)$, con $\lambda_+=2\cosh K$, $\lambda_-=2\operatorname{senh}K$. $(q^l)_{ss^\prime}=\dfrac{\lambda_+^l+ss^\prime\lambda_-^l}2$.</li>
+      <li><b>Todo $A\,e^{K^\prime ss^\prime}$</b> es $A\cosh K^\prime\,(1+ss^\prime\tanh K^\prime)$. Comparando, $\tanh K^\prime=\Big(\dfrac{\lambda_-}{\lambda_+}\Big)^l$.</li>
+      <li><b>(b)</b> $t^\prime=t^l$: $t=0$ y $t=1$. Derivadas: 0 y $l$. Con $J\lt0$ y $l$ impar está también $t=-1$, inestable.</li>
+    </ol>
+        <div class="resultado">$\tanh K^\prime=(\tanh K)^l$; $\;K=0$ estable, $K=\infty$ inestable</div>
+      </div></details>
+      <div class="campo"><span class="et">Verificación</span><div>$l=1$ no cambia nada; hacer $l$ y después $l^\prime$ da $ll^\prime$. $\langle s_0s_l\rangle=t^l$ es la correlación entre vecinos de la cadena nueva.</div></div>
+      <div class="campo"><span class="et">Interpretación física</span><div>La demostración no usa que $\ell$ sea 2: el grupo de renormalización es el mismo con cualquier paso. Con $l$ par, un antiferromagneto pasa a ser ferromagneto, porque los espines que quedan son de la misma subred.</div></div>
+      <label class="marca-resuelto"><input type="checkbox" data-id="G3"> Lo entendí</label>
+    </div>
+  </article>
+  <article class="problema" id="G4">
+    <header><h3 id="G4-t" data-corto="G4 Una red de triángulos">G4 · Una red jerárquica y su función de partición</h3><span class="nivel">Nivel 4</span><span class="fuente">Problema 8 del <a href="../recursos/parciales.html#p8-8">compilado de problemas de parcial</a>, tema Landau y renormalización (enunciado parafraseado). No se identificó de qué examen es.</span></header>
+    <div class="cuerpo">
+      <div class="campo"><span class="et">Enunciado</span><div>La red de nivel 0 es un triángulo. En cada iteración se toma el punto medio de cada lado de los triángulos sombreados y cada uno se divide en tres (figura). Hay un espín en cada vértice y $\varepsilon=-Jss^\prime$. La red de nivel $n$ tiene $3^{n-1}$ elementos con tres espines nuevos $\sigma$. (a) Mostrá que al eliminar los $\sigma$ queda la misma interacción con $\bar K(K)$. (b) Hallá $\alpha_n$ en $Z^{(n)}(K)=\alpha_n(K)\,Z^{(n-1)}(\bar K)$. (c) Hallá $Z^{(2)}$.</p>  <figure>
+    <svg viewBox="0 0 620 202" role="img" aria-label="Red de triángulos en los niveles cero, uno y dos"><path d="M20.0 165.0L190.0 165.0L105.0 18.0Z" stroke="var(--ink-2)" stroke-width="2" fill="none"/><text class="fig-sans" x="105" y="192" text-anchor="middle">n = 0</text><path d="M220.0 165.0L305.0 165.0L262.5 91.5Z" stroke="var(--ink-2)" stroke-width="2" fill="none"/><path d="M305.0 165.0L390.0 165.0L347.5 91.5Z" stroke="var(--ink-2)" stroke-width="2" fill="none"/><path d="M262.5 91.5L347.5 91.5L305.0 18.0Z" stroke="var(--ink-2)" stroke-width="2" fill="none"/><circle cx="305.0" cy="165.0" r="4" fill="var(--naranja)"/><circle cx="347.5" cy="91.5" r="4" fill="var(--naranja)"/><circle cx="262.5" cy="91.5" r="4" fill="var(--naranja)"/><text class="fig-sans" x="305" y="192" text-anchor="middle">n = 1</text><path d="M420.0 165.0L462.5 165.0L441.2 128.2Z" stroke="var(--ink-2)" stroke-width="2" fill="none"/><path d="M462.5 165.0L505.0 165.0L483.8 128.2Z" stroke="var(--ink-2)" stroke-width="2" fill="none"/><path d="M441.2 128.2L483.8 128.2L462.5 91.5Z" stroke="var(--ink-2)" stroke-width="2" fill="none"/><circle cx="462.5" cy="165.0" r="4" fill="var(--naranja)"/><circle cx="483.8" cy="128.2" r="4" fill="var(--naranja)"/><circle cx="441.2" cy="128.2" r="4" fill="var(--naranja)"/><path d="M505.0 165.0L547.5 165.0L526.2 128.2Z" stroke="var(--ink-2)" stroke-width="2" fill="none"/><path d="M547.5 165.0L590.0 165.0L568.8 128.2Z" stroke="var(--ink-2)" stroke-width="2" fill="none"/><path d="M526.2 128.2L568.8 128.2L547.5 91.5Z" stroke="var(--ink-2)" stroke-width="2" fill="none"/><circle cx="547.5" cy="165.0" r="4" fill="var(--naranja)"/><circle cx="568.8" cy="128.2" r="4" fill="var(--naranja)"/><circle cx="526.2" cy="128.2" r="4" fill="var(--naranja)"/><path d="M462.5 91.5L505.0 91.5L483.8 54.8Z" stroke="var(--ink-2)" stroke-width="2" fill="none"/><path d="M505.0 91.5L547.5 91.5L526.2 54.8Z" stroke="var(--ink-2)" stroke-width="2" fill="none"/><path d="M483.8 54.8L526.2 54.8L505.0 18.0Z" stroke="var(--ink-2)" stroke-width="2" fill="none"/><circle cx="505.0" cy="91.5" r="4" fill="var(--naranja)"/><circle cx="526.2" cy="54.8" r="4" fill="var(--naranja)"/><circle cx="483.8" cy="54.8" r="4" fill="var(--naranja)"/><circle cx="505.0" cy="165.0" r="4" fill="var(--acc)"/><circle cx="547.5" cy="91.5" r="4" fill="var(--acc)"/><circle cx="462.5" cy="91.5" r="4" fill="var(--acc)"/><text class="fig-sans" x="505" y="192" text-anchor="middle">n = 2</text></svg>
+    <figcaption>La red de triángulos. En naranja, los espines que se eliminan en el primer paso: tres por elemento.</figcaption>
+  </figure>
+  <p></div></div>
+      <div class="campo"><span class="et">Datos e incógnitas</span><div>Datos: $K=\beta J$. Incógnitas: $\bar K$, $\alpha_n$, $Z^{(2)}$.</div></div>
+      <div class="campo"><span class="et">Familia y modelo</span><div>T3. Red jerárquica.</div></div>
+      <div class="campo"><span class="et">Hipótesis</span><div>Sin campo.</div></div>
+      <div class="campo"><span class="et">Estrategia</span><div>En un elemento, cada $\sigma$ se une a los otros dos y a dos vértices.</div></div>
+      <details><summary>Resolución</summary><div class="cuerpo">
+        <ol class="deduccion">
+      <li><b>(a)</b> $W(s_1,s_2,s_3)$ toma sólo dos valores, por la simetría. <b>Vértices iguales:</b> $A=e^{9K}+3e^K+4e^{-3K}$. <b>Uno distinto:</b> un $\sigma$ ve $2K$ y los otros dos, nada: $B=e^{5K}+4e^K+3e^{-3K}$.</li>
+      <li><b>Un triángulo con $\bar K$</b> da $a\,e^{3\bar K}$ y $a\,e^{-\bar K}$. Entonces $e^{4\bar K}=\dfrac AB$ y $a=A^{1/4}B^{3/4}$.</li>
+      <li><b>(b)</b> Un factor $a$ por elemento: $\alpha_n=\big(A^{1/4}B^{3/4}\big)^{3^{n-1}}$.</li>
+      <li><b>(c)</b> $Z^{(1)}(K)=2A+6B=2e^{9K}+6e^{5K}+30e^K+26e^{-3K}$. En $\bar K$, cada potencia de $e^{4\bar K}$ es un cociente $\frac AB$, y el factor $A^{3/4}B^{9/4}$ elimina las raíces.</li>
+    </ol>
+        <div class="resultado">$\bar K=\dfrac14\ln\dfrac{A(K)}{B(K)}$, $\quad Z^{(2)}(K)=2A^3+6A^2B+30AB^2+26B^3$</div>
+      </div></details>
+      <div class="campo"><span class="et">Verificación</span><div>En $K=0$: $A=B=8$ y $Z^{(2)}=64\cdot8^3=2^{15}$, con 15 espines. $K$ grande: $2e^{27K}$, y hay 27 vínculos. Control de (a): $Z^{(1)}$ es la suma de los 64 estados.</div></div>
+      <div class="campo"><span class="et">Interpretación física</span><div>Con $K$ grande, $\bar K\simeq K-e^{-4K}$: siempre menor que $K$. No hay punto fijo intermedio, y la red no se ordena a ninguna temperatura distinta de cero. El acoplamiento baja tan despacio que $\xi$ crece como la exponencial de una exponencial. El enunciado sugiere $\bar K=\ln\frac AB$: es lo mismo si se llama $A$ y $B$ a las raíces cuartas.</div></div>
+      <label class="marca-resuelto"><input type="checkbox" data-id="G4"> Lo entendí</label>
+    </div>
+  </article>
+  <article class="problema" id="G5">
+    <header><h3 id="G5-t" data-corto="G5 Dos líneas con cuatro espines">G5 · Una escalera con acoplamiento de cuatro</h3><span class="nivel">Nivel 4</span><span class="fuente">Guía 8 (2025, 2.º cuatrimestre), problema 3 (enunciado parafraseado). Segundo parcial del 1.er cuatrimestre de 2019, problema 3 (enunciado parafraseado).</span></header>
+    <div class="cuerpo">
+      <div class="campo"><span class="et">Enunciado</span><div>Una cadena cerrada está formada por dos líneas de $N$ espines, con $N$ par. La energía tiene términos $-J(s_is_{i+1}+s_i^\prime s_{i+1}^\prime)$ y $-J^\prime s_is_i^\prime s_{i+1}s_{i+1}^\prime$, sin campo. Con $x=e^{2\beta J}$ y $w=e^{\beta J^\prime}$, hallá la transformación que elimina los espines pares. Agregamos: hallá los puntos fijos.</div></div>
+      <div class="campo"><span class="et">Datos e incógnitas</span><div>Datos: $x$, $w$. Incógnitas: $\bar x$, $\bar w$.</div></div>
+      <div class="campo"><span class="et">Familia y modelo</span><div>T2. Escalera.</div></div>
+      <div class="campo"><span class="et">Hipótesis</span><div>Sin campo; eslabones enteros.</div></div>
+      <div class="campo"><span class="et">Estrategia</span><div>El peso de un tramo depende sólo de $\alpha=s_is_{i+1}$ y $\alpha^\prime=s_i^\prime s_{i+1}^\prime$, y la suma es una convolución.</div></div>
+      <details><summary>Resolución</summary><div class="cuerpo">
+        <ol class="deduccion">
+      <li><b>Pesos de un tramo:</b> $f_{++}=xw$, $f_{--}=\dfrac wx$, $f_{+-}=f_{-+}=\dfrac1w$. Los subíndices son $\alpha$ y $\alpha^\prime$.</li>
+      <li><b>Dos tramos:</b> cada signo total se arma con dos signos intermedios. $F_{++}=f_{++}^2+f_{--}^2+2f_{+-}^2$, $F_{--}=2f_{++}f_{--}+2f_{+-}^2$, $F_{+-}=2f_{+-}(f_{++}+f_{--})$.</li>
+      <li><b>Se identifican</b> con $A\bar x\bar w$, $A\dfrac{\bar w}{\bar x}$ y $\dfrac A{\bar w}$: tres ecuaciones, tres incógnitas. $\bar x^2=\dfrac{F_{++}}{F_{--}}$ y $\bar w^4=\dfrac{F_{++}F_{--}}{F_{+-}^2}$.</li>
+      <li><b>Autovalores de un tramo:</b> $\lambda_1=xw+\dfrac wx+\dfrac2w$, $\lambda_2=w\Big(x-\dfrac1x\Big)$ dos veces, $\lambda_3=xw+\dfrac wx-\dfrac2w$. En dos tramos se elevan al cuadrado: los cocientes $\dfrac{\lambda_2}{\lambda_1}$ y $\dfrac{\lambda_3}{\lambda_1}$ también.</li>
+    </ol>
+        <div class="resultado">$\bar x^2=\dfrac{w^2(x^2+x^{-2})+2w^{-2}}{2(w^2+w^{-2})}$, $\qquad\bar w^4=\dfrac{\big[w^2(x^2+x^{-2})+2w^{-2}\big](w^2+w^{-2})}{2(x+x^{-1})^2}$</div>
+      </div></details>
+      <div class="campo"><span class="et">Verificación</span><div>Con $w=1$: $\bar x=\dfrac{x+x^{-1}}2=\cosh2K$, la cadena simple, y $\bar w=1$: las líneas siguen separadas. Con $x=1$: $\bar x=1$ y $\bar w^2=\dfrac{w^2+w^{-2}}2$.</div></div>
+      <div class="campo"><span class="et">Interpretación física</span><div>Fijos: los cocientes valen 0 o 1. $(0,0)$ es temperatura infinita. $(1,1)$ es $T=0$ con orden en las dos líneas. $(0,1)$ es $x=1$, $w=\infty$: el producto $ss^\prime$ está ordenado y cada espín por separado, no. Sólo el primero es estable en todas las direcciones.</div></div>
+      <label class="marca-resuelto"><input type="checkbox" data-id="G5"> Lo entendí</label>
+    </div>
+  </article>
+</section>
+
+<!-- ============================ H ============================ -->
+<section class="sec" id="H" data-letra="H" data-titulo="Resolución guiada">
+  <span class="rot">H · Resolución guiada</span>
+  <h2>Resolución guiada</h2>
+  <p>Resolvé cada paso antes de pasar al siguiente. Si te trabás, pedí una pista; la resolución del paso aparece cuando respondés bien o cuando la pedís. Se puede escribir con coma decimal, fracciones, <code>pi</code> o <code>sqrt()</code>.</p>
+  <div class="guiado" id="guiado-h1">
+    <header><h3 id="H1" data-corto="H1 Eslabones y cuatro espines">H1 · Una escalera que es una cadena disfrazada</h3><span class="fuente">Guía 8 (2025, 2.º cuatrimestre), problema 2 (enunciado parafraseado). Recuperatorio del segundo parcial del 1.er cuatrimestre de 2019, problema 3 (enunciado parafraseado).</span></header>
+    <div class="enunciado"><p>Dos líneas de $N$ espines, con $N$ par y cerradas, tienen energía $-J\sum s_is_i^\prime-J^\prime\sum s_is_i^\prime s_{i+1}s_{i+1}^\prime$. Con $x=e^{\beta J}$ y $w=e^{\beta J^\prime}$, buscamos la transformación que elimina los espines pares.</p></div>
+    <div class="paso" data-tipo="opcion" data-nombre="Variable">
+      <p>¿De qué depende la energía?</p>
+      <div class="opciones">
+        <button type="button" data-ok>Sólo de los productos $\sigma_i=s_is_i^\prime$</button>
+        <button type="button" data-fb="Fijate en que siempre aparecen de a pares del mismo eslabón.">De cada espín por separado</button>
+        <button type="button" data-fb="No hay términos a lo largo de una línea.">De $s_is_{i+1}$</button>
+      </div>
+      <template class="pista">Escribí la energía con $\sigma_i$.</template>
+      <div class="resol-paso"><p>$H=-J\sum\sigma_i-J^\prime\sum\sigma_i\sigma_{i+1}$.</p></div>
+    </div>
+    <div class="paso" data-tipo="opcion" data-nombre="Reconocer">
+      <p>En términos de $\sigma$ es una cadena de Ising con…</p>
+      <div class="opciones">
+        <button type="button" data-ok>acoplamiento $\beta J^\prime$ y campo $\beta J$</button>
+        <button type="button" data-fb="El término lineal es el campo.">acoplamiento $\beta J$ y campo $\beta J^\prime$</button>
+        <button type="button" data-fb="Hay un término lineal en $\sigma$.">acoplamiento $\beta J$ sin campo</button>
+      </div>
+      <template class="pista">Compará con C3.</template>
+      <div class="resol-paso"><p>$K\to\beta J^\prime$, $e^K=w$; $b\to\beta J$, $e^b=x$. Cada $\sigma$ viene de 2 estados: un factor 2 por eslabón.</p></div>
+    </div>
+    <div class="paso" data-tipo="opcion" data-nombre="Suma">
+      <p>Eliminar un $\sigma$ entre $\sigma_1$ y $\sigma_3$ da…</p>
+      <div class="opciones">
+        <button type="button" data-ok>$x\,w^{\sigma_1+\sigma_3}+x^{-1}w^{-(\sigma_1+\sigma_3)}$</button>
+        <button type="button" data-fb="El intermedio se acopla a cada uno, no al producto.">$x\,w^{\sigma_1\sigma_3}+x^{-1}w^{-\sigma_1\sigma_3}$</button>
+        <button type="button" data-fb="Falta el campo sobre el que se suma.">$w^{\sigma_1+\sigma_3}+w^{-(\sigma_1+\sigma_3)}$</button>
+      </div>
+      <template class="pista">$\sigma_2=\pm1$.</template>
+      <div class="resol-paso"><p>Valores: $xw^2+x^{-1}w^{-2}$, $xw^{-2}+x^{-1}w^2$ y $x+x^{-1}$.</p></div>
+    </div>
+    <div class="paso" data-tipo="opcion" data-nombre="Campo">
+      <p>$\bar x^2$ es…</p>
+      <div class="opciones">
+        <button type="button" data-ok>$x^2\,\dfrac{xw^2+x^{-1}w^{-2}}{xw^{-2}+x^{-1}w^2}$</button>
+        <button type="button" data-fb="El eslabón que queda conserva su propio $J$.">$\dfrac{xw^2+x^{-1}w^{-2}}{xw^{-2}+x^{-1}w^2}$</button>
+        <button type="button" data-fb="Son dos vecinos eliminados, uno de cada lado.">$x\,\dfrac{xw^2+x^{-1}w^{-2}}{xw^{-2}+x^{-1}w^2}$</button>
+      </div>
+      <template class="pista">D1, con el campo propio aparte.</template>
+      <div class="resol-paso"><p>$e^{2\bar b}=e^{2b}\dfrac{\cosh(2K+b)}{\cosh(2K-b)}$.</p></div>
+    </div>
+    <div class="paso" data-tipo="opcion" data-nombre="Acoplamiento">
+      <p>$\bar w^4$ es…</p>
+      <div class="opciones">
+        <button type="button" data-ok>$\dfrac{(xw^2+x^{-1}w^{-2})(xw^{-2}+x^{-1}w^2)}{(x+x^{-1})^2}$</button>
+        <button type="button" data-fb="Revisá D1: el denominador va al cuadrado.">$\dfrac{(xw^2+x^{-1}w^{-2})(xw^{-2}+x^{-1}w^2)}{x+x^{-1}}$</button>
+        <button type="button" data-fb="Ese es el del campo.">$\dfrac{xw^2+x^{-1}w^{-2}}{xw^{-2}+x^{-1}w^2}$</button>
+      </div>
+      <template class="pista">$e^{4\bar K}=\dfrac{W_{++}W_{--}}{W_{+-}^2}$.</template>
+      <div class="resol-paso"><p>Con $x=1$: $\bar w^2=\dfrac{w^2+w^{-2}}2$, la cadena sin campo.</p></div>
+    </div>
+    <div class="paso" data-tipo="numero" data-nombre="Un paso">
+      <p>Con $x=1{,}1$ y $w=2$, ¿cuánto vale $\bar x$?</p>
+      <div class="entradas">
+        <label>$\bar x$ = <input inputmode="decimal" data-valor="1.1964" data-mostrar="1,1964" data-tol="0.004" data-nombre="número" data-errores="[{&quot;valor&quot;: 1.0894, &quot;tol&quot;: 0.004, &quot;fb&quot;: &quot;Falta el campo propio del eslabón.&quot;}, {&quot;valor&quot;: 1.4314, &quot;tol&quot;: 0.004, &quot;fb&quot;: &quot;Ese es $\\bar x^2$.&quot;}]"></label>
+      </div>
+      <template class="pista">$xw^2+\dfrac1{xw^2}=4{,}6273$ y $\dfrac x{w^2}+\dfrac{w^2}x=3{,}9114$.</template>
+      <div class="resol-paso"><p>$1{,}1\sqrt{1{,}1830}$. El campo efectivo crece: con $w=2$, casi se duplica su logaritmo.</p></div>
+    </div>
+    <div class="solucion-final"><p>$\bar x=x\sqrt{\dfrac{xw^2+x^{-1}w^{-2}}{xw^{-2}+x^{-1}w^2}}$, $\quad\bar w=\Bigg[\dfrac{(xw^2+x^{-1}w^{-2})(xw^{-2}+x^{-1}w^2)}{(x+x^{-1})^2}\Bigg]^{1/4}$. Son las de C3 con $\eta=x^{-2}$ y $\tau=w^{-4}$.</p></div>
+  </div>
+  <div class="guiado" id="guiado-h2">
+    <header><h3 id="H2" data-corto="H2 Una red con transición">H2 · La red de rombos, del punto fijo al exponente</h3><span class="fuente">Propio, sobre C6. La red es de Berker y Ostlund (1979).</span></header>
+    <div class="enunciado"><p>En la red de rombos cada vínculo se reemplaza por dos caminos de dos vínculos. Buscamos la temperatura crítica y el exponente $\nu$, de manera exacta.</p></div>
+    <div class="paso" data-tipo="opcion" data-nombre="Un camino">
+      <p>Al sumar el espín del medio de un camino, el acoplamiento que queda es…</p>
+      <div class="opciones">
+        <button type="button" data-ok>$\frac12\ln\cosh2K$</button>
+        <button type="button" data-fb="No es lineal.">$K/2$</button>
+        <button type="button" data-fb="Eso es en paralelo.">$2K$</button>
+      </div>
+      <template class="pista">C2 con $\ell=2$.</template>
+      <div class="resol-paso"><p>$2\cosh K(s+s^\prime)$ vale $2\cosh2K$ o 2.</p></div>
+    </div>
+    <div class="paso" data-tipo="opcion" data-nombre="Los dos">
+      <p>El elemento completo da…</p>
+      <div class="opciones">
+        <button type="button" data-ok>$\bar K=\ln\cosh2K$</button>
+        <button type="button" data-fb="En paralelo se suman.">$\bar K=\frac14\ln\cosh2K$</button>
+        <button type="button" data-fb="Eso es juntar los vínculos primero (I6).">$\bar K=\frac12\ln\cosh4K$</button>
+      </div>
+      <template class="pista">Dos caminos en paralelo.</template>
+      <div class="resol-paso"><p>El factor es $A=4\cosh2K$.</p></div>
+    </div>
+    <div class="paso" data-tipo="opcion" data-nombre="Extremos">
+      <p>Para $K$ chico y grande, $\bar K$ va como…</p>
+      <div class="opciones">
+        <button type="button" data-ok>$2K^2$ y $2K-\ln2$</button>
+        <button type="button" data-fb="Con $K$ chico es cuadrático.">$2K$ y $2K$</button>
+        <button type="button" data-fb="Mirá el coeficiente del coseno hiperbólico.">$K^2$ y $K$</button>
+      </div>
+      <template class="pista">$\cosh u\simeq1+\frac{u^2}2$ y $\frac{e^u}2$.</template>
+      <div class="resol-paso"><p>Baja si $K$ es chico y crece si es grande: en el medio hay un punto fijo inestable.</p></div>
+    </div>
+    <div class="paso" data-tipo="numero" data-nombre="Punto fijo">
+      <p>¿Cuánto vale $K^*$?</p>
+      <div class="entradas">
+        <label>$K^*$ = <input inputmode="decimal" data-valor="0.6094" data-mostrar="0,6094" data-tol="0.004" data-nombre="número" data-errores="[{&quot;valor&quot;: 0.3047, &quot;tol&quot;: 0.004, &quot;fb&quot;: &quot;Ese es el de la red cuadrada aproximada.&quot;}]"></label>
+      </div>
+      <template class="pista">Probá con 0,6 y 0,62.</template>
+      <div class="resol-paso"><p>$\cosh1{,}2188=1{,}839=e^{0{,}6094}$.</p></div>
+    </div>
+    <div class="paso" data-tipo="numero" data-nombre="Autovalor">
+      <p>¿Cuánto vale $\Lambda=\dfrac{\dd\bar K}{\dd K}$ en el punto fijo?</p>
+      <div class="entradas">
+        <label>$\Lambda$ = <input inputmode="decimal" data-valor="1.6786" data-mostrar="1,6786" data-tol="0.004" data-nombre="número" data-errores="[{&quot;valor&quot;: 0.8393, &quot;tol&quot;: 0.004, &quot;fb&quot;: &quot;Falta el 2 de la regla de la cadena.&quot;}]"></label>
+      </div>
+      <template class="pista">$2\tanh2K^*$.</template>
+      <div class="resol-paso"><p>Mayor que 1: inestable.</p></div>
+    </div>
+    <div class="paso" data-tipo="numero" data-nombre="Exponente">
+      <p>¿Cuánto vale $\nu$?</p>
+      <div class="entradas">
+        <label>$\nu$ = <input inputmode="decimal" data-valor="1.338" data-mostrar="1,338" data-tol="0.004" data-nombre="número" data-errores="[{&quot;valor&quot;: 0.747, &quot;tol&quot;: 0.004, &quot;fb&quot;: &quot;Ese es $y=\\frac1\\nu$.&quot;}]"></label>
+      </div>
+      <template class="pista">$\dfrac{\ln2}{\ln\Lambda}$: cada paso duplica la distancia.</template>
+      <div class="resol-paso"><p>$\dfrac{0{,}6931}{0{,}5179}$. En la red cuadrada es 1.</p></div>
+    </div>
+    <div class="solucion-final"><p>$kT_c=\dfrac J{0{,}609}=1{,}64J$ y $\nu=1{,}34$. $K\propto\frac1T$ es regular en $T_c$, así que $\xi\propto|T-T_c|^{-1{,}34}$.</p></div>
+  </div>
+</section>
+
+<!-- ============================ I ============================ -->
+<section class="sec" id="I" data-letra="I" data-titulo="Práctica autónoma" data-subindice="no">
+  <span class="rot">I · Práctica autónoma</span>
+  <h2>Práctica autónoma</h2>
+  <p>Diez problemas. El 2 y el 3 son de la guía y de parcial; los demás completan lo que la guía no pide. Abrí la pista sólo después de haberlo intentado. El progreso queda guardado en este navegador.</p>
+  <article class="problema" id="I1">
+    <header><h3>I1 · Verdadero o falso, con justificación</h3><span class="nivel">Nivel 1</span><span class="fuente">Propio.</span></header>
+    <div class="cuerpo">
+      <p>(a) Al decimar, la energía media por espín de los que quedan es la misma. (b) Un punto fijo estable describe una fase. (c) $\nu$ depende del factor $\ell$ elegido. (d) Si $\bar K\lt K$ para todo $K$ finito, no hay transición con $T\gt0$. (e) En un punto fijo la longitud de correlación es cero o infinita. (f) $A$ se puede ignorar al calcular la entropía.</p>
+      <details><summary>Pista</summary><div class="cuerpo">(e): $\xi=\ell\,\xi$.</div></details>
+      <details><summary>Resultado</summary><div class="cuerpo">F, V, F, V, V, F.</div></details>
+      <details><summary>Solución completa</summary><div class="cuerpo"><p>(a) Los valores medios de los espines sí; la energía cambia, porque cambian $J$ y el número de vínculos. (b) Todos los sistemas de su cuenca se ven iguales desde lejos. (c) $\Lambda$ depende y $y$ no. (d) Todos fluyen a $K=0$. (e) Son las únicas soluciones. (f) $A$ lleva la entropía de los espines sumados.</p></div></details>
+      <label class="marca-resuelto"><input type="checkbox" data-id="I1"> Lo resolví</label>
+    </div>
+  </article>
+  <article class="problema" id="I2">
+    <header><h3>I2 · Un árbol con campo</h3><span class="nivel">Nivel 3</span><span class="fuente">Guía 8 (2025, 2.º cuatrimestre), problema 4 (enunciado parafraseado).</span></header>
+    <div class="cuerpo">
+      <p>En un árbol, un espín raíz tiene dos vecinos; cada uno de ellos, otros dos, y cada uno de esos, dos hojas: 15 espines. El acoplamiento es $K$ y hay un campo $b$. Hallá $Z$ como expresión en potencias de $x=e^K$ e $y=e^b$.</p>
+      <details><summary>Pista</summary><div class="cuerpo">Seguí dos pesos, $P$ y $M$: el de una rama con su raíz hacia arriba o hacia abajo.</div></details>
+      <details><summary>Resultado</summary><div class="cuerpo">$P_0=y$, $M_0=y^{-1}$; $P_{n+1}=y\Big(xP_n+\dfrac{M_n}x\Big)^2$, $M_{n+1}=\dfrac1y\Big(\dfrac{P_n}x+xM_n\Big)^2$; $Z=P_3+M_3$.</div></details>
+      <details><summary>Solución completa</summary><div class="cuerpo"><p>$P_1=y\Big(xy+\dfrac1{xy}\Big)^2$, $M_1=\dfrac1y\Big(\dfrac yx+\dfrac xy\Big)^2$, y así. No hay divisiones por sumas: queda un polinomio en $x^{\pm1}$, $y^{\pm1}$. En $x=y=1$: 1, 4, 64, 16384 y $Z=2^{15}$. En $y=1$: $2(2\cosh K)^{14}$, porque un árbol sin campo es un conjunto de vínculos independientes.</p><p>Como indica la ayuda, eliminar dos hojas cambia el campo de su nodo: $\bar b=b+\ln\dfrac{\cosh(K+b)}{\cosh(K-b)}$, y deja $K$ igual. Los pesos dicen lo mismo: $e^{2\bar b}=\dfrac{P_n}{M_n}$. Un árbol infinito es el caso exacto de Bethe (C17, C7).</p></div></details>
+      <label class="marca-resuelto"><input type="checkbox" data-id="I2"> Lo resolví</label>
+    </div>
+  </article>
+  <article class="problema" id="I3">
+    <header><h3>I3 · De a tres, con campo</h3><span class="nivel">Nivel 3</span><span class="fuente">Recuperatorio del segundo parcial del 1.er cuatrimestre de 2016, problema 3 (enunciado parafraseado).</span></header>
+    <div class="cuerpo">
+      <p>Una cadena de Ising con campo se decima sumando sobre todos los sitios que no son múltiplos de 3. (a) Hallá las ecuaciones de transformación. (b) Sin campo, hallá los puntos fijos y su estabilidad.</p>
+      <details><summary>Pista</summary><div class="cuerpo">$q^3$, con el campo repartido.</div></details>
+      <details><summary>Resultado</summary><div class="cuerpo">$e^{4\bar K}=\dfrac{W_{++}W_{--}}{W_{+-}^2}$ y $e^{2\bar b}=\dfrac{W_{++}}{W_{--}}$, con $W_{++}=x^3y^3+\dfrac{2y}x+\dfrac1{xy}$, $W_{--}=\dfrac{x^3}{y^3}+\dfrac2{xy}+\dfrac yx$, $W_{+-}=x(y^2+1+y^{-2})+x^{-3}$.</div></details>
+      <details><summary>Solución completa</summary><div class="cuerpo"><p>(a) $q=\begin{pmatrix}xy&x^{-1}\\x^{-1}&x/y\end{pmatrix}$. $(q^2)_{++}=x^2y^2+x^{-2}$, $(q^2)_{+-}=y+y^{-1}$, y una multiplicación más. En $x=y=1$ cada $W$ vale 4: dos espines sumados.</p><p>(b) $y=1$: $e^{4\bar K}=\Big(\dfrac{x^3+3x^{-1}}{3x+x^{-3}}\Big)^2$, que es $\tanh\bar K=\tanh^3K$. $K=0$ estable, $K=\infty$ inestable con $\Lambda=3$ en $e^{-2K}$. Da $\xi\propto e^{2K}$, igual que decimando de a dos.</p></div></details>
+      <label class="marca-resuelto"><input type="checkbox" data-id="I3"> Lo resolví</label>
+    </div>
+  </article>
+  <article class="problema" id="I4">
+    <header><h3>I4 · La energía libre paso a paso</h3><span class="nivel">Nivel 2</span><span class="fuente">Propio.</span></header>
+    <div class="cuerpo">
+      <p>(a) Mostrá que en la decimación de a dos sin campo $A=2\sqrt{\cosh2K}$. (b) Mostrá que $f(K)=\ln(2\cosh K)$ cumple $f(K)=\frac12\ln A(K)+\frac12f(\bar K)$. (c) Con $K_0=1$, ¿cuántos pasos hacen falta para que $K_n\lt0{,}01$?</p>
+      <details><summary>Pista</summary><div class="cuerpo">$\cosh^2\bar K=\dfrac{(1+\cosh2K)^2}{4\cosh2K}$.</div></details>
+      <details><summary>Resultado</summary><div class="cuerpo">(c) Cinco.</div></details>
+      <details><summary>Solución completa</summary><div class="cuerpo"><p>(a) $W_{++}=2\cosh2K$, $W_{+-}=2$. (b) $A\cdot2\cosh\bar K=2\sqrt{\cosh2K}\cdot\dfrac{1+\cosh2K}{\sqrt{\cosh2K}}=4\cosh^2K$. La mitad del logaritmo es $\ln(2\cosh K)$.</p><p>(c) $t$: 0,762; 0,580; 0,336; 0,113; 0,0128; 0,00016. En el quinto paso $K$ es menor que 0,01. El logaritmo de $\frac1t$ se duplica cada vez: hacen falta unos $\log_2\xi$ pasos para salir de la zona correlacionada, y alguno más para que $K$ sea despreciable.</p></div></details>
+      <label class="marca-resuelto"><input type="checkbox" data-id="I4"> Lo resolví</label>
+    </div>
+  </article>
+  <article class="problema" id="I5">
+    <header><h3>I5 · Un tablero</h3><span class="nivel">Nivel 3</span><span class="fuente">Propio.</span></header>
+    <div class="cuerpo">
+      <p>En la red cuadrada se eliminan los sitios blancos de un tablero. Cada uno deja $2\cosh K(s_1+s_2+s_3+s_4)$. (a) Mostrá que se escribe como $A\exp\big[\frac{K_1}2(\text{vecinos})+K_2(\text{opuestos})+K_4s_1s_2s_3s_4\big]$ y hallá las constantes. (b) Despreciando $K_4$ y sumando $K_1+K_2$ como un acoplamiento efectivo, hallá el punto fijo.</p>
+      <details><summary>Pista</summary><div class="cuerpo">Tres valores: suma 4, 2 y 0. Cada par de vecinos nuevos comparte dos sitios eliminados.</div></details>
+      <details><summary>Resultado</summary><div class="cuerpo">$K_1=\frac14\ln\cosh4K$, $K_2=\frac18\ln\cosh4K$, $K_4=\frac18\ln\cosh4K-\frac12\ln\cosh2K$; $K^*=0{,}507$.</div></details>
+      <details><summary>Solución completa</summary><div class="cuerpo"><p>(a) Los seis pares entran con el mismo coeficiente $\frac{K_1}2=K_2\equiv g$. Suma 4: $6g+K_4+a=\ln\cosh4K$. Suma 2: $-K_4+a=\ln\cosh2K$. Suma 0: $-2g+K_4+a=0$. Restando, $8g=\ln\cosh4K$. Un par de vecinos nuevos recibe $g$ de dos sitios; uno de segundos vecinos, de uno.</p><p>(b) $\bar K=\frac38\ln\cosh4K$: 0,507, contra 0,441. Con $\ell=\sqrt2$, $\nu=0{,}93$. Es una truncación sin un parámetro que la controle.</p></div></details>
+      <label class="marca-resuelto"><input type="checkbox" data-id="I5"> Lo resolví</label>
+    </div>
+  </article>
+  <article class="problema" id="I6">
+    <header><h3>I6 · Mover vínculos</h3><span class="nivel">Nivel 2</span><span class="fuente">Propio, método de Migdal (1975) y Kadanoff (1976).</span></header>
+    <div class="cuerpo">
+      <p>En una red de dimensión $d$ con acoplamiento $K$, se corren vínculos para que de cada $\ell$ hileras quede una con acoplamiento $\ell^{d-1}K$, y después se decima. (a) Hallá $\bar K$ para $\ell=2$. (b) ¿Qué da en $d=1$? (c) Hallá $K^*$ y $\nu$ en $d=2$. (d) Compará con la red de rombos.</p>
+      <details><summary>Pista</summary><div class="cuerpo">Primero se suman, después van en serie.</div></details>
+      <details><summary>Resultado</summary><div class="cuerpo">(a) $\bar K=\frac12\ln\cosh(2^dK)$. (c) $K^*=0{,}305$, $\nu=1{,}34$.</div></details>
+      <details><summary>Solución completa</summary><div class="cuerpo"><p>(b) Exacta, sin transición. (c) $K=\frac12\ln\cosh4K$: 0,3047; $\Lambda=2\tanh4K^*=1{,}679$. (d) En la de rombos se decima primero y se suma después. Con $K_R=2K$ las dos ecuaciones son la misma: igual $\nu$, y $K^*$ la mitad. La aproximación de mover vínculos es exacta en una red jerárquica.</p></div></details>
+      <label class="marca-resuelto"><input type="checkbox" data-id="I6"> Lo resolví</label>
+    </div>
+  </article>
+  <article class="problema" id="I7">
+    <header><h3>I7 · La regla de la mayoría</h3><span class="nivel">Nivel 4</span><span class="fuente">Propio, cálculo de Niemeijer y van Leeuwen (1974).</span></header>
+    <div class="cuerpo">
+      <p>La red triangular se divide en bloques de tres espines, y cada bloque se describe por el signo $S$ de su mayoría. (a) Con $S=+1$, hallá los estados del bloque y $\langle s_i\rangle_0$, promediando sólo con los vínculos internos. (b) Dos bloques vecinos están unidos por dos vínculos. A primer orden en ellos, hallá $\bar K$. (c) Hallá $K^*$ y $\nu$ con $\ell=\sqrt3$. (d) ¿Qué da el campo?</p>
+      <details><summary>Pista</summary><div class="cuerpo">$\langle s_i\rangle_0=S\,\Phi(K)$.</div></details>
+      <details><summary>Resultado</summary><div class="cuerpo">$\bar K=2K\Phi^2$, $\Phi=\dfrac{e^{3K}+e^{-K}}{e^{3K}+3e^{-K}}$; $K^*=0{,}336$; $\nu=1{,}13$.</div></details>
+      <details><summary>Solución completa</summary><div class="cuerpo"><p>(a) Tres iguales ($e^{3K}$) y tres con uno dado vuelta ($e^{-K}$). La magnetización de un sitio en estos últimos es $\frac{2-1}3$. (b) $\langle s_is_j\rangle_0=\Phi^2SS^\prime$ porque los bloques son independientes a orden cero.</p><p>(c) $\Phi=\frac1{\sqrt2}$ en el punto fijo: $e^{4K}=1+2\sqrt2$. $\Lambda=1{,}624$ y $\nu=\dfrac{\ln\sqrt3}{\ln\Lambda}$. La exacta es $K_c=\frac14\ln3=0{,}275$ y $\nu=1$. (d) $\bar b=3\Phi b$: $\Lambda_h=\frac3{\sqrt2}$ e $y_h=1{,}37$, contra $\frac{15}8$. El campo sale peor a este orden.</p></div></details>
+      <label class="marca-resuelto"><input type="checkbox" data-id="I7"> Lo resolví</label>
+    </div>
+  </article>
+  <article class="problema" id="I8">
+    <header><h3>I8 · Todos los exponentes</h3><span class="nivel">Nivel 3</span><span class="fuente">Propio.</span></header>
+    <div class="cuerpo">
+      <p>A partir de $f_s(u,b)=u^{d/y_t}\mathcal F(bu^{-\Delta})$, con $u\propto|T-T_c|$: (a) hallá $\alpha$, $\beta$, $\gamma$ y $\delta$. (b) Mostrá que $\alpha+2\beta+\gamma=2$ y $\gamma=\beta(\delta-1)$. (c) Mostrá que $d\nu=2-\alpha$. (d) Comprobalos con la red cuadrada: $y_t=1$, $y_h=\frac{15}8$. (e) ¿Los cumple el campo medio?</p>
+      <details><summary>Pista</summary><div class="cuerpo">$C\propto\pd_u^2f$, $m\propto\pd_bf$, $\chi\propto\pd_b^2f$. Para $\delta$, pedí que $m$ sea finita con $u\to0$.</div></details>
+      <details><summary>Resultado</summary><div class="cuerpo">(a) $\alpha=2-\dfrac d{y_t}$, $\beta=\dfrac{d-y_h}{y_t}$, $\gamma=\dfrac{2y_h-d}{y_t}$, $\delta=\dfrac{y_h}{d-y_h}$.</div></details>
+      <details><summary>Solución completa</summary><div class="cuerpo"><p>(a) $m\propto u^{d/y_t-\Delta}\mathcal F^\prime$. Con $\mathcal F^\prime(X)\sim X^{1/\delta}$ para que $u$ se cancele, $\frac1\delta=\frac{d-y_h}{y_h}$. (b) Sumando. (c) $\nu=\frac1{y_t}$. (d) $\alpha=0$, $\beta=\frac18$, $\gamma=\frac74$, $\delta=15$, $\nu=1$.</p><p>(e) (b) sí, con $0,\frac12,1,3$. (c) con $\nu=\frac12$ sólo si $d=4$: es la dimensión a partir de la cual el campo medio es correcto (C19).</p></div></details>
+      <label class="marca-resuelto"><input type="checkbox" data-id="I8"> Lo resolví</label>
+    </div>
+  </article>
+  <article class="problema" id="I9">
+    <header><h3>I9 · Un antiferromagneto</h3><span class="nivel">Nivel 2</span><span class="fuente">Propio.</span></header>
+    <div class="cuerpo">
+      <p>Una cadena tiene $J\lt0$. (a) ¿Qué pasa al decimar de a dos? ¿Y de a tres? (b) En la red de rombos, ¿un antiferromagneto y un ferromagneto tienen la misma $T_c$? (c) ¿Y en la red de triángulos de G4? Hallá $\bar K$ con $K\to-\infty$.</p>
+      <details><summary>Pista</summary><div class="cuerpo">(c) Compará $A$ y $B$ cuando dominan las exponenciales negativas.</div></details>
+      <details><summary>Resultado</summary><div class="cuerpo">(a) $t^2$ y $t^3$. (b) Sí. (c) $\bar K\to\frac14\ln\frac43$: queda ferromagnético y débil.</div></details>
+      <details><summary>Solución completa</summary><div class="cuerpo"><p>(a) De a dos el acoplamiento cambia de signo y queda ferromagnético; de a tres no. Los que quedan son de la misma subred o alternan. (b) $\cosh2K$ es par: después de un paso son iguales, y $K_c=\pm0{,}609$.</p><p>(c) $A\to4e^{-3K}$, $B\to3e^{-3K}$: $\bar K=0{,}072$. Un triángulo no puede satisfacer sus tres vínculos antiferromagnéticos. Hay muchísimos estados fundamentales, la entropía a $T=0$ no es nula y el sistema fluye al desorden desde cualquier temperatura. Se llama frustración.</p></div></details>
+      <label class="marca-resuelto"><input type="checkbox" data-id="I9"> Lo resolví</label>
+    </div>
+  </article>
+  <article class="problema" id="I10">
+    <header><h3>I10 · Una escalera hacia el infinito</h3><span class="nivel">Nivel 3</span><span class="fuente">Propio, sobre G5.</span></header>
+    <div class="cuerpo">
+      <p>En la escalera de G5: (a) mostrá que si $x\gt1$ y $w=1$, no se genera interacción de cuatro espines. (b) Partí de $w\gg1$ y $x$ apenas mayor que 1 y describí el flujo. (c) ¿Cuántas longitudes de correlación hay?</p>
+      <details><summary>Pista</summary><div class="cuerpo">Usá los cocientes $u=\dfrac{\lambda_2}{\lambda_1}$ y $v=\dfrac{\lambda_3}{\lambda_1}$, que se elevan al cuadrado.</div></details>
+      <details><summary>Resultado</summary><div class="cuerpo">Dos: $\xi_s=\dfrac1{\ln(\lambda_1/\lambda_2)}$ y $\xi_{ss^\prime}=\dfrac1{\ln(\lambda_1/\lambda_3)}$.</div></details>
+      <details><summary>Solución completa</summary><div class="cuerpo"><p>(a) $\bar w^4=\dfrac{(x^2+x^{-2}+2)\cdot2}{2(x+x^{-1})^2}=1$. Las líneas son independientes: $v=u^2$. (b) $u$ es chico y va a cero en pocos pasos; $v$ está cerca de 1 y tarda mucho. En el camino, el sistema pasa cerca de $(0,1)$: el producto $ss^\prime$ parece ordenado, los espines no. (c) $\langle s_0s_j\rangle=u^j$ y $\langle s_0s_0^\prime s_js_j^\prime\rangle=v^j$. Las dos divergen sólo en $T=0$.</p></div></details>
+      <label class="marca-resuelto"><input type="checkbox" data-id="I10"> Lo resolví</label>
+    </div>
+  </article>
+</section>
+
+<!-- ============================ J ============================ -->
+<section class="sec" id="J" data-letra="J" data-titulo="Errores frecuentes">
+  <span class="rot">J · Errores frecuentes</span>
+  <h2>Errores frecuentes</h2>
+  <div class="tabla stack"><table>
+    <thead><tr><th>Error</th><th>Por qué está mal</th><th>Cómo evitarlo</th></tr></thead><tbody>
+    <tr><td data-l="Error">Olvidar el campo propio de los sitios que quedan</td><td data-l="Por qué está mal">$\bar b$ sale sin el término $b$</td><td data-l="Cómo evitarlo">G1(a)</td></tr>
+    <tr><td data-l="Error">Repartir mal $A$</td><td data-l="Por qué está mal">$Z$ queda mal por potencias</td><td data-l="Cómo evitarlo">Un factor por elemento, C8</td></tr>
+    <tr><td data-l="Error">Trabajar en $K$ cuando el punto fijo está en infinito</td><td data-l="Por qué está mal">No se puede linealizar</td><td data-l="Cómo evitarlo">Usá $e^{-2K}$, $e^{-4K}$</td></tr>
+    <tr><td data-l="Error">Decir que $\nu=\frac1\Lambda$</td><td data-l="Por qué está mal">Falta el logaritmo y $\ell$</td><td data-l="Cómo evitarlo">$\nu=\ln\ell/\ln\Lambda$</td></tr>
+    <tr><td data-l="Error">Tomar $\ell=3$ con bloques de tres sitios en un plano</td><td data-l="Por qué está mal">La longitud cambia en $\sqrt3$</td><td data-l="Cómo evitarlo">$\ell^d=$ sitios por bloque</td></tr>
+    <tr><td data-l="Error">Llamar crítico a un punto fijo estable</td><td data-l="Por qué está mal">Es una fase</td><td data-l="Cómo evitarlo">B</td></tr>
+    <tr><td data-l="Error">Descartar los factores al pedir $Z$</td><td data-l="Por qué está mal">Sólo sirve para valores medios</td><td data-l="Cómo evitarlo">G4</td></tr>
+    <tr><td data-l="Error">Creer que toda red se cierra en un acoplamiento</td><td data-l="Por qué está mal">En dos dimensiones aparecen otros</td><td data-l="Cómo evitarlo">C7</td></tr>
+  </tbody></table></div>
+  <div class="ficha aviso">
+    <span class="tipo">Observaciones sobre el material</span>
+    <ul>
+      <li><b>El problema 8</b> escribe $\bar K=\log\frac AB$. Con las sumas de Boltzmann sin raíces falta un $\frac14$. No es un error si $A$ y $B$ son las raíces cuartas, pero conviene decirlo.</li>
+      <li><b>La guía 8</b> llama $\Delta$ y $\nu$ a exponentes en la variable $\tau=e^{-4K}$. Como $T_c=0$, no son exponentes en $T-T_c$.</li>
+      <li><b>En los problemas 6 y 3 de la guía,</b> $x=e^{2\beta J}$; en el 7 y el 2, $x=e^{\beta J}$. Son sistemas distintos con dibujos parecidos.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================ K ============================ -->
+<section class="sec" id="K" data-letra="K" data-titulo="Simulaciones">
+  <span class="rot">K · Simulaciones</span>
+  <h2>Simulaciones</h2>
+  <p>El flujo en la cadena, el flujo en una variable y una red que se mira desde cada vez más lejos.</p>
+  <div class="sim" id="sim-flujo">
+    <header><h3 id="K1" data-corto="K1 El flujo de la cadena">K1 · El flujo de la cadena</h3>
+      <p>Elegí un punto inicial. Se muestran los pasos sucesivos de la decimación de a dos.</p></header>
+    <div class="zona">
+      <div class="lienzo" role="img" aria-label="Trayectoria en el plano de eta y tau"></div>
+      <div class="panel">
+        <div class="ctrl"><label for="f-k"><span>$K=\beta J$</span> <output id="f-k-o"></output></label><input type="range" id="f-k" min="0" max="3" step="0.05" value="2"></div>
+        <div class="ctrl"><label for="f-b"><span>$b=\beta\mu B$</span> <output id="f-b-o"></output></label><input type="range" id="f-b" min="0" max="1" step="0.005" value="0.01"></div>
+        <div class="lectura" id="flujo-lectura" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="nota"><b>Para explorar.</b> (1) Sin campo, la trayectoria baja por el borde derecho. (2) Con $K=3$ y $b=0{,}005$, contá los pasos hasta $\tau\simeq1$: es aproximadamente el logaritmo en base 2 de $\xi$. (3) La magnetización de la lectura no cambia en ningún paso.</div>
+  </div>
+  <div class="sim" id="sim-mapa">
+    <header><h3 id="K2" data-corto="K2 La escalera de iteraciones">K2 · La escalera de iteraciones</h3>
+      <p>Iteración gráfica de una transformación de una variable. El botón cambia entre la cadena y la red de rombos.</p></header>
+    <div class="zona">
+      <div class="lienzo" role="img" aria-label="Función de recurrencia y diagonal con la iteración gráfica"></div>
+      <div class="panel">
+        <div class="ctrl"><label for="p-k"><span>$K$ inicial</span> <output id="p-k-o"></output></label><input type="range" id="p-k" min="0.05" max="1.5" step="0.005" value="0.6"></div>
+        <p><button type="button" class="btn" id="p-red">Cambiar de red</button></p>
+        <div class="lectura" id="mapa-lectura" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="nota"><b>Para explorar.</b> (1) En la cadena todo termina en cero. (2) En la red de rombos, probá $K=0{,}605$ y $K=0{,}615$: destinos opuestos. (3) Cuanto más cerca del punto fijo, más pasos se queda ahí.</div>
+  </div>
+  <div class="sim" id="sim-lejos">
+    <header><h3 id="K3" data-corto="K3 Mirar desde lejos">K3 · Mirar desde lejos</h3>
+      <p>Red cuadrada de 81 por 81. A la derecha, la misma configuración después de una y de dos reducciones por mayoría en bloques de 3 por 3.</p></header>
+    <div class="zona">
+      <div class="lienzo" role="img" aria-label="Una configuración de Ising y sus dos reducciones"></div>
+      <div class="panel">
+        <div class="ctrl"><label for="l-t"><span>$kT/J$</span> <output id="l-t-o"></output></label><input type="range" id="l-t" min="1.6" max="3.4" step="0.02" value="2.27"></div>
+        <p><button type="button" class="btn" id="l-ir">Avanzar 200 pasos</button> <button type="button" class="btn" id="l-cero">Empezar ordenada</button></p>
+        <div class="lectura" id="lejos-lectura" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="nota"><b>Para explorar.</b> (1) Con $kT=2J$, al alejarse el cuadro se vuelve de un solo color. (2) Con $kT=3J$, se vuelve ruido. (3) Cerca de 2,27, los tres cuadros se parecen. Es una sola muestra finita: avanzá varias veces.</div>
+  </div>
+</section>
+
+<!-- ============================ L ============================ -->
+<section class="sec" id="L" data-letra="L" data-titulo="Síntesis y autoevaluación">
+  <span class="rot">L · Síntesis</span>
+  <h2>Síntesis, autoevaluación y diagnóstico</h2>
+  <h3 id="L-sint" data-corto="Síntesis">Síntesis</h3>
+  <ul>
+    <li>Eliminar espines deja la misma forma con $\bar K$, $\bar b$ y un factor $A$.</li>
+    <li>Cadena: $\tanh\bar K=\tanh^\ell K$. Fluye siempre a $K=0$.</li>
+    <li>Los puntos fijos estables son fases; el inestable, la transición.</li>
+    <li>$\nu=\ln\ell/\ln\Lambda$.</li>
+    <li>Con dos variables relevantes, todo depende de $bu^{-\Delta}$ y dos números fijan los exponentes.</li>
+    <li>En redes jerárquicas es exacto; en la red cuadrada aparecen acoplamientos nuevos.</li>
+    <li>Iterar la transformación también calcula $Z$.</li>
+  </ul>
+  <h3 id="L-mapa" data-corto="Mapa conceptual">Mapa conceptual</h3>
+  <figure>
+    <svg viewBox="0 0 640 300" role="img" aria-label="Mapa: de la suma parcial a los puntos fijos, los exponentes y la función de partición">
+      <g class="fig-sans" stroke-width="1.3">
+        <line x1="320" y1="46" x2="320" y2="92" class="fig-acc"/>
+        <line x1="320" y1="130" x2="120" y2="172" class="fig-acc"/>
+        <line x1="320" y1="130" x2="320" y2="172" class="fig-acc"/>
+        <line x1="320" y1="130" x2="520" y2="172" class="fig-acc"/>
+        <line x1="120" y1="210" x2="220" y2="252" class="fig-acc"/>
+        <line x1="320" y1="210" x2="320" y2="252" class="fig-acc"/>
+        <rect x="200" y="8" width="240" height="38" rx="8" class="fig-ink"/><text x="320" y="32" text-anchor="middle">Eliminar espines (C1)</text>
+        <rect x="180" y="92" width="280" height="38" rx="8" class="fig-acc"/><text x="320" y="116" text-anchor="middle">Constantes nuevas y factor A</text>
+        <rect x="20" y="172" width="200" height="38" rx="8" class="fig-ink"/><text x="120" y="196" text-anchor="middle">Puntos fijos (C4)</text>
+        <rect x="230" y="172" width="180" height="38" rx="8" class="fig-ink"/><text x="320" y="196" text-anchor="middle">Linealizar</text>
+        <rect x="420" y="172" width="200" height="38" rx="8" class="fig-ink"/><text x="520" y="196" text-anchor="middle">Iterar: Z (C8)</text>
+        <rect x="120" y="252" width="400" height="38" rx="8" class="fig-ink"/><text x="320" y="276" text-anchor="middle">Fases, Tc, exponentes y leyes de escala (C5)</text>
+      </g>
+    </svg>
+    <figcaption>Una sola cuenta, repetida.</figcaption>
+  </figure>
+  <h3 id="L-quiz" data-corto="Autoevaluación">Autoevaluación</h3>
+  <div class="quiz" id="quiz-c18">
+    <div class="preg"><p>1. Al decimar de a dos una cadena sin campo, $\tanh K$ pasa a…</p>
+      <div class="opciones">
+        <button type="button" data-ok data-fb="Correcto.">$\tanh^2K$</button>
+        <button type="button" data-fb="Se multiplica consigo mismo.">$\frac12\tanh K$</button>
+        <button type="button" data-fb="Eso es sumar vínculos en paralelo.">$\tanh2K$</button>
+      </div></div>
+    <div class="preg"><p>2. Un punto fijo con $\Lambda=2$ y $\ell=2$ tiene $\nu$ igual a…</p>
+      <div class="opciones">
+        <button type="button" data-fb="Es el cociente de logaritmos.">2</button>
+        <button type="button" data-ok data-fb="Correcto.">1</button>
+        <button type="button" data-fb="Eso es con $\Lambda=4$.">$\frac12$</button>
+      </div></div>
+    <div class="preg"><p>3. Un punto fijo estable en todas las direcciones describe…</p>
+      <div class="opciones">
+        <button type="button" data-ok data-fb="Correcto.">una fase</button>
+        <button type="button" data-fb="Ése tiene al menos una dirección inestable.">un punto crítico</button>
+        <button type="button" data-fb="No tiene que ver.">un sistema finito</button>
+      </div></div>
+    <div class="preg"><p>4. En la cadena, $m(b,\tau)$ cerca del punto crítico depende sólo de…</p>
+      <div class="opciones">
+        <button type="button" data-fb="Revisá los autovalores 2 y 4.">$b\tau$</button>
+        <button type="button" data-ok data-fb="Correcto.">$b/\sqrt\tau$</button>
+        <button type="button" data-fb="$b$ se duplica y $\tau$ se cuadruplica.">$b^2/\sqrt\tau$</button>
+      </div></div>
+    <div class="preg"><p>5. Al eliminar la mitad de los sitios de una red cuadrada…</p>
+      <div class="opciones">
+        <button type="button" data-fb="Aparecen tres valores distintos.">queda una red cuadrada con otro $K$ y nada más</button>
+        <button type="button" data-ok data-fb="Correcto.">aparecen otros acoplamientos</button>
+        <button type="button" data-fb="Se puede; lo que no se cierra es la forma.">la suma no se puede hacer</button>
+      </div></div>
+    <div class="preg"><p>6. Si la longitud de correlación es 16 sitios, después de dos pasos con $\ell=2$ es…</p>
+      <div class="opciones">
+        <button type="button" data-ok data-fb="Correcto.">4</button>
+        <button type="button" data-fb="Se mide en sitios nuevos.">16</button>
+        <button type="button" data-fb="Se achica.">64</button>
+      </div></div>
+  </div>
+  <h3 id="L-diag" data-corto="Criterios y diagnóstico">Criterios de dominio y diagnóstico</h3>
+  <div class="diag">
+    <label><input type="checkbox" data-id="d1"> <span>Sumo espines y despejo $\bar K$ y $\bar b$.</span></label>
+    <label><input type="checkbox" data-id="d2"> <span>Elijo una variable cómoda.</span></label>
+    <label><input type="checkbox" data-id="d3"> <span>Encuentro puntos fijos y su estabilidad.</span></label>
+    <label><input type="checkbox" data-id="d4"> <span>Calculo $\nu$.</span></label>
+    <label><input type="checkbox" data-id="d5"> <span>Deduzco una ley de escala iterando.</span></label>
+    <label><input type="checkbox" data-id="d6"> <span>Calculo $Z$ de una red finita con recurrencia.</span></label>
+    <label><input type="checkbox" data-id="d7"> <span>Explico qué es la universalidad.</span></label>
+    <div class="veredicto" aria-live="polite"></div>
+  </div>
+  <p>Anterior: <a href="clase-17.html">C17 · Campo medio</a>. Siguiente: <a href="clase-19.html">C19 · Transiciones y fenómenos críticos</a>. <a href="../index.html">Volver al índice</a>.</p>
+</section>
+</main>
+</div>
+
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/katex/auto-render.min.js"></script>
+<script src="../assets/js/graficos.js"></script>
+<script src="../assets/js/curso.js"></script>
+<script src="../assets/js/componentes.js"></script>
+<script src="../assets/js/sim-base.js"></script>
+<script src="../assets/js/sim-renorm.js"></script>
+<script src="../assets/js/estrellas.js"></script>
+</body>
+</html>

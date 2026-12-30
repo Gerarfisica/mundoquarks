@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Línea de tiempo | Juegos de Física | Mundo Quarks</title>
+  <meta name="description" content="Juego de física: ubicá descubrimientos e inventos en orden. Cinco mazos de cartas sobre instrumentos, ideas, electricidad, partículas y espacio.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;800&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#03050f;--bg2:#070d1f;--blue:#1a6cf5;--cyan:#00d4ff;--white:#eef2ff;--gray:#8892b0;--accent:#f5a623;--ok:#4ade80;--card-bg:rgba(13,25,60,0.6);--border:rgba(26,108,245,0.28);}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{background:var(--bg);color:var(--white);font-family:'Crimson Pro',Georgia,serif;font-size:1.1rem;line-height:1.6;overflow-x:hidden;}
+    nav.top{display:flex;justify-content:space-between;align-items:center;padding:1.2rem 4rem;border-bottom:1px solid var(--border);}
+    .nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;color:var(--white);text-decoration:none;letter-spacing:-0.03em;}.nav-logo span{color:var(--cyan);}
+    .nav-back{font-family:'Space Mono',monospace;font-size:0.75rem;color:var(--gray);text-decoration:none;letter-spacing:0.1em;text-transform:uppercase;border:1px solid var(--border);padding:0.5rem 1rem;white-space:nowrap;}
+    .nav-back:hover{color:var(--cyan);border-color:var(--cyan);}
+    main{max-width:1000px;margin:0 auto;padding:2rem 1.5rem 3rem;}
+    h1{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(1.9rem,5vw,3rem);line-height:1.1;letter-spacing:-0.04em;}
+    h1 span{color:var(--cyan);}
+    h2{font-family:'Syne',sans-serif;font-weight:600;font-size:1.25rem;margin-bottom:0.6rem;}
+    .bajada{color:var(--gray);margin:0.4rem 0 1.4rem;}
+    button{font-family:'Space Mono',monospace;font-size:0.78rem;color:var(--white);background:var(--bg2);border:1px solid var(--border);padding:0.6rem 0.9rem;min-height:44px;cursor:pointer;}
+    button:hover:not(:disabled){border-color:var(--cyan);}
+    button:disabled{opacity:0.4;cursor:default;}
+    button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;}
+    .niveles{display:grid;grid-template-columns:repeat(5,1fr);gap:0.5rem;}
+    .niveles button{text-align:left;line-height:1.35;}
+    .niveles button[aria-pressed=true]{border-color:var(--cyan);background:rgba(0,212,255,0.1);}
+    .niveles small{display:block;color:var(--gray);font-size:0.68rem;}
+    .marcador{display:flex;flex-wrap:wrap;gap:0.3rem 1.6rem;font-family:'Space Mono',monospace;font-size:0.78rem;color:var(--gray);margin:1rem 0 0.6rem;}
+    .marcador b{color:var(--white);}
+    .datos{font-family:'Space Mono',monospace;font-size:0.82rem;color:var(--accent);min-height:1.6em;margin-bottom:0.6rem;}
+    #campo{display:block;width:100%;background:linear-gradient(#050a1c,#0a1533);border:1px solid var(--border);}
+    .mandos{display:grid;grid-template-columns:1fr 1fr auto;gap:1rem 1.5rem;align-items:end;margin-top:1rem;}
+    .mando label{display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-size:0.8rem;color:var(--gray);}
+    .mando output{color:var(--cyan);font-weight:700;}
+    .fila{display:flex;align-items:center;gap:0.5rem;}
+    .fila input{flex:1;min-width:0;height:44px;accent-color:var(--cyan);}
+    .fila button{width:44px;padding:0;font-size:1.1rem;}
+    .fuego{background:var(--cyan);color:#03050f;border-color:var(--cyan);font-weight:700;padding:0.6rem 1.6rem;}
+    .mensaje{margin-top:1rem;padding:0.9rem 1.1rem;background:var(--card-bg);border-left:3px solid var(--blue);min-height:3.6rem;}
+    .mensaje.ok{border-color:var(--ok);}.mensaje.mal{border-color:var(--accent);}
+    .acciones{display:flex;flex-wrap:wrap;gap:0.6rem;margin-top:0.8rem;}
+    details{margin-top:0.8rem;border:1px solid var(--border);background:var(--card-bg);padding:0.8rem 1.1rem;}
+    summary{cursor:pointer;font-family:'Syne',sans-serif;font-weight:600;}
+    details p{margin-top:0.6rem;}
+    .ec{font-family:'Space Mono',monospace;font-size:0.85rem;color:var(--cyan);overflow-wrap:anywhere;}
+    .info{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:2.5rem;padding-top:1.8rem;border-top:1px solid var(--border);}
+    .info ul{padding-left:1.2rem;color:#c3cbe4;}
+    .info p{color:#c3cbe4;margin-bottom:0.6rem;}
+    .info a{color:var(--cyan);}
+    [hidden]{display:none!important;}
+    .pie{text-align:center;padding:1.5rem;font-family:'Space Mono',monospace;font-size:0.65rem;color:var(--gray);}.pie a{color:inherit;}
+    @media(max-width:700px){nav.top{padding:1rem;}.nav-logo{font-size:1.1rem;}.nav-back{padding:0.5rem 0.7rem;}main{padding:1.4rem 1rem 2rem;}.niveles{grid-template-columns:1fr 1fr;}.mandos,.info{grid-template-columns:1fr;}.fuego{width:100%;}}
+    .turno{position:sticky;top:0;z-index:5;display:flex;gap:0.9rem;align-items:center;border:2px solid var(--accent);background:#151a33;padding:0.6rem 0.9rem;margin-top:0.5rem;}
+    .turno[hidden]{display:none;} .turno em,.hito em{font-style:normal;font-size:2rem;line-height:1.2;} .turno strong,.hito strong{font-family:'Syne',sans-serif;font-weight:600;color:var(--white);display:block;line-height:1.25;} .turno small,.hito small{color:var(--gray);font-size:0.98rem;line-height:1.3;}
+    .linea{margin-top:0.7rem;border-left:4px solid var(--border);padding-left:0.8rem;}
+    .hueco{width:100%;min-height:40px;padding:0.25rem;margin:0.3rem 0;border-style:dashed;color:var(--gray);font-size:0.85rem;} .hueco:hover{color:var(--white);}
+    .hito{display:grid;grid-template-columns:5.6rem 2.4rem 1fr;gap:0.6rem;align-items:center;border:1px solid var(--border);background:var(--card-bg);padding:0.4rem 0.8rem;margin:0.3rem 0;}
+    .hito b{font-family:'Space Mono',monospace;color:var(--cyan);font-size:0.95rem;} .hito em{font-size:1.5rem;} .hito.bien{border-color:var(--ok);} .hito.mal{border-color:#ff6b6b;} .hito.ultima{background:#13234d;}
+    .hito p{grid-column:2/-1;margin:0;font-size:1rem;color:var(--gray);}
+    .info a{color:var(--cyan);}
+    @media(max-width:700px){.hito{grid-template-columns:4.3rem 1.8rem 1fr;gap:0.4rem;padding:0.35rem 0.5rem;}.hito b{font-size:0.8rem;}.hito strong{font-size:0.95rem;}.turno em{font-size:1.6rem;}}
+  </style>
+</head>
+<body>
+<nav class="top">
+  <a href="../index.html" class="nav-logo">Mundo<span>Quarks</span></a>
+  <a href="../juegos.html" class="nav-back">← Juegos</a>
+</nav>
+<main>
+  <h1>Línea <span>de tiempo</span></h1>
+  <p class="bajada">¿Qué vino antes? Ubicá cada carta entre las que ya están en la mesa.</p>
+
+  <div class="niveles" id="niveles" role="group" aria-label="Mazos"></div>
+  <div class="marcador">
+    <span>Bien ubicadas <b id="m-bien"></b></span><span>Mejor del mazo <b id="m-nivel"></b></span><span>Total <b id="m-total"></b></span><span>Récord <b id="m-record"></b></span>
+  </div>
+  <div class="mensaje" id="mensaje" role="status" aria-live="polite"></div>
+  <div class="turno" id="turno"></div>
+  <div class="linea" id="linea" role="group" aria-label="Línea de tiempo, de lo más antiguo a lo más reciente"></div>
+
+  <div class="acciones">
+    <button id="seguir" hidden>Siguiente mazo</button>
+    <button id="repetir" hidden>Repetir mazo</button>
+    <button id="nueva">Partida nueva</button>
+  </div>
+
+  <div class="info">
+    <section>
+      <h2>Reglas</h2>
+      <ul>
+        <li>Cada mazo tiene 10 cartas: una empieza en la mesa y ubicás las otras 9.</li>
+        <li>Tocá el hueco donde va la carta. Lo más antiguo está arriba.</li>
+        <li>Cada carta bien ubicada vale 50 puntos. Si fallás, va sola a su lugar y el mazo sigue.</li>
+        <li>Podés repetir un mazo, con otro orden. Vale tu mejor resultado de la partida.</li>
+        <li>Los 5 mazos suman como máximo 2250 puntos.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Sobre las fechas</h2>
+      <p>Casi ningún descubrimiento es de un solo día ni de una sola persona. Cada carta aclara qué pasó ese año: una publicación, un aparato que funcionó o una detección.</p>
+      <p>Algunas fechas cambian según la fuente en uno o dos años. Eso no altera el orden de las cartas.</p>
+      <p>Para seguir leyendo: <a href="../historia.html" target="_blank" rel="noopener">Historia de la física</a>.</p>
+    </section>
+  </div>
+</main>
+<p class="pie">© 2025–2026 Gerardo Pozzi — Mundo Quarks · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="license noopener">CC BY-NC-SA 4.0</a></p>
+
+<script>
+'use strict';
+/* ===== Mazos en orden: dibujo, nombre, qué pasó, año, año escrito (si hace falta) y frase ===== */
+const MAZOS=[
+{n:'Instrumentos',c:[
+ ['👓','Anteojos','se fabrican en Italia',1290,'hacia 1290','No se sabe quién los inventó. En un sermón de 1306, un fraile contó que el oficio tenía menos de veinte años.'],
+ ['🔭','Telescopio','pedido de patente en Holanda',1608,'','Lo presentó el óptico Hans Lipperhey. Galileo se enteró y construyó el suyo al año siguiente.'],
+ ['🌬️','Barómetro','Torricelli, con mercurio',1643,'','Mostró que vivimos en el fondo de un mar de aire, y que ese aire pesa.'],
+ ['🕰️','Reloj de péndulo','Huygens lo inventa',1656,'','El error de los relojes pasó de unos 15 minutos por día a unos 15 segundos.'],
+ ['🌡️','Termómetro de mercurio','Fahrenheit',1714,'','Era tan parejo que dos termómetros distintos por fin marcaban lo mismo.'],
+ ['🔋','Pila eléctrica','Volta la presenta',1800,'','Fue la primera fuente de corriente continua y duradera. Sin ella no habría habido electromagnetismo.'],
+ ['🩺','Estetoscopio','Laennec',1816,'','El primero fue un cuaderno enrollado como un tubo.'],
+ ['🩻','Radiografía','Röntgen descubre los rayos X',1895,'','Una de las primeras imágenes fue la mano de su esposa, Anna Bertha, con el anillo puesto.'],
+ ['🔬','Microscopio electrónico','primer prototipo, de Ruska y Knoll',1931,'','Usa electrones en lugar de luz, y bobinas en lugar de lentes de vidrio.'],
+ ['🪡','Microscopio de efecto túnel','Binnig y Rohrer',1981,'','Recorre la superficie con una punta finísima y permite ver los átomos uno por uno.']]},
+{n:'Grandes ideas',c:[
+ ['🛁','Empuje de Arquímedes','sobre los cuerpos flotantes',-250,'hacia 250 a. C.','La historia de la bañera es famosa, pero se escribió unos dos siglos después.'],
+ ['🌞','El Sol en el centro','Copérnico publica su libro',1543,'','El libro salió el mismo año de su muerte.'],
+ ['🥚','Órbitas elípticas','Kepler, para Marte',1609,'','Las encontró con las medidas de Tycho Brahe, hechas a simple vista.'],
+ ['🍏','Leyes de Newton','se publican los Principia',1687,'','El mismo libro explica la caída de los cuerpos y el movimiento de la Luna.'],
+ ['🚂','Límite de las máquinas térmicas','Carnot',1824,'','Tenía 28 años. Su libro casi no se leyó hasta después de su muerte.'],
+ ['📡','Ecuaciones de Maxwell','teoría del campo electromagnético',1865,'','De ellas salió que la luz es una onda electromagnética.'],
+ ['📦','Cuantos de energía','Planck',1900,'','Los propuso para explicar la luz que emiten los cuerpos calientes.'],
+ ['🌀','Relatividad general','Einstein',1915,'','La gravedad deja de ser una fuerza y pasa a ser la curvatura del espacio-tiempo.'],
+ ['🎲','Principio de incertidumbre','Heisenberg',1927,'','No se pueden conocer a la vez, con toda precisión, la posición y la cantidad de movimiento.'],
+ ['🧩','Propuesta del bosón de Higgs','Higgs y otros físicos',1964,'','Hubo que esperar 48 años para detectarlo.']]},
+{n:'Electricidad y luz',c:[
+ ['🏠','Pararrayos','Franklin',1752,'','Es del mismo año que su famosa experiencia con el barrilete.'],
+ ['⚖️','Ley de Coulomb','medida con una balanza de torsión',1785,'','La fuerza entre cargas baja con el cuadrado de la distancia, igual que la gravedad.'],
+ ['〰️','Interferencia de la luz','Young expone la idea',1801,'','El experimento de las rendijas lo describió dos años después, en 1803.'],
+ ['🧭','La corriente mueve una brújula','Oersted',1820,'','Fue la primera prueba de que la electricidad y el magnetismo están relacionados.'],
+ ['🧲','Inducción electromagnética','Faraday',1831,'','Es el principio de los generadores y los transformadores.'],
+ ['📨','Telégrafo de Morse','línea Washington–Baltimore',1844,'','Por primera vez, las noticias viajaron más rápido que las personas en esa ruta.'],
+ ['💡','Lámpara de Edison','filamento de carbón',1879,'','No fue la primera lámpara eléctrica, pero sí una de las primeras prácticas.'],
+ ['📻','Ondas de radio','Hertz las produce y las detecta',1887,'','Confirmaron la teoría de Maxwell. Hertz creía que no iban a servir para nada práctico.'],
+ ['📟','Transistor','laboratorios Bell',1947,'','Hoy un teléfono tiene miles de millones.'],
+ ['🔦','Láser','Maiman, con un rubí',1960,'','Lo llamaron «una solución en busca de un problema».']]},
+{n:'Átomos y partículas',c:[
+ ['☢️','Radiactividad','Becquerel',1896,'','La descubrió porque unas sales de uranio velaron una placa fotográfica guardada en un cajón.'],
+ ['🎯','Núcleo atómico','Rutherford',1911,'','Algunas partículas rebotaban en una lámina de oro: casi toda la masa del átomo estaba concentrada.'],
+ ['⚪','Neutrón','Chadwick',1932,'','No tiene carga, y por eso costó tanto encontrarlo.'],
+ ['💥','Fisión nuclear','Hahn, Strassmann, Meitner y Frisch',1938,'','Meitner y Frisch explicaron lo que Hahn y Strassmann habían medido. El Nobel lo recibió solo Hahn.'],
+ ['🧱','Primer reactor nuclear','Fermi, en Chicago',1942,'','Lo armaron debajo de las tribunas de un estadio.'],
+ ['👻','Detección del neutrino','Reines y Cowan',1956,'','Pauli lo había propuesto en 1930, y temía que nunca se pudiera detectar.'],
+ ['🔺','Propuesta de los quarks','Gell-Mann y Zweig',1964,'','El nombre sale de una frase de una novela de James Joyce.'],
+ ['⚡','Bosones W y Z','detectados en el CERN',1983,'','Son los que transmiten la fuerza débil, la de algunas desintegraciones radiactivas.'],
+ ['🏋️','Quark top','detectado en el Fermilab',1995,'','Es la partícula elemental más pesada: tiene casi la masa de un átomo de oro.'],
+ ['🎉','Detección del bosón de Higgs','en el CERN',2012,'','Lo encontraron dos experimentos, por separado, en el mismo acelerador.']]},
+{n:'Espacio',c:[
+ ['🪐','Lunas de Júpiter','Galileo',1610,'','Fueron los primeros cuerpos que se vieron girar alrededor de otro planeta.'],
+ ['🔵','Neptuno','hallado con cálculos',1846,'','Lo encontraron casi en el lugar que habían calculado a partir de los desvíos de Urano.'],
+ ['🛰️','Sputnik','primer satélite artificial',1957,'','Era una esfera de 58 cm que solo emitía un pitido de radio.'],
+ ['👨‍🚀','Gagarin en el espacio','primera persona en órbita',1961,'','Todo el vuelo duró 108 minutos.'],
+ ['🌕','Llegada a la Luna','Apolo 11',1969,'','Pasaron apenas 12 años desde el primer satélite.'],
+ ['📀','Voyager 1','despega',1977,'','Es el objeto humano más lejano, y lleva un disco con sonidos de la Tierra.'],
+ ['🌌','Telescopio Hubble','puesto en órbita',1990,'','Al principio veía borroso, por un error en el espejo. Lo corrigieron tres años después.'],
+ ['🌍','51 Pegasi b','primer planeta hallado en otra estrella como el Sol',1995,'','Es un gigante que da una vuelta a su estrella en poco más de cuatro días.'],
+ ['🌊','Ondas gravitacionales','LIGO las detecta',2015,'','Venían del choque de dos agujeros negros. Se anunció a principios de 2016.'],
+ ['🕳️','Foto de un agujero negro','telescopio de Horizonte de Sucesos',2019,'','Es el de la galaxia M87. Se combinaron radiotelescopios de todo el mundo.']]}
+];
+
+/* ===== Estado ===== */
+const $=id=>document.getElementById(id); let partida, mazo=0, record=0;
+try{record=+localStorage.getItem('mq-linea-record')||0;}catch(_){}
+const mezclar=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const nuevaRonda=()=>{const o=mezclar([...Array(10).keys()]);return {mesa:[o[0]],pila:o.slice(1),res:{},ultima:null,msg:['','Elegí el hueco donde va la carta.']};}; // las cartas se numeran por su orden en el tiempo
+const nuevoMazo=()=>({r:nuevaRonda(),mejor:0,jugado:false});
+const N=()=>partida[mazo], R=()=>N().r, C=i=>MAZOS[mazo].c[i], total=()=>partida.reduce((a,n)=>a+n.mejor,0), bien=r=>Object.values(r.res).filter(x=>x).length, anio=c=>c[4]||String(c[3]);
+function ubicar(h){ // h: hueco, 0 es antes que todas
+  const r=R(); if(!r.pila.length) return; const k=r.pila.shift(), lugar=r.mesa.filter(x=>x<k).length, ok=h===lugar, c=C(k); r.mesa.splice(lugar,0,k); r.res[k]=ok; r.ultima=k;
+  r.msg=[ok?'ok':'mal',(ok?'¡Bien! ':'No. ')+c[1]+': '+anio(c)+'. '+c[5]]; const n=N(); n.mejor=Math.max(n.mejor,50*bien(r));
+  if(!r.pila.length){n.jugado=true;r.msg[1]+=' ¡Mazo completo! Hiciste '+50*bien(r)+' de 450 puntos.';if(partida.every(x=>x.jugado))r.msg[1]+=' Vas con '+total()+' de 2250 puntos en total.';}
+  if(total()>record){record=total();try{localStorage.setItem('mq-linea-record',record);}catch(_){}} mostrar();
+}
+function mostrar(){
+  const n=N(), r=R(), fin=!r.pila.length;
+  [...$('niveles').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===mazo);b.lastChild.textContent=partida[i].jugado||partida[i].mejor?partida[i].mejor+' puntos':'Mazo '+(i+1);});
+  $('m-bien').textContent=bien(r)+' de 9';$('m-nivel').textContent=n.mejor;$('m-total').textContent=total();$('m-record').textContent=record;
+  $('turno').hidden=fin;if(!fin){const c=C(r.pila[0]);$('turno').innerHTML='<em>'+c[0]+'</em><span><strong>'+c[1]+'</strong><small>'+c[2]+' · '+(r.pila.length===1?'última carta':'quedan '+r.pila.length)+'</small></span>';}
+  $('linea').innerHTML='';const hueco=h=>{const b=document.createElement('button');b.className='hueco';b.textContent='Va acá';const a=r.mesa[h-1],z=r.mesa[h];b.setAttribute('aria-label',a===undefined?'Antes de '+C(z)[1]:z===undefined?'Después de '+C(a)[1]:'Entre '+C(a)[1]+' y '+C(z)[1]);b.onclick=ev=>{ubicar(h);if(ev.detail===0){const q=$('linea').querySelector('button');(q||$('nueva')).focus({preventScroll:true});}};$('linea').append(b);};
+  r.mesa.forEach((k,i)=>{if(!fin) hueco(i);const c=C(k),d=document.createElement('div');d.className='hito'+(r.res[k]===undefined?'':r.res[k]?' bien':' mal')+(k===r.ultima&&!fin?' ultima':'');d.innerHTML='<b>'+anio(c)+'</b><em>'+c[0]+'</em><span><strong>'+c[1]+'</strong><small>'+c[2]+'</small></span>'+(fin?'<p>'+c[5]+'</p>':'');$('linea').append(d);});if(!fin) hueco(r.mesa.length);
+  $('mensaje').className='mensaje '+r.msg[0];if($('mensaje').textContent!==r.msg[1])$('mensaje').textContent=r.msg[1];
+  $('seguir').hidden=!fin||partida.every(x=>x.jugado);$('repetir').hidden=!fin;
+}
+function ir(i){mazo=i;mostrar();}
+
+/* ===== Entradas ===== */
+MAZOS.forEach((m,i)=>{const b=document.createElement('button');b.append(m.n,document.createElement('small'));b.onclick=()=>ir(i);$('niveles').append(b);});
+$('seguir').onclick=()=>{ir([1,2,3,4].map(k=>(mazo+k)%5).find(i=>!partida[i].jugado));$('niveles').scrollIntoView({block:'start'});};
+$('repetir').onclick=()=>{N().r=nuevaRonda();mostrar();$('niveles').scrollIntoView({block:'start'});};$('nueva').onclick=()=>{partida=MAZOS.map(nuevoMazo);mazo=0;mostrar();};
+partida=MAZOS.map(nuevoMazo);mostrar();
+</script>
+</body>
+</html>

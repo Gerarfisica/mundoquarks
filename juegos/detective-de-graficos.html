@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detective de gráficos | Juegos de Física | Mundo Quarks</title>
+  <meta name="description" content="Juego de física: descubrí qué gráfico describe el movimiento de un auto y manejalo para copiar un gráfico de posición o de velocidad.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;800&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#03050f;--bg2:#070d1f;--blue:#1a6cf5;--cyan:#00d4ff;--white:#eef2ff;--gray:#8892b0;--accent:#f5a623;--ok:#4ade80;--card-bg:rgba(13,25,60,0.6);--border:rgba(26,108,245,0.28);}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{background:var(--bg);color:var(--white);font-family:'Crimson Pro',Georgia,serif;font-size:1.1rem;line-height:1.6;overflow-x:hidden;}
+    nav.top{display:flex;justify-content:space-between;align-items:center;padding:1.2rem 4rem;border-bottom:1px solid var(--border);}
+    .nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;color:var(--white);text-decoration:none;letter-spacing:-0.03em;}.nav-logo span{color:var(--cyan);}
+    .nav-back{font-family:'Space Mono',monospace;font-size:0.75rem;color:var(--gray);text-decoration:none;letter-spacing:0.1em;text-transform:uppercase;border:1px solid var(--border);padding:0.5rem 1rem;white-space:nowrap;}
+    .nav-back:hover{color:var(--cyan);border-color:var(--cyan);}
+    main{max-width:1000px;margin:0 auto;padding:2rem 1.5rem 3rem;}
+    h1{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(1.9rem,5vw,3rem);line-height:1.1;letter-spacing:-0.04em;}
+    h1 span{color:var(--cyan);}
+    h2{font-family:'Syne',sans-serif;font-weight:600;font-size:1.25rem;margin-bottom:0.6rem;}
+    .bajada{color:var(--gray);margin:0.4rem 0 1.4rem;}
+    button{font-family:'Space Mono',monospace;font-size:0.78rem;color:var(--white);background:var(--bg2);border:1px solid var(--border);padding:0.6rem 0.9rem;min-height:44px;cursor:pointer;}
+    button:hover:not(:disabled){border-color:var(--cyan);}
+    button:disabled{opacity:0.4;cursor:default;}
+    button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;}
+    .niveles{display:grid;grid-template-columns:repeat(5,1fr);gap:0.5rem;}
+    .niveles button{text-align:left;line-height:1.35;}
+    .niveles button[aria-pressed=true]{border-color:var(--cyan);background:rgba(0,212,255,0.1);}
+    .niveles small{display:block;color:var(--gray);font-size:0.68rem;}
+    .marcador{display:flex;flex-wrap:wrap;gap:0.3rem 1.6rem;font-family:'Space Mono',monospace;font-size:0.78rem;color:var(--gray);margin:1rem 0 0.6rem;}
+    .marcador b{color:var(--white);}
+    .datos{font-family:'Space Mono',monospace;font-size:0.82rem;color:var(--accent);min-height:1.6em;margin-bottom:0.6rem;}
+    #campo{display:block;width:100%;background:linear-gradient(#050a1c,#0a1533);border:1px solid var(--border);}
+    .mandos{display:grid;grid-template-columns:1fr 1fr auto;gap:1rem 1.5rem;align-items:end;margin-top:1rem;}
+    .mando label{display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-size:0.8rem;color:var(--gray);}
+    .mando output{color:var(--cyan);font-weight:700;}
+    .fila{display:flex;align-items:center;gap:0.5rem;}
+    .fila input{flex:1;min-width:0;height:44px;accent-color:var(--cyan);}
+    .fila button{width:44px;padding:0;font-size:1.1rem;}
+    .fuego{background:var(--cyan);color:#03050f;border-color:var(--cyan);font-weight:700;padding:0.6rem 1.6rem;}
+    .mensaje{margin-top:1rem;padding:0.9rem 1.1rem;background:var(--card-bg);border-left:3px solid var(--blue);min-height:3.6rem;}
+    .mensaje.ok{border-color:var(--ok);}.mensaje.mal{border-color:var(--accent);}
+    .acciones{display:flex;flex-wrap:wrap;gap:0.6rem;margin-top:0.8rem;}
+    details{margin-top:0.8rem;border:1px solid var(--border);background:var(--card-bg);padding:0.8rem 1.1rem;}
+    summary{cursor:pointer;font-family:'Syne',sans-serif;font-weight:600;}
+    details p{margin-top:0.6rem;}
+    .ec{font-family:'Space Mono',monospace;font-size:0.85rem;color:var(--cyan);overflow-wrap:anywhere;}
+    .info{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:2.5rem;padding-top:1.8rem;border-top:1px solid var(--border);}
+    .info ul{padding-left:1.2rem;color:#c3cbe4;}
+    .info p{color:#c3cbe4;margin-bottom:0.6rem;}
+    .info a{color:var(--cyan);}
+    [hidden]{display:none!important;}
+    .pie{text-align:center;padding:1.5rem;font-family:'Space Mono',monospace;font-size:0.65rem;color:var(--gray);}.pie a{color:inherit;}
+    @media(max-width:700px){nav.top{padding:1rem;}.nav-logo{font-size:1.1rem;}.nav-back{padding:0.5rem 0.7rem;}main{padding:1.4rem 1rem 2rem;}.niveles{grid-template-columns:1fr 1fr;}.mandos,.info{grid-template-columns:1fr;}.fuego{width:100%;}}
+    #campo{cursor:default;touch-action:auto;}
+    .opciones{display:grid;grid-template-columns:repeat(4,1fr);gap:0.6rem;margin-top:0.8rem;} .opciones[hidden],.manejo[hidden]{display:none;}
+    .opciones button{padding:0.3rem;border:3px solid var(--border);font-family:'Space Mono',monospace;font-weight:700;} .opciones canvas{display:block;width:100%;height:auto;margin-top:0.2rem;}
+    .opciones button:disabled{opacity:0.45;} .opciones.dada button{opacity:1;} .opciones button.bien{border-color:var(--ok);} .opciones button.mal{border-color:#ff6b6b;}
+    .manejo{margin-top:0.7rem;font-family:'Space Mono',monospace;font-size:0.85rem;} .manejo label{display:flex;justify-content:space-between;color:var(--gray);} .manejo b{color:var(--cyan);}
+    .manejo input{width:100%;height:52px;touch-action:none;} .manejo .ejes{display:flex;justify-content:space-between;color:var(--gray);font-size:0.75rem;}
+    #principal{width:100%;margin-top:0.7rem;} #porque a{color:var(--cyan);}
+    @media(max-width:700px){.opciones{grid-template-columns:1fr 1fr;}}
+  </style>
+</head>
+<body>
+<nav class="top">
+  <a href="../index.html" class="nav-logo">Mundo<span>Quarks</span></a>
+  <a href="../juegos.html" class="nav-back">← Juegos</a>
+</nav>
+<main>
+  <h1>Detective <span>de gráficos</span></h1>
+  <p class="bajada">Un gráfico no es un dibujo del camino. Descubrí cuál cuenta lo que hizo el auto y después manejalo para copiar uno.</p>
+
+  <div class="niveles" id="niveles" role="group" aria-label="Niveles"></div>
+  <div class="marcador">
+    <span><span id="m-que"></span> <b id="m-int"></b></span><span>Nivel <b id="m-nivel"></b></span><span>Total <b id="m-total"></b></span><span>Récord <b id="m-record"></b></span>
+  </div>
+  <div class="datos" id="datos"></div>
+  <canvas id="campo" role="img" aria-label="Ruta con el auto y, en algunos niveles, un gráfico."></canvas>
+  <div class="manejo" id="manejo"><label for="palanca"><span id="pal-n"></span><b id="pal-v"></b></label><input type="range" id="palanca"><div class="ejes"><span id="eje-a"></span><span id="eje-b"></span><span id="eje-c"></span></div></div>
+  <button class="fuego" id="principal"></button>
+  <div class="opciones" id="opciones" role="group" aria-label="Gráficos posibles"></div>
+
+  <div class="mensaje" id="mensaje" role="status" aria-live="polite"></div>
+  <div class="acciones">
+    <button id="seguir" hidden></button>
+    <button id="lento" aria-pressed="false">Modo lento: no</button>
+    <button id="repetir" hidden>Repetir nivel</button>
+    <button id="nueva">Partida nueva</button>
+  </div>
+  <details id="porque" hidden><summary>¿Por qué?</summary><div id="porque-t"></div></details>
+
+  <div class="info">
+    <section>
+      <h2>Reglas</h2>
+      <ul>
+        <li>Niveles 1 a 3: tres rondas de 150 puntos, con una sola respuesta en cada una. Podés mirar el movimiento las veces que quieras.</li>
+        <li>Niveles 4 y 5: tres intentos. Copiar bien el gráfico vale 200, 120 o 60 puntos, y se suman hasta 250 por parecido.</li>
+        <li>El modo lento va a la mitad de la velocidad y no resta puntos.</li>
+        <li>Con el teclado: elegí el mando y usá las flechas.</li>
+        <li>La partida completa suma como máximo 2250 puntos.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>El modelo</h2>
+      <p>El auto se mueve sobre una ruta recta. La posición se mide desde el cero, y la velocidad es positiva hacia la derecha y negativa hacia la izquierda.</p>
+      <p>En algunos recorridos la velocidad cambia de golpe. En un auto real cambiaría en un rato corto, y las esquinas del gráfico de posición serían redondeadas.</p>
+    </section>
+  </div>
+</main>
+<p class="pie">© 2025–2026 Gerardo Pozzi — Mundo Quarks · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="license noopener">CC BY-NC-SA 4.0</a></p>
+
+<script>
+'use strict';
+/* ===== Movimientos: tramos {d: duración, a: velocidad inicial, b: velocidad final}, en s y m/s ===== */
+const azar=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), uno=a=>a[Math.floor(Math.random()*a.length)], mezclar=a=>{for(let i=a.length-1;i>0;i--){const j=azar(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const dur=m=>m.s.reduce((t,s)=>t+s.d,0);
+function vel(m,t){for(const s of m.s){if(t<=s.d+1e-9) return s.a+(s.b-s.a)*t/s.d; t-=s.d;} return m.s[m.s.length-1].b;}
+function pos(m,t){let x=m.x0;for(const s of m.s){const u=Math.min(t,s.d);x+=s.a*u+(s.b-s.a)*u*u/2/s.d;t-=u;if(t<=1e-9)break;}return x;}
+const K=80, curva=(m,f)=>[...Array(K+1).keys()].map(i=>f(m,dur(m)*i/K)); // muestras para comparar
+const entre=(m,a,b)=>curva(m,pos).every(x=>x>=a-1e-6&&x<=b+1e-6);
+const tramos=(ds,vs)=>ds.map((d,i)=>({d,a:vs[i],b:vs[i]})), nodos=(ds,vs)=>ds.map((d,i)=>({d,a:vs[i],b:vs[i+1]}));
+const RUTA=50, VM=12;
+function sortear(tipo){while(true){ // 0 y 1: velocidades constantes; 2: velocidad que cambia de a poco
+  const ds=uno([[2,3,3],[3,2,3],[3,3,2],[2,2,4],[4,2,2]]); let s;
+  if(tipo<2){const vs=ds.map(()=>azar(-10,10)); if(tipo===0) vs[azar(0,2)]=0; if(vs.some((v,i)=>i&&Math.abs(v-vs[i-1])<4)||vs.some(v=>v&&Math.abs(v)<3)) continue; s=tramos(ds,vs);}
+  else{const vs=[0,1,2,3].map(()=>uno([-10,-8,-5,0,0,5,8,10])); if(vs.filter((v,i)=>i&&v===vs[i-1]).length>1) continue; s=nodos(ds,vs);}
+  const m={x0:azar(2,48),s}, X=curva(m,pos); if(!entre(m,1,49)||Math.max(...X)-Math.min(...X)<18) continue; return m;}}
+/* Gráficos posibles: el correcto y los que salen de un error común */
+const difMedia=(a,b)=>a.reduce((s,x,i)=>s+Math.abs(x-b[i]),0)/a.length;
+function opciones(m,que){
+  const X=curva(m,pos), V=curva(m,vel), T=dur(m); let c;
+  if(que==='x'){let d=m.x0; const R=V.map((v,i)=>i?d+=(Math.abs(v)+Math.abs(V[i-1]))/2*T/K:d), mx=Math.max(...R);
+    c=[[X,''],[X.map(x=>RUTA-x),'Ese tiene los sentidos al revés: muestra al auto yendo a la izquierda cuando iba a la derecha.'],[V.map(v=>25+v*2.2),'Esa es la forma del gráfico de velocidad, no la del de posición.'],[X.slice().reverse(),'Ese cuenta el movimiento de atrás para adelante.']];
+    if(Math.min(...V)<0) c.push([R.map(x=>mx>49?m.x0+(x-m.x0)*(49-m.x0)/(mx-m.x0):x),'Ese nunca vuelve hacia atrás: muestra la distancia recorrida, no la posición.']);}
+  else c=[[V,''],[V.map(v=>-v),'Ese tiene los signos al revés: la velocidad es positiva cuando el auto va hacia la derecha.'],[X.map(x=>(x-25)/25*10),'Esa es la forma del gráfico de posición, no la del de velocidad.'],[V.map(Math.abs),'A ese le falta el signo: cuando el auto vuelve, la velocidad es negativa.'],[V.slice().reverse(),'Ese cuenta el movimiento de atrás para adelante.']];
+  const lim=que==='x'?5:2.2, r=[c[0]]; for(const q of mezclar(c.slice(1))) if(r.length<4&&r.every(p=>difMedia(p[0],q[0])>=lim)) r.push(q);
+  return r.length===4?mezclar(r.map((q,i)=>({y:q[0],ok:i===0,por:q[1]}))):null;
+}
+function ronda(tipo,que){while(true){const m=sortear(tipo),op=opciones(m,que);if(op) return {m,op};}}
+const rms=(a,b)=>Math.sqrt(a.reduce((s,x)=>s+(x-b)**2,0)/a.length); // no hacer nada no puede alcanzar
+function copiar(i){while(true){ // recorrido de 10 s para manejar
+  if(i===3){const ds=uno([[3,3,4],[2,3,3,2],[3,2,3,2],[4,3,3]]),vs=ds.map(()=>azar(-9,9)); if(!vs.includes(0)&&Math.random()<.6) vs[azar(1,vs.length-1)]=0; if(vs.some((v,k)=>k&&Math.abs(v-vs[k-1])<4)) continue; const m={x0:azar(3,47),s:tramos(ds,vs)},X=curva(m,pos); if(entre(m,2,48)&&Math.max(...X)-Math.min(...X)>=20&&rms(X,m.x0)>7.5) return m;}
+  else{const ds=uno([[3,3,4],[2,3,3,2],[3,2,3,2]]),vs=[0,...ds].map(()=>azar(-9,9)); if(vs[0]) vs[0]=0; const as=ds.map((d,k)=>(vs[k+1]-vs[k])/d); if(as.some(a=>Math.abs(a)>4)||as.some((a,k)=>k&&Math.abs(a-as[k-1])<1.5)||Math.max(...vs)-Math.min(...vs)<8) continue; const m={x0:0,s:nodos(ds,vs)},X=curva(m,pos); m.x0=Math.round(50-(Math.max(...X)+Math.min(...X))/2); if(entre(m,8,92)&&rms(curva(m,vel),0)>3.6) return m;}}}
+const NIVELES=[{n:'¿Dónde está?',que:'x'},{n:'¿Qué tan rápido va?',que:'v'},{n:'De un gráfico al otro',que:'v'},{n:'Manejá la posición',que:'x',man:true,u:'m',lim:6.5,buen:1.4,mx:10},{n:'Manejá la velocidad',que:'v',man:true,u:'m/s',lim:3,buen:.6,mx:5}];
+const crear=i=>i<3?{r:[0,1,2].map(t=>ronda(t,NIVELES[i].que))}:{m:copiar(i)};
+const puntaje=(d,i,k)=>({base:[200,120,60][k],prec:Math.round(250*Math.max(0,Math.min(1,(NIVELES[i].lim-d)/(NIVELES[i].lim-NIVELES[i].buen))))});
+
+/* ===== Estado ===== */
+const $=id=>document.getElementById(id), num=(x,d=1)=>(Math.round(x*10**d)/10**d||0).toFixed(d).replace('.',',').replace('-','−'); let partida, nivel=0, anim=null, record=0, lento=false; // anim: {t, x, v, u} mientras el auto anda
+try{record=+localStorage.getItem('mq-detective-record')||0;}catch(_){}
+const nuevoNivel=()=>({e:null,k:0,resp:[],visto:[],traza:null,intento:0,puntos:0,estado:'jugando',msg:null});
+const N=()=>partida[nivel], V=()=>NIVELES[nivel], total=()=>partida.reduce((a,n)=>a+n.puntos,0), mov=()=>{const n=N();return V().man?n.e.m:n.e.r[n.k].m;}, listaVer=()=>nivel===2||N().visto[N().k];
+const inicio=()=>nivel===2?'Mirá el gráfico de posición y elegí el de velocidad.':V().man?(nivel===3?'Dejá lista la velocidad inicial y arrancá.':'Arrancás con velocidad cero. El mando es la aceleración.'):'Mirá el movimiento y elegí el gráfico.';
+function preparar(){const n=N(); if(!n.e){n.e=crear(nivel);n.msg=['',inicio()];} $('palanca').min=-(V().mx||10);$('palanca').max=V().mx||10;$('palanca').step=nivel===4?.25:.5;$('palanca').value=0; mostrar();}
+function arrancar(){
+  const n=N(); if(anim||(V().man&&n.estado!=='jugando')) return; const m=mov(); anim={t:0,x:m.x0,v:nivel===4?0:+$('palanca').value,u:null}; if(V().man){n.traza=[[0,nivel===3?anim.x:anim.v]];n.msg=['','¡Copiá el gráfico!'];}else n.msg=['','Mirando el movimiento…'];
+  mostrar(); const r=cv.getBoundingClientRect(), q=$('manejo').getBoundingClientRect(); if(r.top<0||(V().man?q.bottom:r.bottom)>innerHeight) cv.scrollIntoView({block:'start'}); if(V().man) $('palanca').focus({preventScroll:true}); requestAnimationFrame(cuadro);
+}
+function cuadro(a){if(!anim) return; if(anim.u===null) anim.u=a; paso(Math.min(.1,(a-anim.u)/1000)*(lento?.5:1)); if(!anim) return; anim.u=a; dibujar(); requestAnimationFrame(cuadro);}
+function paso(dt){
+  const m=mov(), T=dur(m), n=N(); dt=Math.min(dt,T-anim.t); anim.t+=dt;
+  if(V().man){const p=+$('palanca').value; if(nivel===3){anim.v=p;anim.x+=p*dt;n.traza.push([anim.t,anim.x]);}else{const v=Math.max(-VM,Math.min(VM,anim.v+p*dt));anim.x+=(anim.v+v)/2*dt;anim.v=v;n.traza.push([anim.t,v]);}}
+  if(anim.t>=T-1e-9) terminar();
+}
+function error(m,tz,f){let s=0;for(let i=1;i<tz.length;i++){const d=tz[i][0]-tz[i-1][0],e=(tz[i][1]+tz[i-1][1])/2-f(m,(tz[i][0]+tz[i-1][0])/2);s+=e*e*d;}return Math.sqrt(s/dur(m));}
+function fin(){const n=N(); if(partida.every(x=>x.estado==='resuelto')) n.msg[1]+=' Terminaste la partida con '+total()+' de 2250 puntos.'; if(total()>record){record=total();try{localStorage.setItem('mq-detective-record',record);}catch(_){}}}
+function terminar(){
+  const n=N(), i=nivel; anim=null;
+  if(!V().man){n.visto[n.k]=true; if(n.resp[n.k]===undefined) n.msg=['','Elegí el gráfico que cuenta ese movimiento. Podés verlo otra vez.']; else n.msg=n.dicho; return mostrar();}
+  const d=error(n.e.m,n.traza,i===3?pos:vel); $('palanca').value=0;
+  if(d<=V().lim){const p=puntaje(d,i,n.intento);n.puntos=p.base+p.prec;n.estado='resuelto';n.msg=['ok','¡Lo copiaste! Diferencia media: '+num(d)+' '+V().u+'. '+p.base+' puntos + '+p.prec+' por parecido = '+n.puntos+'.'];}
+  else{n.intento++;n.msg=['mal','Todavía no se parecen: diferencia media de '+num(d)+' '+V().u+', y hay que bajar de '+num(V().lim)+'.'+(n.intento===3?' Se acabaron los intentos.':n.intento===2?' Te queda 1 intento.':' Te quedan 2 intentos.')];if(n.intento===3) n.estado='resuelto';}
+  if(n.estado==='resuelto') fin(); mostrar();
+}
+function elegir(j){const n=N(); if(anim||n.resp[n.k]!==undefined||!listaVer()) return; n.resp[n.k]=j; const o=n.e.r[n.k].op[j]; if(o.ok) n.puntos+=150; n.msg=o.ok?['ok','¡Bien! 150 puntos. '+textoMov(n.e.r[n.k].m)]:['mal','No. '+o.por+' '+textoMov(n.e.r[n.k].m)]; if(n.k===2){n.estado='resuelto';fin();} n.dicho=n.msg; mostrar();}
+function textoMov(m){const f=(a,b)=>a===b?(a===0?'estuvo quieto':'fue hacia la '+(a>0?'derecha':'izquierda')+' a '+Math.abs(a)+' m/s'):a*b<0?'frenó, dio la vuelta y se fue hacia la '+(b>0?'derecha':'izquierda'):Math.abs(b)>Math.abs(a)?'aceleró hacia la '+(b>0?'derecha':'izquierda'):'frenó yendo hacia la '+(a>0?'derecha':'izquierda'); return 'El auto '+m.s.map(s=>f(s.a,s.b)).join('; después ')+'.';}
+function textoPorque(i,n){
+  const P=x=>'<p>'+x+'</p>',E=x=>'<p class="ec">'+x+'</p>'; let t='';
+  if(i===0) t=P('El gráfico muestra la posición en cada instante, no la forma del camino. La ruta es plana aunque la línea suba o baje.')+E('línea que sube → va hacia la derecha')+E('línea que baja → vuelve hacia la izquierda')+E('línea horizontal → está quieto')+P('Cuanto más empinada es la línea, más rápido va. Si se curva, la velocidad está cambiando.');
+  if(i===1) t=P('Acá la altura dice qué tan rápido va, y el signo, hacia dónde. Una línea horizontal es velocidad constante, y solo significa que está quieto si está en el cero.')+E('arriba del cero → derecha')+E('abajo del cero → izquierda')+E('cruza el cero → da la vuelta');
+  if(i===2) t=P('La velocidad es la pendiente del gráfico de posición: cuántos metros cambia en cada segundo.')+E('v = Δx / Δt')+P('No importa si la línea está arriba o abajo, sino cuánto se inclina. Un tramo recto da una velocidad constante, y uno curvo, una velocidad que cambia.');
+  if(i===3) t=P('Para copiar la posición hay que leer la pendiente de cada tramo y poner esa velocidad. En un tramo horizontal hay que frenar del todo.')+E(n.e.m.s.map(s=>num(s.a,0)+' m/s durante '+s.d+' s').join(' → '));
+  if(i===4) t=P('Para copiar la velocidad hay que leer la pendiente, que ahora es la aceleración. Un tramo horizontal se copia sin acelerar: el auto sigue solo. Bajar no es lo mismo que ir hacia atrás: mientras la velocidad sea positiva, el auto avanza.')+E(n.e.m.s.map(s=>num((s.b-s.a)/s.d,1)+' m/s² durante '+s.d+' s').join(' → '));
+  return t+P('Para seguir: <a href="../didactica/cinematica-grafica.html" target="_blank" rel="noopener">cinemática gráfica</a> y el <a href="../simuladores/cbc-u2/p8-graficos.html" target="_blank" rel="noopener">simulador de gráficos</a>.');
+}
+function leer(){const p=+$('palanca').value;$('pal-v').textContent=(p>0?'+':'')+num(p,nivel===4?2:1)+(nivel===4?' m/s²':' m/s');}
+function mostrar(){
+  const n=N(), jug=n.estado==='jugando', man=!!V().man, dada=!man&&n.resp[n.k]!==undefined;
+  [...$('niveles').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===nivel);b.disabled=!!anim;b.lastChild.textContent=partida[i].estado==='resuelto'?partida[i].puntos+' puntos':'Nivel '+(i+1);});
+  $('m-que').textContent=man?'Intentos restantes':'Ronda';$('m-int').textContent=man?(jug?3-n.intento:0):(n.k+1)+' de 3';$('m-nivel').textContent=n.puntos;$('m-total').textContent=total();$('m-record').textContent=record;
+  $('datos').textContent=['¿Cuál es el gráfico de posición de este auto?','¿Cuál es el gráfico de velocidad de este auto?','Este es el gráfico de posición. ¿Cuál es el de velocidad del mismo auto?','Copiá la línea punteada: es la posición. El mando es la velocidad del auto','Copiá la línea punteada: es la velocidad. El mando es la aceleración, y al soltarlo vuelve a cero'][nivel];
+  $('manejo').hidden=!man||!jug;$('pal-n').textContent=nivel===4?'Aceleración':'Velocidad';$('eje-a').textContent='← '+'izquierda';$('eje-b').textContent='0';$('eje-c').textContent='derecha'+' →';leer();
+  $('principal').hidden=man?!jug:nivel===2&&!dada;$('principal').disabled=!!anim;$('principal').textContent=man?'Arrancar':n.visto[n.k]?'Ver otra vez':'Ver el movimiento';
+  $('opciones').hidden=man;$('opciones').className='opciones'+(dada?' dada':'');$('opciones').innerHTML='';if(!man) n.e.r[n.k].op.forEach((o,j)=>{const b=document.createElement('button'),q=document.createElement('canvas');b.textContent='ABCD'[j];q.width=320;q.height=230;graf(q.getContext('2d'),0,0,320,230,V().que,8,[[o.y,'#00d4ff']],21);b.append(q);b.setAttribute('aria-label','Gráfico '+'ABCD'[j]);b.disabled=dada||!!anim||!listaVer();if(dada)b.className=o.ok?'bien':n.resp[n.k]===j?'mal':'';b.onclick=()=>elegir(j);$('opciones').append(b);});
+  $('mensaje').className='mensaje '+n.msg[0];if($('mensaje').textContent!==n.msg[1])$('mensaje').textContent=n.msg[1];
+  const mas=dada&&n.k<2;$('seguir').hidden=!!anim||!(mas||(!jug&&nivel<4));$('seguir').textContent=mas?'Siguiente ronda':'Siguiente nivel';$('lento').setAttribute('aria-pressed',lento);$('lento').textContent='Modo lento: '+(lento?'sí':'no');$('lento').disabled=!!anim;$('repetir').hidden=jug||!!anim;$('nueva').disabled=!!anim;
+  $('porque').hidden=jug||!!anim;if(!jug&&!anim)$('porque-t').innerHTML=textoPorque(nivel,n);medir();dibujar();
+}
+
+/* ===== Dibujo ===== */
+const cv=$('campo'), c=cv.getContext('2d'); let W=0,H=0;
+function medir(){const w=cv.clientWidth; if(!w) return; const r=window.devicePixelRatio||1, h=nivel<2?130:Math.max(300,Math.min(390,w*.5)); if(w===W&&h===H&&cv.width===Math.round(w*r)) return; W=w;H=h;cv.style.height=H+'px';cv.width=Math.round(W*r);cv.height=Math.round(H*r);c.setTransform(r,0,0,r,0,0);}
+/* Gráfico: líneas [muestras parejas o pares [t,y], color, punteada] */
+function graf(g,x,y,w,h,que,T,ls,z=12){
+  const a=que==='x'?[0,RUTA,10]:[-VM,VM,4], L=z*2.6, X=t=>x+L+(w-L-8)*t/T, Y=v=>y+z*2+(h-z*3.8)*(a[1]-v)/(a[1]-a[0]); g.fillStyle='#070c1c';g.fillRect(x,y,w,h);g.font=(z>15?'bold ':'')+z+'px "Space Mono",monospace';g.lineWidth=1;
+  for(let v=a[0];v<=a[1];v+=a[2]){g.strokeStyle=v===0?'#8f9bbd':'#1c2747';g.beginPath();g.moveTo(X(0),Y(v));g.lineTo(X(T),Y(v));g.stroke();if(que==='v'||v%20===0||z<15){g.fillStyle=z>15?'#c3cbe4':'#8f9bbd';g.textAlign='right';g.fillText(String(v).replace('-','−'),x+L-5,Y(v)+z*.35);}}
+  for(let t=0;t<=T;t++){g.strokeStyle=t?'#1c2747':'#8f9bbd';g.beginPath();g.moveTo(X(t),Y(a[0]));g.lineTo(X(t),Y(a[1]));g.stroke();if(t%2===0){g.fillStyle='#8f9bbd';g.textAlign='center';g.fillText(t,X(t),y+h-z*.45);}}
+  g.fillStyle='#eef2ff';g.textAlign='left';g.fillText(que==='x'?'x (m)':'v (m/s)',x+4,y+z);g.textAlign='right';g.fillText('t (s)',x+w-6,y+z);
+  for(const [d,k,p] of ls){g.strokeStyle=k;g.lineWidth=z/4.2;g.setLineDash(p?[7,5]:[]);g.beginPath();d.forEach((q,i)=>{const [t,v]=Array.isArray(q)?q:[T*i/(d.length-1),q];i?g.lineTo(X(t),Y(v)):g.moveTo(X(t),Y(v));});g.stroke();g.setLineDash([]);}
+}
+function fino(m,f){const T=dur(m),r=[];let t=0;for(const s of m.s){for(let i=0;i<=20;i++){const u=t+s.d*i/20;r.push([u,f===vel?s.a+(s.b-s.a)*i/20:pos(m,u)]);}t+=s.d;}return r;}
+function dibujar(){
+  const n=N(); if(!n.e||!W) return; const m=mov(), T=dur(m), man=!!V().man, R=nivel===4?100:RUTA, y0=nivel<2?H-46:78, X=x=>22+(W-44)*x/R, quieto=matchMedia('(prefers-reduced-motion: reduce)').matches&&!man, t=anim?(quieto?Math.floor(anim.t+1e-6):anim.t):0;
+  c.fillStyle='#070c1c';c.fillRect(0,0,W,H);c.fillStyle='#2a3147';c.fillRect(0,y0,W,14);c.font='11px "Space Mono",monospace';c.textAlign='center';for(let x=0;x<=R;x+=R/5){c.fillStyle='#eef2ff';c.fillRect(X(x)-1,y0,2,14);c.fillStyle='#c3cbe4';c.fillText(x+(x===R?' m':''),Math.min(W-16,X(x)),y0+28);}
+  const x=anim?(man?anim.x:pos(m,t)):man&&n.traza?null:m.x0, q=X(Math.max(0,Math.min(R,x===null?m.x0:x))); // el auto se dibuja siempre mirando a la derecha
+  c.fillStyle='#f5a623';c.fillRect(q-19,y0-15,38,10);c.beginPath();c.moveTo(q-12,y0-15);c.lineTo(q-7,y0-25);c.lineTo(q+7,y0-25);c.lineTo(q+13,y0-15);c.fill();c.fillStyle='#0b1226';for(const s of [-11,11]){c.beginPath();c.arc(q+s,y0-4,5,0,7);c.fill();c.strokeStyle='#c3cbe4';c.lineWidth=1.5;c.stroke();}c.fillStyle='#fff';c.fillRect(q-1,y0,2,8);
+  c.fillStyle='#eef2ff';c.textAlign='left';c.font='13px "Space Mono",monospace';c.fillText('t = '+num(anim?t:0)+' s',12,20);if(man){c.textAlign='right';c.fillText(nivel===3?'x = '+num(anim?anim.x:m.x0,0)+' m':'v = '+num(anim?anim.v:0)+' m/s',W-12,20);}
+  if(nivel===2) graf(c,0,115,W,H-115,'x',T,[[fino(m,pos),'#00d4ff']]);
+  if(man) graf(c,0,115,W,H-115,V().que,T,[[fino(m,nivel===3?pos:vel),'#8f9bbd',true],...(n.traza?[[n.traza.map(p=>[p[0],Math.max(nivel===3?0:-VM,Math.min(nivel===3?RUTA:VM,p[1]))]),'#00d4ff']]:[])]);
+}
+
+/* ===== Entradas ===== */
+NIVELES.forEach((v,i)=>{const b=document.createElement('button');b.append(v.n,document.createElement('small'));b.onclick=()=>{if(!anim){nivel=i;preparar();}};$('niveles').append(b);});
+$('principal').onclick=arrancar;$('palanca').oninput=()=>leer();['pointerup','pointercancel'].forEach(q=>$('palanca').addEventListener(q,()=>{if(nivel===4){$('palanca').value=0;leer();}}));
+$('lento').onclick=()=>{lento=!lento;mostrar();};
+$('seguir').onclick=()=>{const n=N();if(!V().man&&n.k<2){n.k++;n.msg=['',inicio()];mostrar();}else{nivel++;preparar();}};
+$('repetir').onclick=()=>{partida[nivel]=nuevoNivel();preparar();};$('nueva').onclick=()=>{partida=NIVELES.map(nuevoNivel);nivel=0;preparar();};
+new ResizeObserver(()=>{if(cv.clientWidth!==W){medir();dibujar();}}).observe(cv.parentElement);
+partida=NIVELES.map(nuevoNivel);preparar();
+</script>
+</body>
+</html>

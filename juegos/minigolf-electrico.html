@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minigolf eléctrico | Juegos de Física | Mundo Quarks</title>
+  <meta name="description" content="Juego de física: llevá una pelota cargada al hoyo usando la atracción y la repulsión de otras cargas eléctricas.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;800&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#03050f;--bg2:#070d1f;--blue:#1a6cf5;--cyan:#00d4ff;--white:#eef2ff;--gray:#8892b0;--accent:#f5a623;--ok:#4ade80;--card-bg:rgba(13,25,60,0.6);--border:rgba(26,108,245,0.28);}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{background:var(--bg);color:var(--white);font-family:'Crimson Pro',Georgia,serif;font-size:1.1rem;line-height:1.6;overflow-x:hidden;}
+    nav.top{display:flex;justify-content:space-between;align-items:center;padding:1.2rem 4rem;border-bottom:1px solid var(--border);}
+    .nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;color:var(--white);text-decoration:none;letter-spacing:-0.03em;}.nav-logo span{color:var(--cyan);}
+    .nav-back{font-family:'Space Mono',monospace;font-size:0.75rem;color:var(--gray);text-decoration:none;letter-spacing:0.1em;text-transform:uppercase;border:1px solid var(--border);padding:0.5rem 1rem;white-space:nowrap;}
+    .nav-back:hover{color:var(--cyan);border-color:var(--cyan);}
+    main{max-width:1000px;margin:0 auto;padding:2rem 1.5rem 3rem;}
+    h1{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(1.9rem,5vw,3rem);line-height:1.1;letter-spacing:-0.04em;}
+    h1 span{color:var(--cyan);}
+    h2{font-family:'Syne',sans-serif;font-weight:600;font-size:1.25rem;margin-bottom:0.6rem;}
+    .bajada{color:var(--gray);margin:0.4rem 0 1.4rem;}
+    button{font-family:'Space Mono',monospace;font-size:0.78rem;color:var(--white);background:var(--bg2);border:1px solid var(--border);padding:0.6rem 0.9rem;min-height:44px;cursor:pointer;}
+    button:hover:not(:disabled){border-color:var(--cyan);}
+    button:disabled{opacity:0.4;cursor:default;}
+    button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;}
+    .niveles{display:grid;grid-template-columns:repeat(5,1fr);gap:0.5rem;}
+    .niveles button{text-align:left;line-height:1.35;}
+    .niveles button[aria-pressed=true]{border-color:var(--cyan);background:rgba(0,212,255,0.1);}
+    .niveles small{display:block;color:var(--gray);font-size:0.68rem;}
+    .marcador{display:flex;flex-wrap:wrap;gap:0.3rem 1.6rem;font-family:'Space Mono',monospace;font-size:0.78rem;color:var(--gray);margin:1rem 0 0.6rem;}
+    .marcador b{color:var(--white);}
+    .datos{font-family:'Space Mono',monospace;font-size:0.82rem;color:var(--accent);min-height:1.6em;margin-bottom:0.6rem;}
+    #campo{display:block;width:100%;background:linear-gradient(#050a1c,#0a1533);border:1px solid var(--border);}
+    .mandos{display:grid;grid-template-columns:1fr 1fr auto;gap:1rem 1.5rem;align-items:end;margin-top:1rem;}
+    .mando label{display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-size:0.8rem;color:var(--gray);}
+    .mando output{color:var(--cyan);font-weight:700;}
+    .fila{display:flex;align-items:center;gap:0.5rem;}
+    .fila input{flex:1;min-width:0;height:44px;accent-color:var(--cyan);}
+    .fila button{width:44px;padding:0;font-size:1.1rem;}
+    .fuego{background:var(--cyan);color:#03050f;border-color:var(--cyan);font-weight:700;padding:0.6rem 1.6rem;}
+    .mensaje{margin-top:1rem;padding:0.9rem 1.1rem;background:var(--card-bg);border-left:3px solid var(--blue);min-height:3.6rem;}
+    .mensaje.ok{border-color:var(--ok);}.mensaje.mal{border-color:var(--accent);}
+    .acciones{display:flex;flex-wrap:wrap;gap:0.6rem;margin-top:0.8rem;}
+    details{margin-top:0.8rem;border:1px solid var(--border);background:var(--card-bg);padding:0.8rem 1.1rem;}
+    summary{cursor:pointer;font-family:'Syne',sans-serif;font-weight:600;}
+    details p{margin-top:0.6rem;}
+    .ec{font-family:'Space Mono',monospace;font-size:0.85rem;color:var(--cyan);overflow-wrap:anywhere;}
+    .info{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:2.5rem;padding-top:1.8rem;border-top:1px solid var(--border);}
+    .info ul{padding-left:1.2rem;color:#c3cbe4;}
+    .info p{color:#c3cbe4;margin-bottom:0.6rem;}
+    .info a{color:var(--cyan);}
+    [hidden]{display:none!important;}
+    .pie{text-align:center;padding:1.5rem;font-family:'Space Mono',monospace;font-size:0.65rem;color:var(--gray);}.pie a{color:inherit;}
+    @media(max-width:700px){nav.top{padding:1rem;}.nav-logo{font-size:1.1rem;}.nav-back{padding:0.5rem 0.7rem;}main{padding:1.4rem 1rem 2rem;}.niveles{grid-template-columns:1fr 1fr;}.mandos,.info{grid-template-columns:1fr;}.fuego{width:100%;}}
+    #campo{background:#0b2a24;border:3px solid #6478b3;}
+    .signo{display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.8rem;}
+    .signo button{flex:1;min-width:120px;}
+    .signo button[aria-pressed=true]{border-color:var(--cyan);background:rgba(0,212,255,0.1);}
+    .ubicar{display:grid;grid-template-columns:1fr 1fr;gap:1rem 1.5rem;margin-top:0.8rem;}
+    .ubicar input{width:100%;height:44px;accent-color:var(--cyan);}
+    .fila button{width:52px;font-size:0.78rem;}
+    #grafico{display:block;width:100%;height:240px;margin-top:0.8rem;}
+  </style>
+</head>
+<body>
+<nav class="top">
+  <a href="../index.html" class="nav-logo">Mundo<span>Quarks</span></a>
+  <a href="../juegos.html" class="nav-back">← Juegos</a>
+</nav>
+<main>
+  <h1>Minigolf <span>eléctrico</span></h1>
+  <p class="bajada">La pelota tiene carga. Usá las otras cargas para llevarla al hoyo, a menos de 1,5 m/s. Tenés tres tiros por hoyo.</p>
+
+  <div class="niveles" id="niveles" role="group" aria-label="Niveles"></div>
+  <div class="marcador">
+    <span>Tiros restantes <b id="m-int"></b></span><span>Nivel <b id="m-nivel"></b></span><span>Total <b id="m-total"></b></span><span>Récord <b id="m-record"></b></span>
+  </div>
+  <div class="datos" id="datos"></div>
+  <canvas id="campo" role="img" aria-label="Cancha de 4 por 2 metros vista desde arriba, con la pelota, el hoyo, los muros y las cargas fijas."></canvas>
+
+  <div class="signo" id="signo" role="group" aria-label="Signo de la carga"><button data-s="1"></button><button data-s="-1"></button></div>
+  <div class="ubicar" id="ubicar">
+    <div class="mando"><label for="cx">Tu carga, x <output id="cx-v" for="cx"></output></label><input type="range" id="cx" min="0.1" max="3.9" step="0.01"></div>
+    <div class="mando"><label for="cy">Tu carga, y <output id="cy-v" for="cy"></output></label><input type="range" id="cy" min="0.1" max="1.9" step="0.01"></div>
+  </div>
+  <div class="mandos">
+    <div class="mando">
+      <label for="ang">Dirección <output id="ang-v" for="ang"></output></label>
+      <div class="fila"><button data-paso="ang,-1" aria-label="Girar en sentido horario">−0,5</button><input type="range" id="ang" min="-180" max="180" step="0.5" value="0"><button data-paso="ang,1" aria-label="Girar en sentido antihorario">+0,5</button></div>
+    </div>
+    <div class="mando">
+      <label for="vel">Velocidad <output id="vel-v" for="vel"></output></label>
+      <div class="fila"><button data-paso="vel,-1" aria-label="Bajar la velocidad">−0,01</button><input type="range" id="vel" min="0.3" max="3" step="0.01" value="1"><button data-paso="vel,1" aria-label="Subir la velocidad">+0,01</button></div>
+    </div>
+    <button class="fuego" id="disparar">Tirar</button>
+  </div>
+
+  <div class="mensaje" id="mensaje" role="status" aria-live="polite"></div>
+  <div class="acciones">
+    <button id="seguir" hidden>Siguiente nivel</button>
+    <button id="repetir" hidden>Repetir nivel</button>
+    <button id="ver" aria-pressed="false"></button>
+    <button id="nueva">Partida nueva</button>
+  </div>
+  <details id="porque" hidden><summary>¿Por qué?</summary><div id="porque-t"></div><canvas id="grafico" role="img" aria-label="Gráfico de la energía cinética, la eléctrica y la total durante el último tiro."></canvas></details>
+
+  <div class="info">
+    <section>
+      <h2>Reglas</h2>
+      <ul>
+        <li>Embocar vale 200 puntos en el primer tiro, 120 en el segundo y 60 en el tercero.</li>
+        <li>Se suman hasta 150 por suavidad, si la pelota llega a 1 m/s o menos, y 100 por precisión, si va al centro.</li>
+        <li>El tiro termina si la pelota toca una carga, en el tercer rebote o a los 15 segundos.</li>
+        <li>También podés apuntar arrastrando la flecha de la pelota.</li>
+        <li>Los niveles están todos abiertos. La partida completa suma como máximo 2250 puntos.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>El modelo</h2>
+      <p>Cada carga actúa sobre la pelota según la ley de Coulomb, F = k·q·Q / r², y las fuerzas se suman como vectores. La pelota tiene 50 g y una carga de 1 µC. La cancha mide 4 m × 2 m.</p>
+      <p>Simplificaciones: la pelota se desliza sin rozamiento, los rebotes no pierden energía y la pelota no mueve ni altera las cargas fijas.</p>
+      <p>Las flechas del campo muestran la fuerza que sentiría una carga positiva. Sobre una pelota negativa, la fuerza va al revés.</p>
+    </section>
+  </div>
+</main>
+<p class="pie">© 2025–2026 Gerardo Pozzi — Mundo Quarks · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="license noopener">CC BY-NC-SA 4.0</a></p>
+
+<script>
+'use strict';
+/* ===== Física (m, s, kg; cargas en µC; origen en la esquina inferior izquierda) ===== */
+const LX=4, LY=2, MASA=.05, KC=8.99e-3, A=KC/MASA; // KC = k·(1 µC)² en N·m²
+const RP=.04, RH=.1, RQ=.07, VH=1.5, TMAX=15, REB=3, DT=1/240;
+const azar=(a,b)=>a+Math.random()*(b-a), red=(x,n=2)=>Math.round(x*10**n)/10**n, signo=()=>Math.random()<.5?-1:1;
+
+/* Aceleración de una pelota de carga q (µC); cargas: [x, y, Q] */
+function acel(cs,q,x,y){let a=0,b=0; for(const [cx,cy,Q] of cs){const dx=x-cx,dy=y-cy,r2=dx*dx+dy*dy,k=A*q*Q/(r2*Math.sqrt(r2)); a+=k*dx;b+=k*dy;} return [a,b];}
+/* Energía eléctrica en joules */
+function electrica(cs,q,x,y){let u=0; for(const [cx,cy,Q] of cs) u+=KC*q*Q/Math.hypot(x-cx,y-cy); return u;}
+/* Runge-Kutta de orden 4, con pasos más chicos cerca de las cargas */
+function mover(cs,q,s,dt,fino=.03){
+  while(dt>1e-12){
+    let h=dt; for(const [cx,cy,Q] of cs){const r=Math.hypot(s[0]-cx,s[1]-cy); h=Math.min(h,fino*Math.sqrt(r*r*r/(A*Math.abs(q*Q))));}
+    const [x,y,u,v]=s, a=acel(cs,q,x,y), b=acel(cs,q,x+h/2*u,y+h/2*v), u2=u+h/2*a[0], v2=v+h/2*a[1], u3=u+h/2*b[0], v3=v+h/2*b[1],
+      c=acel(cs,q,x+h/2*u2,y+h/2*v2), u4=u+h*c[0], v4=v+h*c[1], d=acel(cs,q,x+h*u3,y+h*v3);
+    s[0]=x+h/6*(u+2*u2+2*u3+u4); s[1]=y+h/6*(v+2*v2+2*v3+v4);
+    s[2]=u+h/6*(a[0]+2*b[0]+2*c[0]+d[0]); s[3]=v+h/6*(a[1]+2*b[1]+2*c[1]+d[1]); dt-=h;
+  }
+}
+const cargas=(e,propia)=>propia?[...e.cs,propia]:e.cs;
+function simular(e,ang,v,q=1,propia=null,dt=DT,guardar=true){
+  const cs=cargas(e,propia), a=ang*Math.PI/180, s=[e.px,e.py,v*Math.cos(a),v*Math.sin(a)], pts=[[...s]];
+  let fin=null,t=0,reb=0,dmin=Infinity,paso=null;
+  while(!fin){
+    mover(cs,q,s,dt,guardar?.03:.12); t+=dt;
+    const d=Math.hypot(s[0]-e.hx,s[1]-e.hy), w=Math.hypot(s[2],s[3]);
+    if(d<dmin) dmin=d;
+    if(d<RH){ if(w<VH){fin='bien';dmin=Math.abs((s[0]-e.hx)*s[3]-(s[1]-e.hy)*s[2])/w;} else paso=Math.min(paso||99,w); }
+    for(const c of cs) if(Math.hypot(s[0]-c[0],s[1]-c[1])<RQ+RP) fin='carga';
+    let golpe=false; // el rebote solo invierte la velocidad: conserva la energía
+    if(s[0]<RP&&s[2]<0||s[0]>LX-RP&&s[2]>0){s[2]=-s[2];golpe=true;}
+    if(s[1]<RP&&s[3]<0||s[1]>LY-RP&&s[3]>0){s[3]=-s[3];golpe=true;}
+    for(const m of e.muros){
+      const nx=s[0]-Math.max(m[0],Math.min(m[2],s[0])), ny=s[1]-Math.max(m[1],Math.min(m[3],s[1])), n=Math.hypot(nx,ny), p=s[2]*nx+s[3]*ny;
+      if(n<RP&&n>0&&p<0){s[2]-=2*p*nx/(n*n);s[3]-=2*p*ny/(n*n);golpe=true;}
+    }
+    if(golpe&&++reb>=REB&&!fin) fin='rebotes';
+    if(t>=TMAX&&!fin) fin='tiempo';
+    if(guardar||fin) pts.push([...s]);
+  }
+  return {fin,pts,dt,t,reb,dmin,paso,ang,v,q,propia,rap:Math.hypot(s[2],s[3])};
+}
+
+/* ===== Niveles ===== */
+const lejosDe=(x,y,lista,d)=>lista.every(p=>Math.hypot(x-p[0],y-p[1])>=d);
+const lejosMuro=(e,x,y,d)=>e.muros.every(m=>Math.hypot(x-Math.max(m[0],Math.min(m[2],x)),y-Math.max(m[1],Math.min(m[3],y)))>=d);
+const NIVELES=[{n:'Repulsión'},{n:'Atracción'},{n:'Varias cargas'},{n:'Elegí el signo',signo:true},{n:'Tu propia carga',signo:true,propia:true}];
+/* Hoyos generados y comprobados de antemano: todos tienen una solución que tolera pequeños errores.
+   p: pelota, h: hoyo, c: cargas fijas [x, y, µC], m: muros [x0, y0, x1, y1], s: solución [ángulo, velocidad, signo, carga propia] */
+const HOYOS=/*HOYOS*/[
+  [
+    {p:[0.4,0.71],h:[3.38,0.6],c:[[2.04,0.69,1]],m:[],s:[-21.5,1.25,1]},
+    {p:[0.4,0.76],h:[3.42,0.9],c:[[1.8,0.87,1.4]],m:[],s:[-16.5,1.24,1]},
+    {p:[0.4,0.84],h:[3.36,0.82],c:[[1.74,0.79,0.9]],m:[],s:[30.5,0.77,1]},
+    {p:[0.4,0.86],h:[3.49,0.97],c:[[2.18,0.94,0.9]],m:[],s:[18,1.5,1]},
+    {p:[0.4,0.86],h:[3.59,0.71],c:[[1.66,0.81,1.3]],m:[],s:[33.5,1.01,1]},
+    {p:[0.4,0.89],h:[3.34,1.03],c:[[1.64,0.98,1.4]],m:[],s:[-31,1.23,1]},
+    {p:[0.4,0.89],h:[3.4,1],c:[[1.66,0.89,0.8]],m:[],s:[-31,1,1]},
+    {p:[0.4,0.89],h:[3.43,0.89],c:[[1.87,0.89,0.7]],m:[],s:[-24,1.23,1]},
+    {p:[0.4,0.9],h:[3.46,0.96],c:[[1.68,0.87,1]],m:[],s:[-38,1.27,1]},
+    {p:[0.4,1.11],h:[3.45,1.3],c:[[1.78,1.23,1.2]],m:[],s:[-35,1.22,1]},
+    {p:[0.4,1.25],h:[3.43,1.43],c:[[1.82,1.38,1.1]],m:[],s:[-36.5,1.26,1]},
+    {p:[0.4,1.27],h:[3.32,1.43],c:[[1.94,1.32,0.8]],m:[],s:[25.5,1.26,1]},
+    {p:[0.4,1.28],h:[3.4,1.28],c:[[1.88,1.27,1]],m:[],s:[20,1.28,1]},
+    {p:[0.4,1.2],h:[3.45,1.13],c:[[2.07,1.13,0.8]],m:[],s:[-40,0.99,1]}
+  ],
+  [
+    {p:[0.4,0.39],h:[3.13,0.61],c:[[1.69,0.8,-1]],m:[[1.65,0,1.73,0.92],[1.65,1.51,1.73,2]],s:[32,1.01,1]},
+    {p:[0.4,0.41],h:[3.17,0.56],c:[[1.74,0.69,-0.6]],m:[[1.7,0,1.78,0.81],[1.7,1.4,1.78,2]],s:[24,1.03,1]},
+    {p:[0.4,0.43],h:[3.28,0.54],c:[[1.98,0.71,-1.2]],m:[[1.94,0,2.02,0.83],[1.94,1.35,2.02,2]],s:[25.5,1.01,1]},
+    {p:[0.4,0.43],h:[3.32,0.67],c:[[1.76,0.79,-0.5]],m:[[1.72,0,1.8,0.91],[1.72,1.44,1.8,2]],s:[26,0.97,1]},
+    {p:[0.4,0.4],h:[3.14,0.48],c:[[1.76,0.73,-1.2]],m:[[1.72,0,1.8,0.85],[1.72,1.39,1.8,2]],s:[39,0.79,1]},
+    {p:[0.4,0.4],h:[3.2,0.52],c:[[1.9,0.64,-1.2]],m:[[1.86,0,1.94,0.76],[1.86,1.32,1.94,2]],s:[22.5,1.28,1]},
+    {p:[0.4,0.54],h:[3.15,0.52],c:[[1.61,0.75,-1.1]],m:[[1.57,0,1.65,0.87],[1.57,1.45,1.65,2]],s:[30.5,0.99,1]},
+    {p:[0.4,0.57],h:[3.2,0.58],c:[[1.85,0.87,-0.6]],m:[[1.81,0,1.89,0.99],[1.81,1.57,1.89,2]],s:[26,0.8,1]},
+    {p:[0.4,0.57],h:[3.21,0.57],c:[[1.96,0.85,-1.1]],m:[[1.92,0,2,0.97],[1.92,1.53,2,2]],s:[39,0.6,1]},
+    {p:[0.4,0.57],h:[3.5,0.51],c:[[1.93,0.74,-1]],m:[[1.89,0,1.97,0.86],[1.89,1.38,1.97,2]],s:[29,0.78,1]},
+    {p:[0.4,0.61],h:[3.25,0.64],c:[[1.94,0.83,-1.1]],m:[[1.9,0,1.98,0.95],[1.9,1.46,1.98,2]],s:[23.5,0.98,1]},
+    {p:[0.4,0.61],h:[3.38,0.63],c:[[1.62,0.71,-1.3]],m:[[1.58,0,1.66,0.83],[1.58,1.43,1.66,2]],s:[25.5,1.22,1]},
+    {p:[0.4,0.64],h:[3.46,0.5],c:[[1.66,0.86,-0.9]],m:[[1.62,0,1.7,0.98],[1.62,1.54,1.7,2]],s:[24,1.27,1]},
+    {p:[0.4,0.6],h:[3.34,0.68],c:[[1.71,0.68,-1.2]],m:[[1.67,0,1.75,0.8],[1.67,1.32,1.75,2]],s:[29.5,1,1]}
+  ],
+  [
+    {p:[0.4,0.42],h:[3.41,1.44],c:[[1.49,0.96,-1.3],[1.33,1.71,0.9],[2.01,1.14,-1.2],[2,0.36,1]],m:[],s:[46,0.79,1]},
+    {p:[0.4,0.49],h:[3.58,0.4],c:[[1.16,1.64,-0.7],[1.38,0.54,0.9],[2.57,0.34,-1.2]],m:[],s:[-12,1.28,1]},
+    {p:[0.4,0.85],h:[3.31,1.59],c:[[1.76,1.33,-1.3],[2.78,0.57,0.9],[1.79,0.42,-1.3],[2.47,1.24,1.4]],m:[],s:[42.5,1.47,1]},
+    {p:[0.4,0.95],h:[3.42,0.8],c:[[2.86,1.07,0.7],[1.29,0.54,-1],[1.8,1.37,1.3]],m:[],s:[-45.5,1.48,1]},
+    {p:[0.4,1.14],h:[3.28,1.28],c:[[2.49,0.93,-0.7],[1.55,0.94,0.8],[2.95,0.37,-0.9]],m:[],s:[20.5,1.24,1]},
+    {p:[0.4,1.22],h:[3.29,1.19],c:[[1.36,0.49,-0.7],[2.48,1.25,0.9],[2.84,0.39,-1]],m:[],s:[21,1.28,1]},
+    {p:[0.4,1.22],h:[3.34,1.42],c:[[1.87,0.6,-0.5],[2.84,0.44,1.2],[1.19,1.51,-1.4]],m:[],s:[-14,1.53,1]},
+    {p:[0.4,1.24],h:[3.39,1.22],c:[[1.75,0.84,-1.2],[1.02,1.26,1.1],[1.85,1.51,-0.9],[2.47,0.97,1]],m:[],s:[-54.5,1.02,1]},
+    {p:[0.4,1.2],h:[3.29,0.63],c:[[2.56,0.35,0.7],[2.22,1.13,-0.7],[1.27,1.26,0.6],[1.32,0.48,-1.3]],m:[],s:[26,1.49,1]},
+    {p:[0.4,1.31],h:[3.25,1.54],c:[[2.45,0.76,1.3],[1.36,1.44,-1.2],[3.03,0.47,1.1],[1.92,1.7,-0.9]],m:[],s:[19.5,1.47,1]},
+    {p:[0.4,1.34],h:[3.29,1.12],c:[[2.37,0.42,1.2],[2.52,1.48,-1],[1.19,0.7,1.1]],m:[],s:[46.5,1.22,1]},
+    {p:[0.4,1.37],h:[3.39,0.99],c:[[2.49,0.33,0.6],[1.1,0.76,-0.6],[1.59,1.24,0.9]],m:[],s:[13.5,1.02,1]},
+    {p:[0.4,1.46],h:[3.49,0.62],c:[[3.01,1.35,0.7],[1.14,0.91,-1.2],[2.28,0.46,0.8],[2.18,1.6,-0.7]],m:[],s:[-8,1.53,1]},
+    {p:[0.4,1.53],h:[3.22,1.55],c:[[1.64,0.67,-0.7],[1.74,1.68,0.6],[2.99,0.88,-0.9],[2.61,0.26,0.6]],m:[],s:[15,1.25,1]}
+  ],
+  [
+    {p:[0.4,0.41],h:[3.2,0.72],c:[[2.15,0.52,1.4],[1.19,1.58,1]],m:[[1.86,0,1.94,0.97],[1.86,1.52,1.94,2]],s:[26.5,1.22,1]},
+    {p:[0.4,0.43],h:[3.13,0.65],c:[[1.21,0.78,1.1],[2.29,1.73,0.7]],m:[[1.62,0,1.7,0.86],[1.62,1.48,1.7,2]],s:[41,1.22,-1]},
+    {p:[0.4,0.44],h:[3.17,0.78],c:[[2.27,1.66,-0.7],[2.53,1.03,-1.4]],m:[[1.96,0,2.04,0.93],[1.96,1.48,2.04,2]],s:[23.5,0.58,1]},
+    {p:[0.4,0.44],h:[3.36,0.88],c:[[1.05,1.26,-0.7],[2.94,1.69,-1.1]],m:[[2.05,0,2.13,1],[2.05,1.54,2.13,2]],s:[31,1.47,-1]},
+    {p:[0.4,0.45],h:[3.22,0.58],c:[[1.3,1.6,0.9],[2.21,1.48,0.5]],m:[[1.73,0,1.81,0.91],[1.73,1.54,1.81,2]],s:[32,1.03,1]},
+    {p:[0.4,0.45],h:[3.28,0.65],c:[[1.36,1.43,-0.6],[2.99,1.25,-0.5]],m:[[1.85,0,1.93,0.81],[1.85,1.43,1.93,2]],s:[40,1.26,-1]},
+    {p:[0.4,0.52],h:[3.41,0.8],c:[[1.92,1.45,-0.8],[1.15,0.4,-0.8]],m:[[1.6,0,1.68,0.82],[1.6,1.34,1.68,2]],s:[38,1.47,1]},
+    {p:[0.4,0.53],h:[3.39,0.83],c:[[2.44,0.75,-0.9],[1.11,0.48,-0.8]],m:[[1.77,0,1.85,0.94],[1.77,1.47,1.85,2]],s:[33,1.27,1]},
+    {p:[0.4,0.54],h:[3.37,0.93],c:[[1.61,0.62,-1.1],[2.62,1.61,-0.7]],m:[[1.8,0,1.88,0.81],[1.8,1.41,1.88,2]],s:[32,0.8,1]},
+    {p:[0.4,0.61],h:[3.22,0.97],c:[[2.13,0.99,-1.4],[1.04,0.73,-1]],m:[[1.93,0,2.01,0.87],[1.93,1.49,2.01,2]],s:[41.5,1.52,1]},
+    {p:[0.4,0.61],h:[3.39,0.93],c:[[2.42,0.69,-0.6],[1.67,1.75,-0.5]],m:[[1.88,0,1.96,0.84],[1.88,1.49,1.96,2]],s:[13,0.8,1]},
+    {p:[0.4,0.64],h:[3.29,0.99],c:[[2.66,0.28,-1.3],[1.74,0.59,-1.2]],m:[[1.99,0,2.07,0.94],[1.99,1.53,2.07,2]],s:[31.5,0.98,1]},
+    {p:[0.4,0.68],h:[3.24,0.76],c:[[1.36,0.71,-1.2],[2.38,0.64,-1.3]],m:[[1.7,0,1.78,0.87],[1.7,1.39,1.78,2]],s:[32.5,1.24,1]},
+    {p:[0.4,0.73],h:[3.25,0.73],c:[[2.16,1.72,0.6],[2.83,1.69,1.1]],m:[[1.65,0,1.73,0.81],[1.65,1.41,1.73,2]],s:[9.5,1.22,1]}
+  ],
+  [
+    {p:[0.4,0.37],h:[3.24,0.55],c:[],m:[[1.87,0,1.95,0.82],[1.87,1.39,1.95,2]],s:[21,1.09,1,[2.47,1.62,1]]},
+    {p:[0.4,0.42],h:[3.05,0.38],c:[],m:[[1.93,0,2.01,0.82],[1.93,1.41,2.01,2]],s:[29,1.08,1,[1.75,1.48,1]]},
+    {p:[0.4,0.46],h:[3.19,0.45],c:[],m:[[1.87,0,1.95,0.81],[1.87,1.3,1.95,2]],s:[21,1.1,1,[1.67,1.46,1]]},
+    {p:[0.4,0.46],h:[3.39,0.65],c:[],m:[[1.96,0,2.04,0.91],[1.96,1.39,2.04,2]],s:[26.5,0.82,1,[1.73,1.86,1]]},
+    {p:[0.4,0.49],h:[3.04,0.45],c:[],m:[[1.9,0,1.98,0.92],[1.9,1.5,1.98,2]],s:[30.5,0.79,1,[1.79,0.71,-1]]},
+    {p:[0.4,0.51],h:[3.12,0.4],c:[],m:[[1.7,0,1.78,1],[1.7,1.48,1.78,2]],s:[26,0.8,1,[2.17,1.77,1]]},
+    {p:[0.4,0.53],h:[3.29,0.54],c:[],m:[[1.81,0,1.89,0.89],[1.81,1.43,1.89,2]],s:[26.5,1.13,1,[1.61,0.63,-1]]},
+    {p:[0.4,0.56],h:[3.01,0.49],c:[],m:[[1.61,0,1.69,0.92],[1.61,1.38,1.69,2]],s:[27,0.79,1,[2.15,1.84,1]]},
+    {p:[0.4,0.56],h:[3.34,0.61],c:[],m:[[1.56,0,1.64,0.91],[1.56,1.4,1.64,2]],s:[24.5,0.77,1,[2,0.53,-1]]},
+    {p:[0.4,0.56],h:[3.37,0.64],c:[],m:[[1.84,0,1.92,0.83],[1.84,1.39,1.92,2]],s:[17.5,1.13,1,[1.71,1.47,1]]},
+    {p:[0.4,0.58],h:[3.39,0.38],c:[],m:[[1.7,0,1.78,0.83],[1.7,1.41,1.78,2]],s:[27,1.11,1,[1.54,1.54,1]]},
+    {p:[0.4,0.63],h:[3.35,0.53],c:[],m:[[1.91,0,1.99,0.81],[1.91,1.3,1.99,2]],s:[10.5,1.13,1,[2.41,0.58,-1]]},
+    {p:[0.4,0.64],h:[3.19,0.55],c:[],m:[[1.94,0,2.02,0.88],[1.94,1.36,2.02,2]],s:[12.5,1.12,1,[2.53,0.49,-1]]},
+    {p:[0.4,0.64],h:[3.31,0.61],c:[],m:[[1.81,0,1.89,0.86],[1.81,1.45,1.89,2]],s:[15.5,0.8,1,[2.29,0.43,-1]]}
+  ]
+]/*FIN*/;
+const LIBRE=.4; // distancia mínima de la carga propia a la pelota y al hoyo
+const vale=(e,x,y)=>lejosDe(x,y,[[e.px,e.py],[e.hx,e.hy]],LIBRE)&&lejosMuro(e,x,y,.08);
+const usados=[];
+function crearNivel(i){
+  // elige uno que no haya salido hace poco y, la mitad de las veces, lo espeja
+  const L=HOYOS[i], u=usados[i]||(usados[i]=[]); let k; do k=Math.floor(Math.random()*L.length); while(u.includes(k)); u.push(k); if(u.length>L.length/2) u.shift();
+  const o=L[k], esp=Math.random()<.5, f=y=>esp?red(LY-y):y, [ang,v,q,c]=o.s;
+  return {i,px:o.p[0],py:f(o.p[1]),hx:o.h[0],hy:f(o.h[1]),cs:o.c.map(a=>[a[0],f(a[1]),a[2]]),muros:o.m.map(m=>esp?[m[0],f(m[3]),m[2],f(m[1])]:m),
+    sol:{ang:esp?-ang:ang,v,q,propia:c?[c[0],f(c[1]),c[2]]:null}};
+}
+function puntaje(s,intento){
+  const p01=x=>Math.max(0,Math.min(1,x));
+  return {base:[200,120,60][intento],suav:Math.round(150*p01((VH-s.rap)/(VH-1))),prec:Math.round(100*p01((RH-s.dmin)/(RH-.01)))};
+}
+
+/* ===== Textos ===== */
+const num=(x,d=2)=>{const s=Math.abs(x).toFixed(d).replace('.',','); return (x<0&&+Math.abs(x).toFixed(d)!==0?'−':'')+s;};
+const carga=Q=>(Q>0?'+':'−')+num(Math.abs(Q),1)+' µC';
+function textoDatos(e){
+  const pel=NIVELES[e.i].signo&&!NIVELES[e.i].propia?'Pelota: vos elegís el signo':'Pelota: +1,0 µC';
+  return pel+(e.cs.length?' · Cargas fijas: '+e.cs.map(c=>carga(c[2])).join(', '):'')+(NIVELES[e.i].propia?' · Ubicá una carga de 1,0 µC, tocando la cancha o con los deslizadores':'');
+}
+function textoFallo(s){
+  const cerca='Lo más cerca que pasó del hoyo fue a '+num(100*s.dmin,0)+' cm.';
+  if(s.paso) return 'La pelota pasó por el hoyo a '+num(s.paso)+' m/s y siguió de largo: tiene que llegar a menos de 1,5.';
+  if(s.fin==='carga') return 'La pelota chocó con una carga. '+cerca;
+  return (s.fin==='rebotes'?'Tercer rebote. ':'Pasaron 15 segundos. ')+cerca;
+}
+function textoPorque(e,s){
+  const P=x=>'<p>'+x+'</p>', E=x=>'<p class="ec">'+x+'</p>', cs=cargas(e,s.propia), mJ=u=>num(1000*u,1)+' mJ';
+  const U0=electrica(cs,s.q,e.px,e.py), Uh=electrica(cs,s.q,e.hx,e.hy), K0=MASA*s.v*s.v/2, vm=VH*VH+2*(Uh-U0)/MASA;
+  let t=P(['La carga fija tiene el mismo signo que la pelota, así que la repele. La fuerza crece mucho de cerca: a la mitad de distancia, es cuatro veces mayor. Por eso conviene pasar por un costado y calcular cuánto se va a abrir la pelota.',
+    'La carga negativa atrae a la pelota y le curva el camino al pasar por la abertura del muro. Cuanto más despacio pasa, más tiempo actúa la fuerza y más dobla.',
+    'Cada carga empuja o atrae por su cuenta y las fuerzas se suman como vectores. Hacia dónde dobla la pelota en cada punto depende sobre todo de la carga más cercana.',
+    'Al cambiar el signo de la pelota se invierten todas las fuerzas: donde el campo la empujaba, ahora la atrae. En este hoyo convenía la pelota '+(e.sol.q>0?'positiva':'negativa')+'.',
+    'Una carga negativa atrae a la pelota y puede hacerla girar alrededor de la punta del muro. Una positiva la repele, y puede empujarla hacia el hoyo desde el otro lado.'][e.i]);
+  t+=P('Sin rozamiento, la energía total no cambia: lo que se pierde de cinética se gana de eléctrica, y al revés. En tu último tiro, al salir:')
+    +E('Cinética: ½ m v² = '+mJ(K0)+' · Eléctrica: Σ k q Q / r = '+mJ(U0)+' · Total: '+mJ(K0+U0));
+  t+=P(Math.abs(Uh-U0)<5e-5?'En el hoyo, la energía eléctrica es casi la misma que en la salida, así que la pelota llega con casi la misma velocidad.'
+    :'En el hoyo, la energía eléctrica es '+mJ(Uh)+'. '+(Uh<U0?'Es menor que en la salida, así que la pelota llega más rápido de lo que salió.':'Es mayor que en la salida, así que la pelota llega más despacio de lo que salió.'));
+  if(vm>0) t+=E('Para llegar a menos de 1,5 m/s hay que salir a menos de '+num(Math.sqrt(vm))+' m/s');
+  return t+P('En el gráfico, la línea celeste es la energía cinética; la naranja, la eléctrica; y la blanca, la total.');
+}
+
+/* ===== Estado ===== */
+const $=id=>document.getElementById(id);
+let partida, nivel=0, anim=null, record=0, verCampo=false;
+try{record=+localStorage.getItem('mq-minigolf-record')||0;}catch(_){}
+const nuevoNivel=()=>({e:null,tiros:[],puntos:0,estado:'jugando',msg:null,s:1,cx:2,cy:1});
+const N=()=>partida[nivel], total=()=>partida.reduce((a,n)=>a+n.puntos,0);
+const propia=n=>NIVELES[nivel].propia?[n.cx,n.cy,n.s]:null, carPelota=n=>NIVELES[nivel].propia?1:n.s;
+const ubicada=n=>!NIVELES[nivel].propia||vale(n.e,n.cx,n.cy);
+
+function preparar(){
+  const n=N();
+  if(!n.e){
+    n.e=crearNivel(nivel); const e=n.e; n.msg=['',['Rodeá la carga: el tiro derecho no llega.','Usá la atracción para pasar el muro.','Pensá hacia dónde empuja cada carga.','Elegí el signo de la pelota y tirá.','Elegí el signo y el lugar de tu carga, y después tirá.'][nivel]];
+    if(NIVELES[nivel].propia){n.cx=red(e.muros[0][2]+.4);n.cy=1;}
+    $('ang').value=red(Math.atan2(e.hy-e.py,e.hx-e.px)*180/Math.PI,0); $('vel').value=1;
+  }
+  mostrar();
+}
+function mostrar(){
+  const n=N(), jug=n.estado==='jugando', L=NIVELES[nivel];
+  [...$('niveles').children].forEach((b,i)=>{
+    b.setAttribute('aria-pressed',i===nivel); b.disabled=!!anim;
+    b.lastChild.textContent=partida[i].estado==='resuelto'?partida[i].puntos+' puntos':'Nivel '+(i+1);
+  });
+  $('m-int').textContent=jug?3-n.tiros.length:0; $('m-nivel').textContent=n.puntos; $('m-total').textContent=total(); $('m-record').textContent=record;
+  $('datos').textContent=textoDatos(n.e);
+  $('signo').hidden=!L.signo; document.querySelectorAll('[data-s]').forEach(b=>{b.textContent=(L.propia?'Tu carga ':'Pelota ')+(+b.dataset.s>0?'positiva +':'negativa −'); b.setAttribute('aria-pressed',+b.dataset.s===n.s); b.disabled=!!anim||!jug;});
+  $('ubicar').hidden=!L.propia; for(const k of ['cx','cy']){$(k).disabled=!!anim||!jug;$(k).value=n[k];}
+  const m=jug&&!anim&&!ubicada(n)?['mal','Ahí no se puede: tu carga tiene que estar a 40 cm o más de la pelota y del hoyo, y separada del muro.']:n.msg;
+  $('mensaje').className='mensaje '+m[0]; if($('mensaje').textContent!==m[1]) $('mensaje').textContent=m[1];
+  $('disparar').disabled=!!anim||!jug||!ubicada(n); $('nueva').disabled=!!anim;
+  $('seguir').hidden=!!anim||jug||nivel===4; $('repetir').hidden=!!anim||jug;
+  $('ver').hidden=nivel===0; $('ver').textContent=verCampo?'Ocultar el campo':'Ver el campo'; $('ver').setAttribute('aria-pressed',verCampo);
+  const p=!anim&&!jug; $('porque').hidden=!p; if(p) $('porque-t').innerHTML=textoPorque(n.e,n.tiros[n.tiros.length-1]);
+  leer();dibujar();graficar();
+}
+function leer(){const n=N(); $('ang-v').textContent=num(+$('ang').value,1)+'°'; $('vel-v').textContent=num(+$('vel').value)+' m/s'; $('cx-v').textContent=num(n.cx)+' m'; $('cy-v').textContent=num(n.cy)+' m';}
+function tirar(){
+  const n=N(); if(anim||n.estado!=='jugando'||!ubicada(n)) return;
+  const s=simular(n.e,+$('ang').value,+$('vel').value,carPelota(n),propia(n));
+  n.tiros.push(s); n.msg=['','…']; anim={s,t0:null,t:0};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return terminar();
+  mostrar(); requestAnimationFrame(cuadro);
+}
+function cuadro(ahora){
+  if(!anim) return; if(anim.t0===null) anim.t0=ahora;
+  anim.t=(ahora-anim.t0)/1000; if(anim.t>=anim.s.t) return terminar();
+  dibujar(); requestAnimationFrame(cuadro);
+}
+function terminar(){
+  const n=N(), s=anim.s; anim=null;
+  if(s.fin==='bien'){
+    const p=puntaje(s,n.tiros.length-1); n.puntos=p.base+p.suav+p.prec; n.estado='resuelto';
+    n.msg=['ok','¡Adentro, a '+num(s.rap)+' m/s! '+p.base+' puntos + '+p.suav+' por suavidad + '+p.prec+' por precisión = '+n.puntos+'.'];
+  }else{
+    n.msg=['mal',textoFallo(s)];
+    if(n.tiros.length===3){const o=n.e.sol; n.estado='resuelto';
+      n.msg[1]+=' Se acabaron los tiros. Una solución era '+(o.propia?'una carga '+(o.propia[2]>0?'positiva':'negativa')+' en x = '+num(o.propia[0])+' m, y = '+num(o.propia[1])+' m, y tirar a ':NIVELES[nivel].signo?'la pelota '+(o.q>0?'positiva':'negativa')+' a ':'')+num(o.ang,1)+'° y '+num(o.v)+' m/s.';}
+    else n.msg[1]+=n.tiros.length===2?' Te queda 1 tiro.':' Te quedan 2 tiros.';
+  }
+  if(partida.every(x=>x.estado==='resuelto')) n.msg[1]+=' Terminaste la partida con '+total()+' de 2250 puntos.';
+  if(total()>record){record=total(); try{localStorage.setItem('mq-minigolf-record',record);}catch(_){}}
+  mostrar();
+}
+
+/* ===== Dibujo ===== */
+const cv=$('campo'), c=cv.getContext('2d'); let W=0,H=0,esc=1; const X=x=>x*esc, Y=y=>H-y*esc, LF=.35;
+function ajustar(k,w,h){const r=window.devicePixelRatio||1; k.width=Math.round(w*r); k.height=Math.round(h*r); k.getContext('2d').setTransform(r,0,0,r,0,0);}
+function medir(){W=cv.clientWidth; H=W*LY/LX; esc=W/LX; cv.style.height=(H+cv.offsetHeight-cv.clientHeight)+'px'; ajustar(cv,W,H);}
+function punta(x,y,a,l){c.beginPath();c.moveTo(x-l*Math.cos(a-.5),y+l*Math.sin(a-.5));c.lineTo(x,y);c.lineTo(x-l*Math.cos(a+.5),y+l*Math.sin(a+.5));c.stroke();}
+function dibujarCarga(q,propia){
+  const x=X(q[0]),y=Y(q[1]),r=Math.max(9,RQ*esc),k=q[2]>0?'#e5484d':'#3b82f6';
+  c.fillStyle=k;c.beginPath();c.arc(x,y,r,0,7);c.fill(); if(propia){c.strokeStyle='#fff';c.lineWidth=2;c.setLineDash([3,3]);c.beginPath();c.arc(x,y,r+4,0,7);c.stroke();c.setLineDash([]);}
+  c.strokeStyle='#fff';c.lineWidth=2.4;c.beginPath();c.moveTo(x-r*.5,y);c.lineTo(x+r*.5,y);if(q[2]>0){c.moveTo(x,y-r*.5);c.lineTo(x,y+r*.5);}c.stroke();
+}
+function dibujar(){
+  const n=N(), e=n.e; if(!e||!W) return;
+  const jug=n.estado==='jugando', ult=n.tiros[n.tiros.length-1], pr=anim||!jug?ult&&ult.propia:propia(n), cs=cargas(e,pr), q=anim||!jug?ult.q:carPelota(n);
+  c.clearRect(0,0,W,H);
+  if(nivel===0||verCampo){ // campo: dirección de la fuerza sobre una carga positiva
+    c.lineWidth=1.3; const d=W<500?.25:.2;
+    for(let x=d/2;x<LX;x+=d) for(let y=d/2;y<LY;y+=d){
+      if(cs.some(k=>Math.hypot(x-k[0],y-k[1])<.16)) continue;
+      const [a,b]=acel(cs,1,x,y), m=Math.hypot(a,b); if(m<.01) continue; const g=Math.atan2(b,a), l=d*esc*Math.min(.8,.3+.28*Math.log10(1+m*12)), o=Math.min(.75,.2+.35*Math.log10(1+m*8));
+      c.strokeStyle='rgba(200,225,255,'+o+')'; const x1=X(x)+l/2*Math.cos(g), y1=Y(y)-l/2*Math.sin(g);
+      c.beginPath();c.moveTo(X(x)-l/2*Math.cos(g),Y(y)+l/2*Math.sin(g));c.lineTo(x1,y1);c.stroke();punta(x1,y1,g,4);
+    }
+  }
+  for(const m of e.muros){c.fillStyle='#6478b3';c.fillRect(X(m[0]),Y(m[3]),(m[2]-m[0])*esc,(m[3]-m[1])*esc);}
+  // hoyo
+  c.fillStyle='#02040a';c.strokeStyle='#eef2ff';c.lineWidth=1.5;c.beginPath();c.arc(X(e.hx),Y(e.hy),RH*esc,0,7);c.fill();c.stroke();
+  c.strokeStyle='#eef2ff';c.beginPath();c.moveTo(X(e.hx),Y(e.hy));c.lineTo(X(e.hx),Y(e.hy)-.28*esc);c.stroke();c.fillStyle='#f5a623';c.beginPath();c.moveTo(X(e.hx),Y(e.hy)-.28*esc);c.lineTo(X(e.hx)+.15*esc,Y(e.hy)-.22*esc);c.lineTo(X(e.hx),Y(e.hy)-.16*esc);c.fill();
+  // recorridos
+  const traza=(p,hasta,k,w,g)=>{c.strokeStyle=k;c.lineWidth=w;c.setLineDash(g);c.beginPath();for(let i=0;i<hasta;i+=3)c.lineTo(X(p[i][0]),Y(p[i][1]));c.lineTo(X(p[hasta-1][0]),Y(p[hasta-1][1]));c.stroke();c.setLineDash([]);};
+  n.tiros.forEach(s=>{if(s!==ult) traza(s.pts,s.pts.length,'rgba(0,212,255,.4)',1.3,[4,5]);});
+  let p=[e.px,e.py];
+  if(ult){const h=anim?Math.min(ult.pts.length,Math.floor(anim.t/ult.dt)+1):ult.pts.length; traza(ult.pts,h,'#00d4ff',2,[]); if(anim) p=ult.pts[h-1]; else if(!jug) p=ult.fin==='bien'?[e.hx,e.hy]:ult.pts[h-1];}
+  for(const k of e.cs) dibujarCarga(k); if(pr) dibujarCarga(pr,true);
+  // flecha de puntería
+  if(jug&&!anim){const a=+$('ang').value*Math.PI/180,l=(+$('vel').value*LF+.08)*esc,x=X(e.px)+l*Math.cos(a),y=Y(e.py)-l*Math.sin(a);
+    c.strokeStyle=c.fillStyle='#f5a623';c.lineWidth=2.2;c.beginPath();c.moveTo(X(e.px),Y(e.py));c.lineTo(x,y);c.stroke();c.beginPath();c.arc(x,y,6,0,7);c.fill();}
+  // pelota
+  const r=Math.max(6,RP*esc), x=X(p[0]), y=Y(p[1]); c.fillStyle='#fff';c.beginPath();c.arc(x,y,r,0,7);c.fill();
+  c.strokeStyle=q>0?'#c5282d':'#1d5fd0';c.lineWidth=2;c.beginPath();c.moveTo(x-r*.6,y);c.lineTo(x+r*.6,y);if(q>0){c.moveTo(x,y-r*.6);c.lineTo(x,y+r*.6);}c.stroke();
+}
+function graficar(){
+  const n=N(), g=$('grafico'); if($('porque').hidden||!$('porque').open||!g.clientWidth) return;
+  const w=g.clientWidth, h=240, s=n.tiros[n.tiros.length-1], cs=cargas(n.e,s.propia), L=48,B=36,Ar=10,D=12; ajustar(g,w,h); const q=g.getContext('2d');
+  const K=s.pts.map(p=>500*MASA*(p[2]**2+p[3]**2)), U=s.pts.map(p=>1000*electrica(cs,s.q,p[0],p[1]));
+  let a=0,b=0; for(let i=0;i<K.length;i++){a=Math.min(a,U[i],K[i]+U[i]);b=Math.max(b,K[i],U[i],K[i]+U[i]);} const m=(b-a)*.06; b+=m; if(a<0)a-=m;
+  const T=(K.length-1)*s.dt, X=t=>L+t/T*(w-L-D), Y=v=>h-B-(v-a)/(b-a)*(h-B-Ar), pas=(r,k)=>[.1,.2,.5,1,2,5,10,20,50,100,200,500].find(p=>r/p<=k)||1000;
+  q.clearRect(0,0,w,h);q.font='11px "Space Mono",monospace';q.fillStyle='#a9b4d6';q.strokeStyle='rgba(120,140,200,.25)';
+  const pv=pas(b-a,5), pt=pas(T,6); q.textAlign='right'; for(let v=Math.ceil(a/pv)*pv;v<=b;v+=pv){q.beginPath();q.moveTo(L,Y(v));q.lineTo(w-D,Y(v));q.stroke();q.fillText(num(v,pv<1?1:0),L-6,Y(v)+4);}
+  q.textAlign='center'; for(let t=0;t<=T+1e-9;t+=pt) q.fillText(num(t,pt<1?1:0),X(t),h-B+14); q.fillText('Tiempo (s)',(L+w)/2,h-4);
+  q.save();q.translate(11,(h-B)/2);q.rotate(-Math.PI/2);q.fillText('Energía (mJ)',0,0);q.restore();
+  const cur=(f,k)=>{q.strokeStyle=k;q.lineWidth=2;q.beginPath();for(let i=0;i<K.length;i++)q.lineTo(X(i*s.dt),Y(f(i)));q.stroke();}; cur(i=>K[i]+U[i],'#eef2ff');cur(i=>U[i],'#f5a623');cur(i=>K[i],'#00d4ff');
+}
+
+/* ===== Entradas ===== */
+NIVELES.forEach((v,i)=>{const b=document.createElement('button');b.append(v.n,document.createElement('small'));b.onclick=()=>{if(!anim){nivel=i;preparar();}};$('niveles').append(b);});
+for(const id of ['ang','vel']) $(id).oninput=()=>{leer();dibujar();};
+for(const id of ['cx','cy']) $(id).oninput=()=>{N()[id]=+$(id).value;mostrar();};
+document.querySelectorAll('[data-paso]').forEach(b=>b.onclick=()=>{const [id,d]=b.dataset.paso.split(','); d>0?$(id).stepUp():$(id).stepDown(); leer();dibujar();});
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{N().s=+b.dataset.s;mostrar();});
+$('disparar').onclick=tirar; $('ver').onclick=()=>{verCampo=!verCampo;mostrar();};
+$('seguir').onclick=()=>{nivel++;preparar();}; $('repetir').onclick=()=>{partida[nivel]=nuevoNivel();preparar();};
+$('nueva').onclick=()=>{partida=NIVELES.map(nuevoNivel);nivel=0;preparar();};
+$('porque').addEventListener('toggle',graficar);
+
+let modo=null;
+const lugar=ev=>{const r=cv.getBoundingClientRect(); return [(ev.clientX-r.left-cv.clientLeft)/esc,(H-(ev.clientY-r.top-cv.clientTop))/esc];};
+function queToca(ev){ // punta de la flecha, o cualquier lugar si hay que ubicar la carga
+  const n=N(); if(anim||n.estado!=='jugando') return null;
+  const [x,y]=lugar(ev), a=+$('ang').value*Math.PI/180, l=+$('vel').value*LF+.08;
+  if(Math.hypot(x-n.e.px-l*Math.cos(a),y-n.e.py-l*Math.sin(a))*esc<26) return 'flecha';
+  return NIVELES[nivel].propia?'carga':null;
+}
+function arrastrar(ev){
+  const n=N(), [x,y]=lugar(ev);
+  if(modo==='flecha'){const dx=x-n.e.px,dy=y-n.e.py; $('ang').value=Math.atan2(dy,dx)*180/Math.PI; $('vel').value=(Math.hypot(dx,dy)-.08)/LF; leer();dibujar();}
+  else{n.cx=red(Math.max(.1,Math.min(3.9,x))); n.cy=red(Math.max(.1,Math.min(1.9,y))); mostrar();}
+}
+cv.addEventListener('touchstart',ev=>{if(queToca(ev.touches[0])) ev.preventDefault();},{passive:false});
+cv.addEventListener('pointerdown',ev=>{modo=queToca(ev); if(modo){cv.setPointerCapture(ev.pointerId); if(modo==='carga') arrastrar(ev);}});
+cv.addEventListener('pointermove',ev=>{if(modo) arrastrar(ev); else cv.style.cursor=queToca(ev)?'grab':'';});
+for(const t of ['pointerup','pointercancel']) cv.addEventListener(t,()=>{modo=null;});
+window.addEventListener('resize',()=>{medir();dibujar();graficar();});
+
+partida=NIVELES.map(nuevoNivel); medir(); preparar();
+</script>
+</body>
+</html>

@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tiro al blanco | Juegos de Física | Mundo Quarks</title>
+  <meta name="description" content="Juego de tiro oblicuo: elegí el ángulo y la velocidad para acertar al blanco, con torres, muros, viento y blancos móviles.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;800&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#03050f;--bg2:#070d1f;--blue:#1a6cf5;--cyan:#00d4ff;--white:#eef2ff;--gray:#8892b0;--accent:#f5a623;--ok:#4ade80;--card-bg:rgba(13,25,60,0.6);--border:rgba(26,108,245,0.28);}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{background:var(--bg);color:var(--white);font-family:'Crimson Pro',Georgia,serif;font-size:1.1rem;line-height:1.6;overflow-x:hidden;}
+    nav.top{display:flex;justify-content:space-between;align-items:center;padding:1.2rem 4rem;border-bottom:1px solid var(--border);}
+    .nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;color:var(--white);text-decoration:none;letter-spacing:-0.03em;}.nav-logo span{color:var(--cyan);}
+    .nav-back{font-family:'Space Mono',monospace;font-size:0.75rem;color:var(--gray);text-decoration:none;letter-spacing:0.1em;text-transform:uppercase;border:1px solid var(--border);padding:0.5rem 1rem;white-space:nowrap;}
+    .nav-back:hover{color:var(--cyan);border-color:var(--cyan);}
+    main{max-width:1000px;margin:0 auto;padding:2rem 1.5rem 3rem;}
+    h1{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(1.9rem,5vw,3rem);line-height:1.1;letter-spacing:-0.04em;}
+    h1 span{color:var(--cyan);}
+    h2{font-family:'Syne',sans-serif;font-weight:600;font-size:1.25rem;margin-bottom:0.6rem;}
+    .bajada{color:var(--gray);margin:0.4rem 0 1.4rem;}
+    button{font-family:'Space Mono',monospace;font-size:0.78rem;color:var(--white);background:var(--bg2);border:1px solid var(--border);padding:0.6rem 0.9rem;min-height:44px;cursor:pointer;}
+    button:hover:not(:disabled){border-color:var(--cyan);}
+    button:disabled{opacity:0.4;cursor:default;}
+    button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;}
+    .niveles{display:grid;grid-template-columns:repeat(5,1fr);gap:0.5rem;}
+    .niveles button{text-align:left;line-height:1.35;}
+    .niveles button[aria-pressed=true]{border-color:var(--cyan);background:rgba(0,212,255,0.1);}
+    .niveles small{display:block;color:var(--gray);font-size:0.68rem;}
+    .marcador{display:flex;flex-wrap:wrap;gap:0.3rem 1.6rem;font-family:'Space Mono',monospace;font-size:0.78rem;color:var(--gray);margin:1rem 0 0.6rem;}
+    .marcador b{color:var(--white);}
+    .datos{font-family:'Space Mono',monospace;font-size:0.82rem;color:var(--accent);min-height:1.6em;margin-bottom:0.6rem;}
+    #campo{display:block;width:100%;background:linear-gradient(#050a1c,#0a1533);border:1px solid var(--border);}
+    .mandos{display:grid;grid-template-columns:1fr 1fr auto;gap:1rem 1.5rem;align-items:end;margin-top:1rem;}
+    .mando label{display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-size:0.8rem;color:var(--gray);}
+    .mando output{color:var(--cyan);font-weight:700;}
+    .fila{display:flex;align-items:center;gap:0.5rem;}
+    .fila input{flex:1;min-width:0;height:44px;accent-color:var(--cyan);}
+    .fila button{width:44px;padding:0;font-size:1.1rem;}
+    .fuego{background:var(--cyan);color:#03050f;border-color:var(--cyan);font-weight:700;padding:0.6rem 1.6rem;}
+    .mensaje{margin-top:1rem;padding:0.9rem 1.1rem;background:var(--card-bg);border-left:3px solid var(--blue);min-height:3.6rem;}
+    .mensaje.ok{border-color:var(--ok);}.mensaje.mal{border-color:var(--accent);}
+    .acciones{display:flex;flex-wrap:wrap;gap:0.6rem;margin-top:0.8rem;}
+    details{margin-top:0.8rem;border:1px solid var(--border);background:var(--card-bg);padding:0.8rem 1.1rem;}
+    summary{cursor:pointer;font-family:'Syne',sans-serif;font-weight:600;}
+    details p{margin-top:0.6rem;}
+    .ec{font-family:'Space Mono',monospace;font-size:0.85rem;color:var(--cyan);overflow-wrap:anywhere;}
+    .info{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:2.5rem;padding-top:1.8rem;border-top:1px solid var(--border);}
+    .info ul{padding-left:1.2rem;color:#c3cbe4;}
+    .info p{color:#c3cbe4;margin-bottom:0.6rem;}
+    .info a{color:var(--cyan);}
+    [hidden]{display:none!important;}
+    .pie{text-align:center;padding:1.5rem;font-family:'Space Mono',monospace;font-size:0.65rem;color:var(--gray);}.pie a{color:inherit;}
+    @media(max-width:700px){nav.top{padding:1rem;}.nav-logo{font-size:1.1rem;}.nav-back{padding:0.5rem 0.7rem;}main{padding:1.4rem 1rem 2rem;}.niveles{grid-template-columns:1fr 1fr;}.mandos,.info{grid-template-columns:1fr;}.fuego{width:100%;}}
+  </style>
+</head>
+<body>
+<nav class="top">
+  <a href="../index.html" class="nav-logo">Mundo<span>Quarks</span></a>
+  <a href="../juegos.html" class="nav-back">← Juegos</a>
+</nav>
+<main>
+  <h1>Tiro al <span>blanco</span></h1>
+  <p class="bajada">Elegí el ángulo y la velocidad. Tenés tres tiros por blanco: pensá antes de disparar.</p>
+
+  <div class="niveles" id="niveles" role="group" aria-label="Niveles"></div>
+  <div class="marcador">
+    <span>Blanco <b id="m-blanco"></b></span><span>Tiros restantes <b id="m-tiros"></b></span>
+    <span>Nivel <b id="m-nivel"></b></span><span>Total <b id="m-total"></b></span><span>Récord <b id="m-record"></b></span>
+  </div>
+  <div class="datos" id="datos"></div>
+  <canvas id="campo" role="img" aria-label="Campo de tiro visto de costado, con el cañón a la izquierda y el blanco a la derecha. Los datos están escritos arriba."></canvas>
+
+  <div class="mandos">
+    <div class="mando">
+      <label for="ang">Ángulo <output id="ang-v" for="ang"></output></label>
+      <div class="fila"><button data-paso="ang,-1" aria-label="Bajar el ángulo">−</button><input type="range" id="ang" min="0" max="90" step="0.5" value="30"><button data-paso="ang,1" aria-label="Subir el ángulo">+</button></div>
+    </div>
+    <div class="mando">
+      <label for="vel">Velocidad <output id="vel-v" for="vel"></output></label>
+      <div class="fila"><button data-paso="vel,-1" aria-label="Bajar la velocidad">−</button><input type="range" id="vel" min="5" max="30" step="0.1" value="15"><button data-paso="vel,1" aria-label="Subir la velocidad">+</button></div>
+    </div>
+    <button class="fuego" id="disparar">Disparar</button>
+  </div>
+
+  <div class="mensaje" id="mensaje" role="status" aria-live="polite"></div>
+  <div class="acciones">
+    <button id="seguir" hidden></button>
+    <button id="repetir" hidden>Repetir nivel</button>
+    <button id="nueva">Partida nueva</button>
+  </div>
+  <details id="porque" hidden><summary>¿Por qué?</summary><div id="porque-t"></div></details>
+
+  <div class="info">
+    <section>
+      <h2>Reglas</h2>
+      <ul>
+        <li>Acertar vale 100 puntos al primer tiro, 60 al segundo y 30 al tercero.</li>
+        <li>Se suman hasta 50 puntos por pasar cerca del centro.</li>
+        <li>Los niveles están todos abiertos. La partida completa suma como máximo 2250 puntos.</li>
+        <li>También podés apuntar arrastrando la flecha del cañón.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>El modelo</h2>
+      <p>Las distancias y las alturas se miden desde la boca del cañón, con g = 9,8 m/s². El blanco tiene 1,5 m de radio. La animación va a 1,5 veces la velocidad real.</p>
+      <p>Solo el nivel 4 tiene aire, con un modelo simplificado: el rozamiento es proporcional a la velocidad respecto del aire. En una pelota real depende más bien del cuadrado de esa velocidad.</p>
+      <p>Para profundizar: <a href="../simuladores/cbc-u2/p203-tiro-oblicuo.html">simulador de tiro oblicuo</a>.</p>
+    </section>
+  </div>
+</main>
+<p class="pie">© 2025–2026 Gerardo Pozzi — Mundo Quarks · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="license noopener">CC BY-NC-SA 4.0</a></p>
+
+<script>
+'use strict';
+/* ===== Física (SI; origen en la boca del cañón) ===== */
+const G=9.8, R=1.5, SUELO=-1.6, K=0.15, MEDIO_POZO=4.5;
+const azar=(a,b)=>a+Math.random()*(b-a), red=(x,n=0)=>Math.round(x*10**n)/10**n;
+
+function posicion(e,ang,v,t){
+  const a=ang*Math.PI/180, vx=v*Math.cos(a), vy=v*Math.sin(a);
+  if(!e.viento) return [vx*t, vy*t-G*t*t/2];
+  const s=(1-Math.exp(-K*t))/K;
+  return [e.viento*t+(vx-e.viento)*s, (vy+G/K)*s-G*t/K];
+}
+const xBlanco=(e,t)=>e.tx+(e.u||0)*t;
+
+/* Obstáculos macizos: [x0,x1,y0,y1,nombre] */
+function solidos(e){
+  const s=[];
+  if(e.muro) s.push([e.xw-.5,e.xw+.5,SUELO,e.muro,'muro']);
+  if(e.barrera) s.push([e.xw-.5,e.xw+.5,e.barrera,1e4,'barrera']);
+  if(e.torre) s.push([e.tx-1.2,e.tx+1.2,SUELO,e.ty-R,'torre']);
+  return s;
+}
+
+/* Devuelve el recorrido y cómo terminó. dmin: distancia mínima al centro si acertó. */
+function simular(e,ang,v,dt=1/240){
+  const S=solidos(e), pts=[[0,0]];
+  let p=[0,0], q=[-e.tx,-e.ty], t=0, dmin=Infinity, fin=null, cruce=null, apice=0;
+  while(!fin){
+    const t1=t+dt, n=posicion(e,ang,v,t1), c=xBlanco(e,t1), m=[n[0]-c,n[1]-e.ty];
+    const dx=m[0]-q[0], dy=m[1]-q[1], L=dx*dx+dy*dy;
+    const f=L?Math.max(0,Math.min(1,-(q[0]*dx+q[1]*dy)/L)):0;
+    const d=Math.hypot(q[0]+f*dx,q[1]+f*dy);
+    if(d<=R && d<dmin){dmin=d;}
+    if(dmin<=R && f<1){ // ya pasó por el punto más cercano al centro
+      fin='blanco'; const r=[p[0]+f*(n[0]-p[0]),p[1]+f*(n[1]-p[1])]; pts.push(r); t+=f*dt; break;
+    }
+    if(p[1]>=e.ty && n[1]<e.ty){
+      const h=(p[1]-e.ty)/(p[1]-n[1]); cruce={dx:q[0]+h*dx, t:t+h*dt, x:p[0]+h*(n[0]-p[0])};
+    }
+    apice=Math.max(apice,n[1]);
+    for(const s of S) if(n[0]>s[0]&&n[0]<s[1]&&n[1]>s[2]&&n[1]<s[3]) fin=s[4];
+    if(!fin && n[1]<=SUELO){
+      const enPozo=e.pozo && Math.abs(n[0]-e.tx)<MEDIO_POZO;
+      if(!enPozo) fin=p[1]<SUELO?'pared':'suelo';
+      else if(n[1]<=e.ty-R) fin='fondo';
+    }
+    p=n;q=m;t=t1;pts.push(n);
+  }
+  if(fin!=='blanco' && dmin<=R) fin='blanco';
+  return {fin,pts,dt,t,dmin,cruce,apice,ang,v,final:pts[pts.length-1]};
+}
+
+/* Mejor tiro posible, buscando en una grilla gruesa y afinando con los pasos de los deslizadores */
+function resolver(e){
+  let n=0, mejor=null;
+  const probar=(a,v,dt)=>{const s=simular(e,a,v,dt); if(s.fin==='blanco'){n++; if(!mejor||s.dmin<mejor.dmin) mejor={ang:a,v,dmin:s.dmin};}};
+  for(let a=2;a<=88;a+=3) for(let v=5;v<=30;v+=1) probar(a,v,1/60);
+  if(!mejor) return null;
+  const c=mejor, cuantos=n; mejor=null;
+  for(let i=-2;i<=2;i++) for(let j=-5;j<=5;j++){const v=red(c.v+j*.1,1); if(v>=5&&v<=30) probar(c.ang+i*.5,v,1/240);}
+  return mejor&&{...mejor,cuantos};
+}
+
+/* ===== Niveles ===== */
+const NIVELES=[
+  {n:'Campo abierto',crear:()=>({tx:red(azar(20,68)),ty:0})},
+  {n:'En altura',crear:i=>i===1?{tx:red(azar(22,58)),ty:-red(azar(5,9)),pozo:true}:{tx:red(azar(20,52)),ty:red(azar(6,18)),torre:true}},
+  {n:'El muro',crear:i=>{
+    const tx=red(azar(34,60)), xw=red(tx*azar(.4,.6)), y45=xw*(1-xw/tx);
+    return i===1?{tx,ty:0,xw,barrera:red(y45*azar(.4,.55),1)}:{tx,ty:0,xw,muro:red(y45+azar(2,5),1)};
+  }},
+  {n:'Viento',crear:()=>({tx:red(azar(25,55)),ty:0,viento:red(azar(4,12))*(Math.random()<.5?-1:1)})},
+  {n:'Blanco móvil',crear:()=>{const u=red(azar(1.5,3),1), va=Math.random()<.5; return {tx:red(va?azar(18,42):azar(35,60)),ty:0,u:va?u:-u};}}
+];
+function crearBlanco(nivel,i){
+  for(let k=0;k<200;k++){const e=NIVELES[nivel].crear(i), s=resolver(e); if(s&&s.cuantos>=3){e.sol=s; return e;}}
+  throw new Error('sin blanco con solución');
+}
+
+/* ===== Textos ===== */
+const num=(x,d=1)=>{const s=Math.abs(x).toFixed(d).replace('.',','); return (x<0&&+Math.abs(x).toFixed(d)!==0?'−':'')+s;};
+function textoDatos(e){
+  const d=['Distancia: '+num(e.tx,0)+' m'];
+  if(e.ty) d.push('Altura: '+num(e.ty,0)+' m');
+  if(e.muro) d.push('Muro a '+num(e.xw,0)+' m, de '+num(e.muro)+' m de alto');
+  if(e.barrera) d.push('Barrera a '+num(e.xw,0)+' m: solo se pasa por debajo de '+num(e.barrera)+' m');
+  if(e.viento) d.push('Viento '+(e.viento>0?'a favor':'en contra')+': '+num(Math.abs(e.viento),0)+' m/s','Rozamiento: k/m = 0,15 1/s');
+  if(e.u) d.push('Al disparar, el blanco '+(e.u>0?'se aleja':'se acerca')+' a '+num(Math.abs(e.u))+' m/s');
+  return d.join(' · ');
+}
+function textoFallo(e,s){
+  const h=num(s.final[1]);
+  if(s.fin==='muro') return 'Chocaste contra el muro a '+h+' m de altura. El muro llega a '+num(e.muro)+' m.';
+  if(s.fin==='barrera') return 'Chocaste contra la barrera a '+h+' m de altura. Hay que pasar por debajo de '+num(e.barrera)+' m.';
+  if(s.fin==='torre') return 'Chocaste contra la torre, '+num(e.ty-s.final[1])+' m por debajo del centro del blanco.';
+  if(s.fin==='pared') return 'Entraste en el pozo, pero chocaste contra la pared.';
+  if(e.pozo && !(s.fin==='fondo'&&s.cruce)){const d=s.final[0]-e.tx; return 'Caíste '+num(Math.abs(d))+' m '+(d<0?'antes':'después')+' del centro del pozo.';}
+  if(!s.cruce) return 'No llegaste a la altura del blanco: te faltaron '+num(e.ty-s.apice)+' m.';
+  const d=s.cruce.dx, m=d<0?'Te quedaste corto por ':'Te pasaste por ';
+  return m+num(Math.abs(d))+' m'+(e.u?': al llegar a esa altura, el blanco ya estaba en x = '+num(xBlanco(e,s.cruce.t))+' m.':'.');
+}
+function textoPorque(nivel,e,s){
+  const a=s.ang*Math.PI/180, v=s.v, sen=Math.sin(a), cos=Math.cos(a), tv=2*v*sen/G, alc=v*v*Math.sin(2*a)/G;
+  const P=x=>'<p>'+x+'</p>', E=x=>'<p class="ec">'+x+'</p>', dt='θ = '+num(s.ang)+'° y v = '+num(v)+' m/s';
+  if(cos<1e-6) return P('Con 90° la pelota sube y baja sin avanzar: no hay velocidad horizontal.');
+  const yEn=x=>x*Math.tan(a)-G*x*x/(2*v*v*cos*cos);
+  if(nivel===0){
+    const k=G*e.tx/(v*v);
+    let r=P('Sin aire y a la misma altura, el alcance depende del ángulo y del cuadrado de la velocidad. En tu último tiro, '+dt+':')
+      +E('R = v² sen(2θ) / g = '+num(alc)+' m, con el blanco a '+num(e.tx,0)+' m');
+    if(k<=1){const t=Math.asin(k)*90/Math.PI; r+=P('Con esa velocidad, dos ángulos complementarios dan justo en el centro: '+num(t)+'° y '+num(90-t)+'°.');}
+    else r+=P('Con esa velocidad ningún ángulo alcanza. La mínima posible, a 45°, es √(g·d) = '+num(Math.sqrt(G*e.tx))+' m/s.');
+    return r;
+  }
+  if(nivel===1){
+    const h=Math.hypot(e.tx,e.ty);
+    return P('La altura de la pelota al llegar a la distancia del blanco, con '+dt+', se calcula con la ecuación de la trayectoria:')
+      +E('y = x tan θ − g x² / (2 v² cos² θ) = '+num(yEn(e.tx))+' m, con el centro a '+num(e.ty,0)+' m')
+      +P('El ángulo que necesita menos velocidad ya no es 45°. Acá es '+num(45+Math.atan2(e.ty,e.tx)*90/Math.PI)+'°, con '+num(Math.sqrt(G*(e.ty+h)))+' m/s'+(e.pozo?' (sin contar los bordes del pozo).':'.'));
+  }
+  if(nivel===2){
+    const lim=e.muro||e.barrera;
+    return P('Hay que cumplir dos condiciones: que el alcance sea el correcto y que la pelota pase '+(e.muro?'por encima del muro':'por debajo de la barrera')+'. Con '+dt+':')
+      +E('R = '+num(alc)+' m, con el blanco a '+num(e.tx,0)+' m')
+      +E('y('+num(e.xw,0)+' m) = '+num(yEn(e.xw))+' m, con el límite en '+num(lim)+' m')
+      +P(e.muro?'De los dos ángulos que dan el mismo alcance, acá sirve el mayor: el tiro alto.':'De los dos ángulos que dan el mismo alcance, acá sirve el menor: el tiro rasante.');
+  }
+  if(nivel===3){
+    const con=s.libre;
+    return P('El aire empuja a la pelota según la diferencia entre su velocidad y la del viento, así que la trayectoria ya no es una parábola. Con '+dt+':')
+      +E('a = −(k/m)(v − v viento) + g')
+      +E('Alcance sin aire: '+num(alc)+' m · con este aire: '+num(con)+' m')
+      +P(e.viento>0?'El viento a favor empuja a la pelota cuando ella avanza más lento que él, y la frena cuando avanza más rápido.':'Con viento en contra, un tiro muy alto pierde más alcance porque pasa más tiempo en el aire.');
+  }
+  return P('Hay que apuntar a donde va a estar el blanco, no a donde está. Con '+dt+':')
+    +E('Tiempo de vuelo: t = 2 v sen θ / g = '+num(tv,2)+' s')
+    +E('Blanco: x = '+num(e.tx,0)+(e.u<0?' − ':' + ')+num(Math.abs(e.u))+' · '+num(tv,2)+' = '+num(xBlanco(e,tv))+' m')
+    +E('Pelota: x = v cos θ · t = '+num(alc)+' m');
+}
+/* Alcance a la altura del cañón, sin blanco ni obstáculos */
+function alcanceLibre(e,ang,v){
+  if(ang===0) return 0;
+  let a=1e-3,b=20; for(let i=0;i<60;i++){const m=(a+b)/2; if(posicion(e,ang,v,m)[1]>0) a=m; else b=m;}
+  return posicion(e,ang,v,a)[0];
+}
+
+/* ===== Estado ===== */
+const $=id=>document.getElementById(id), BASE=[100,60,30];
+let partida, nivel=0, anim=null, record=0;
+try{record=+localStorage.getItem('mq-tiro-record')||0;}catch(_){}
+const nuevoNivel=()=>({i:0,puntos:0,e:null,tiros:[],estado:'jugando',msg:null});
+const N=()=>partida[nivel], total=()=>partida.reduce((s,n)=>s+n.puntos,0);
+
+function preparar(){
+  const n=N();
+  if(!n.e){n.e=crearBlanco(nivel,n.i); n.tiros=[]; n.estado='jugando'; n.msg=['','Blanco nuevo. Tenés 3 tiros.'];}
+  mostrar();
+}
+function mostrar(){
+  const n=N(), jug=n.estado==='jugando';
+  [...$('niveles').children].forEach((b,i)=>{
+    b.setAttribute('aria-pressed',i===nivel); b.disabled=!!anim;
+    b.lastChild.textContent=partida[i].estado==='completo'?'Completo: '+partida[i].puntos:partida[i].puntos?partida[i].puntos+' puntos':'Nivel '+(i+1);
+  });
+  $('m-blanco').textContent=(n.i+1)+' de 3'; $('m-tiros').textContent=jug?3-n.tiros.length:0;
+  $('m-nivel').textContent=n.puntos; $('m-total').textContent=total(); $('m-record').textContent=record;
+  $('datos').textContent=textoDatos(n.e);
+  $('mensaje').className='mensaje '+n.msg[0]; if($('mensaje').textContent!==n.msg[1]) $('mensaje').textContent=n.msg[1];
+  $('disparar').disabled=!!anim||!jug; $('nueva').disabled=!!anim;
+  $('seguir').hidden=!!anim||jug||(n.estado==='completo'&&nivel===4);
+  $('seguir').textContent=n.estado==='completo'?'Siguiente nivel':n.i===2?'Terminar nivel':'Siguiente blanco';
+  $('repetir').hidden=!!anim||n.estado!=='completo';
+  const p=!anim&&!jug; $('porque').hidden=!p;
+  if(p) $('porque-t').innerHTML=textoPorque(nivel,n.e,n.tiros[n.tiros.length-1]);
+  leerMandos(); dibujar();
+}
+function leerMandos(){$('ang-v').textContent=num(+$('ang').value)+'°'; $('vel-v').textContent=num(+$('vel').value)+' m/s';}
+
+function disparar(){
+  const n=N(); if(anim||n.estado!=='jugando') return;
+  const s=simular(n.e,+$('ang').value,+$('vel').value);
+  s.libre=alcanceLibre(n.e,s.ang,s.v);
+  n.tiros.push(s); n.msg=['','…'];
+  anim={s,t0:performance.now(),t:0};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return terminar();
+  mostrar(); requestAnimationFrame(cuadro);
+}
+function cuadro(ahora){
+  if(!anim) return;
+  anim.t=Math.max(0,(ahora-anim.t0)/1000*1.5);
+  if(anim.t>=anim.s.t) return terminar();
+  dibujar(); requestAnimationFrame(cuadro);
+}
+function terminar(){
+  const n=N(), s=anim.s; anim=null;
+  if(s.fin==='blanco'){
+    const base=BASE[n.tiros.length-1], extra=Math.round(50*(1-s.dmin/R));
+    n.puntos+=base+extra; n.estado='resuelto';
+    n.msg=['ok','¡Acertaste! '+base+' puntos + '+extra+' por precisión: pasaste a '+num(s.dmin,2)+' m del centro.'];
+  }else{
+    n.msg=['mal',textoFallo(n.e,s)];
+    if(n.tiros.length===3){n.estado='resuelto'; n.msg[1]+=' Se acabaron los tiros. Una solución era '+num(n.e.sol.ang)+'° y '+num(n.e.sol.v)+' m/s.';}
+    else n.msg[1]+=n.tiros.length===2?' Te queda 1 tiro.':' Te quedan 2 tiros.';
+  }
+  if(total()>record){record=total(); try{localStorage.setItem('mq-tiro-record',record);}catch(_){}}
+  mostrar();
+}
+function seguir(){
+  const n=N();
+  if(n.estado==='completo'){nivel=(nivel+1)%5; return preparar();}
+  if(n.i===2){
+    n.estado='completo'; const fin=partida.every(x=>x.estado==='completo');
+    n.msg=['ok','Nivel completo: '+n.puntos+' de 450 puntos.'+(fin?' Terminaste la partida con '+total()+' de 2250 puntos.':'')];
+    return mostrar();
+  }
+  n.i++; n.e=null; preparar();
+}
+
+/* ===== Dibujo ===== */
+const cv=$('campo'), c=cv.getContext('2d'); let W=0,H=0,esc=1,yMin=-4.5;
+const X=x=>(x+6)*esc, Y=y=>H-(y-yMin)*esc;
+const largo=v=>v/30*Math.min(150,W*.32);
+function medir(){
+  const an=cv.clientWidth; W=an; H=Math.min(540,Math.max(250,an*.58)); cv.style.height=H+'px';
+  const r=window.devicePixelRatio||1; cv.width=Math.round(W*r); cv.height=Math.round(H*r); c.setTransform(r,0,0,r,0,0); esc=W/82;
+}
+function linea(pts,color,ancho,guion,hasta=pts.length){
+  c.strokeStyle=color;c.lineWidth=ancho;c.setLineDash(guion);c.beginPath();
+  for(let i=0;i<hasta;i+=4) c.lineTo(X(pts[i][0]),Y(pts[i][1]));
+  if(hasta===pts.length){const u=pts[hasta-1]; c.lineTo(X(u[0]),Y(u[1]));}
+  c.stroke();c.setLineDash([]);
+}
+function diana(x,y,alfa=1){
+  c.globalAlpha=alfa;
+  [[R,'#f5a623'],[R*.66,'#eef2ff'],[R*.33,'#e5484d']].forEach(([r,k])=>{c.fillStyle=k;c.beginPath();c.arc(X(x),Y(y),r*esc,0,7);c.fill();});
+  c.globalAlpha=1;
+}
+function dibujar(){
+  const n=N(), e=n.e; if(!e||!W) return;
+  yMin=e.pozo?e.ty-R-2:SUELO-Math.max(2.9,24/esc);
+  c.clearRect(0,0,W,H);
+  // suelo
+  c.fillStyle='#14264f'; c.fillRect(0,Y(SUELO),W,H);
+  if(e.pozo){c.fillStyle='#050a1c'; c.fillRect(X(e.tx-MEDIO_POZO),Y(SUELO)-1,2*MEDIO_POZO*esc,(SUELO-e.ty+R)*esc+1);}
+  // escala
+  c.fillStyle='#a9b4d6'; c.strokeStyle='#5b6fa5'; c.lineWidth=1; c.font='11px "Space Mono",monospace'; c.textAlign='center';
+  for(let x=0;x<=70;x+=10){
+    if(e.pozo&&Math.abs(x-e.tx)<MEDIO_POZO+2) continue;
+    c.beginPath();c.moveTo(X(x),Y(SUELO));c.lineTo(X(x),Y(SUELO)+5);c.stroke();
+    if(W>500||x%20===0) c.fillText(x+(x?'':' m'),X(x),Y(SUELO)+17);
+  }
+  // obstáculos
+  for(const s of solidos(e)){
+    const arriba=Math.max(0,Y(s[3])); c.fillStyle=s[4]==='torre'?'#33487e':'#6478b3';
+    c.fillRect(X(s[0]),arriba,Math.max(2,(s[1]-s[0])*esc),Y(s[2])-arriba);
+  }
+  // viento
+  if(e.viento){
+    const d=Math.sign(e.viento), l=14+Math.abs(e.viento)*3; c.strokeStyle='rgba(169,180,214,.55)'; c.lineWidth=1.5;
+    for(let i=0;i<6;i++){const x=W*(.2+.13*i), y=H*(.14+.09*(i%3)), f=x+d*l/2;
+      c.beginPath();c.moveTo(x-d*l/2,y);c.lineTo(f,y);c.moveTo(f-d*6,y-4);c.lineTo(f,y);c.lineTo(f-d*6,y+4);c.stroke();}
+  }
+  // tiros
+  const ult=n.tiros.length-1;
+  n.tiros.forEach((s,i)=>{if(!(anim&&i===ult)) linea(s.pts,i===ult?'#00d4ff':'rgba(0,212,255,.4)',i===ult?2:1.5,i===ult?[]:[5,5]);});
+  // blanco
+  const act=anim?anim.t:(n.estado!=='jugando'&&ult>=0?n.tiros[ult].t:0), xb=xBlanco(e,act);
+  if(e.u){
+    if(act) diana(e.tx,e.ty,.25);
+    if(!act){const d=Math.sign(e.u),x0=X(e.tx)+d*(R*esc+4),x1=x0+d*24,y=Y(e.ty);c.strokeStyle='#f5a623';c.lineWidth=2;c.beginPath();c.moveTo(x0,y);c.lineTo(x1,y);c.moveTo(x1-d*6,y-4);c.lineTo(x1,y);c.lineTo(x1-d*6,y+4);c.stroke();}
+  }
+  diana(xb,e.ty);
+  // pelota
+  let p=null;
+  if(anim){
+    const i=Math.min(anim.s.pts.length-1,Math.floor(anim.t/anim.s.dt)); p=anim.s.pts[i]; linea(anim.s.pts,'#00d4ff',2,[],i+1);
+  }else if(ult>=0) p=n.tiros[ult].final;
+  if(p){
+    if(p[1]>yMin+H/esc&&anim){c.fillStyle='#00d4ff';c.textAlign='center';c.fillText('▲ '+num(p[1],0)+' m',Math.min(W-30,X(p[0])),14);}
+    c.fillStyle='#fff';c.beginPath();c.arc(X(p[0]),Y(p[1]),4,0,7);c.fill();
+  }
+  // cañón y flecha de puntería
+  const a=+$('ang').value*Math.PI/180, l=largo(+$('vel').value), ox=X(0), oy=Y(0), tx=ox+l*Math.cos(a), ty=oy-l*Math.sin(a);
+  if(!anim&&n.estado==='jugando'){
+    c.strokeStyle='#f5a623';c.fillStyle='#f5a623';c.lineWidth=2;c.beginPath();c.moveTo(ox,oy);c.lineTo(tx,ty);c.stroke();
+    c.beginPath();c.arc(tx,ty,6,0,7);c.fill();
+  }
+  c.save();c.translate(ox,oy);c.rotate(-a);c.fillStyle='#c3cbe4';c.fillRect(-20,-5,20,10);c.restore();
+  c.fillStyle='#6478b3';c.beginPath();c.arc(ox-14*Math.cos(a),oy+14*Math.sin(a),7,0,7);c.fill();
+}
+
+/* ===== Entradas ===== */
+NIVELES.forEach((v,i)=>{const b=document.createElement('button');b.append(v.n,document.createElement('small'));b.onclick=()=>{if(!anim){nivel=i;preparar();}};$('niveles').append(b);});
+for(const id of ['ang','vel']) $(id).oninput=()=>{leerMandos();dibujar();};
+document.querySelectorAll('[data-paso]').forEach(b=>b.onclick=()=>{
+  const [id,d]=b.dataset.paso.split(','); d>0?$(id).stepUp():$(id).stepDown(); leerMandos();dibujar();
+});
+$('disparar').onclick=disparar; $('seguir').onclick=seguir;
+$('repetir').onclick=()=>{partida[nivel]=nuevoNivel();preparar();};
+$('nueva').onclick=()=>{partida=NIVELES.map(nuevoNivel);nivel=0;preparar();};
+
+let arrastra=false;
+const cerca=(cx,cy)=>{ // ¿el dedo está sobre la punta de la flecha?
+  if(anim||N().estado!=='jugando') return false;
+  const r=cv.getBoundingClientRect(), a=+$('ang').value*Math.PI/180, l=largo(+$('vel').value);
+  return Math.hypot(cx-r.left-X(0)-l*Math.cos(a), cy-r.top-Y(0)+l*Math.sin(a))<30;
+};
+cv.addEventListener('touchstart',ev=>{const t=ev.touches[0]; if(cerca(t.clientX,t.clientY)) ev.preventDefault();},{passive:false});
+cv.addEventListener('pointerdown',ev=>{if(cerca(ev.clientX,ev.clientY)){arrastra=true;cv.setPointerCapture(ev.pointerId);}});
+cv.addEventListener('pointermove',ev=>{
+  if(!arrastra){cv.style.cursor=cerca(ev.clientX,ev.clientY)?'grab':'';return;}
+  const r=cv.getBoundingClientRect(), dx=ev.clientX-r.left-X(0), dy=Y(0)-(ev.clientY-r.top);
+  $('ang').value=Math.max(0,Math.min(90,Math.atan2(dy,dx)*180/Math.PI)); $('vel').value=Math.hypot(dx,dy)/largo(1);
+  leerMandos();dibujar();
+});
+for(const t of ['pointerup','pointercancel']) cv.addEventListener(t,()=>{arrastra=false;});
+window.addEventListener('resize',()=>{medir();dibujar();});
+
+partida=NIVELES.map(nuevoNivel); medir(); preparar();
+</script>
+</body>
+</html>

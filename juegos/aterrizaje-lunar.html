@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aterrizaje lunar | Juegos de Física | Mundo Quarks</title>
+  <meta name="description" content="Juego de física: regulá el motor de un módulo lunar para posarlo suavemente con el combustible justo.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;800&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#03050f;--bg2:#070d1f;--blue:#1a6cf5;--cyan:#00d4ff;--white:#eef2ff;--gray:#8892b0;--accent:#f5a623;--ok:#4ade80;--card-bg:rgba(13,25,60,0.6);--border:rgba(26,108,245,0.28);}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{background:var(--bg);color:var(--white);font-family:'Crimson Pro',Georgia,serif;font-size:1.1rem;line-height:1.6;overflow-x:hidden;}
+    nav.top{display:flex;justify-content:space-between;align-items:center;padding:1.2rem 4rem;border-bottom:1px solid var(--border);}
+    .nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;color:var(--white);text-decoration:none;letter-spacing:-0.03em;}.nav-logo span{color:var(--cyan);}
+    .nav-back{font-family:'Space Mono',monospace;font-size:0.75rem;color:var(--gray);text-decoration:none;letter-spacing:0.1em;text-transform:uppercase;border:1px solid var(--border);padding:0.5rem 1rem;white-space:nowrap;}
+    .nav-back:hover{color:var(--cyan);border-color:var(--cyan);}
+    main{max-width:1000px;margin:0 auto;padding:2rem 1.5rem 3rem;}
+    h1{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(1.9rem,5vw,3rem);line-height:1.1;letter-spacing:-0.04em;}
+    h1 span{color:var(--cyan);}
+    h2{font-family:'Syne',sans-serif;font-weight:600;font-size:1.25rem;margin-bottom:0.6rem;}
+    .bajada{color:var(--gray);margin:0.4rem 0 1.4rem;}
+    button{font-family:'Space Mono',monospace;font-size:0.78rem;color:var(--white);background:var(--bg2);border:1px solid var(--border);padding:0.6rem 0.9rem;min-height:44px;cursor:pointer;}
+    button:hover:not(:disabled){border-color:var(--cyan);}
+    button:disabled{opacity:0.4;cursor:default;}
+    button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;}
+    .niveles{display:grid;grid-template-columns:repeat(5,1fr);gap:0.5rem;}
+    .niveles button{text-align:left;line-height:1.35;}
+    .niveles button[aria-pressed=true]{border-color:var(--cyan);background:rgba(0,212,255,0.1);}
+    .niveles small{display:block;color:var(--gray);font-size:0.68rem;}
+    .marcador{display:flex;flex-wrap:wrap;gap:0.3rem 1.6rem;font-family:'Space Mono',monospace;font-size:0.78rem;color:var(--gray);margin:1rem 0 0.6rem;}
+    .marcador b{color:var(--white);}
+    .datos{font-family:'Space Mono',monospace;font-size:0.82rem;color:var(--accent);min-height:1.6em;margin-bottom:0.6rem;}
+    #campo{display:block;width:100%;background:linear-gradient(#050a1c,#0a1533);border:1px solid var(--border);}
+    .mandos{display:grid;grid-template-columns:1fr 1fr auto;gap:1rem 1.5rem;align-items:end;margin-top:1rem;}
+    .mando label{display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-size:0.8rem;color:var(--gray);}
+    .mando output{color:var(--cyan);font-weight:700;}
+    .fila{display:flex;align-items:center;gap:0.5rem;}
+    .fila input{flex:1;min-width:0;height:44px;accent-color:var(--cyan);}
+    .fila button{width:44px;padding:0;font-size:1.1rem;}
+    .fuego{background:var(--cyan);color:#03050f;border-color:var(--cyan);font-weight:700;padding:0.6rem 1.6rem;}
+    .mensaje{margin-top:1rem;padding:0.9rem 1.1rem;background:var(--card-bg);border-left:3px solid var(--blue);min-height:3.6rem;}
+    .mensaje.ok{border-color:var(--ok);}.mensaje.mal{border-color:var(--accent);}
+    .acciones{display:flex;flex-wrap:wrap;gap:0.6rem;margin-top:0.8rem;}
+    details{margin-top:0.8rem;border:1px solid var(--border);background:var(--card-bg);padding:0.8rem 1.1rem;}
+    summary{cursor:pointer;font-family:'Syne',sans-serif;font-weight:600;}
+    details p{margin-top:0.6rem;}
+    .ec{font-family:'Space Mono',monospace;font-size:0.85rem;color:var(--cyan);overflow-wrap:anywhere;}
+    .info{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:2.5rem;padding-top:1.8rem;border-top:1px solid var(--border);}
+    .info ul{padding-left:1.2rem;color:#c3cbe4;}
+    .info p{color:#c3cbe4;margin-bottom:0.6rem;}
+    .info a{color:var(--cyan);}
+    [hidden]{display:none!important;}
+    .pie{text-align:center;padding:1.5rem;font-family:'Space Mono',monospace;font-size:0.65rem;color:var(--gray);}.pie a{color:inherit;}
+    @media(max-width:700px){nav.top{padding:1rem;}.nav-logo{font-size:1.1rem;}.nav-back{padding:0.5rem 0.7rem;}main{padding:1.4rem 1rem 2rem;}.niveles{grid-template-columns:1fr 1fr;}.mandos,.info{grid-template-columns:1fr;}.fuego{width:100%;}}
+    .tablero{display:grid;grid-template-columns:repeat(4,1fr);gap:0.5rem;margin-bottom:0.6rem;font-family:'Space Mono',monospace;font-size:0.72rem;color:var(--gray);}
+    .tablero div{border:1px solid var(--border);padding:0.35rem 0.6rem;white-space:nowrap;}
+    .tablero b{display:block;font-size:0.98rem;color:var(--white);}.tablero b.bien{color:var(--ok);}.tablero b.alerta{color:var(--accent);}
+    .vuelo{display:grid;grid-template-columns:auto 1fr auto;gap:0.8rem;align-items:end;margin-top:0.8rem;}
+    .vuelo input{width:100%;height:44px;accent-color:var(--cyan);}
+    .giro{display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;margin-top:0.6rem;}
+    .giro button,.vuelo button,#campo{touch-action:manipulation;user-select:none;-webkit-user-select:none;}
+    .giro button{min-height:52px;touch-action:none;}
+    #principal{width:100%;margin-top:0.8rem;}
+    #grafico{display:block;width:100%;height:260px;margin-top:0.8rem;}
+    @media(max-width:700px){.tablero{grid-template-columns:1fr 1fr;gap:0.3rem;}.tablero div{display:flex;justify-content:space-between;align-items:baseline;padding:0.2rem 0.5rem;font-size:0.62rem;}.tablero b{font-size:0.8rem;}.rot{display:none;}.vuelo{gap:0.5rem;margin-top:0.5rem;}.mando label{justify-content:center;}.vuelo button{padding:0.5rem;}.giro{margin-top:0.4rem;}#principal{margin-top:0.5rem;}}
+  </style>
+</head>
+<body>
+<nav class="top">
+  <a href="../index.html" class="nav-logo">Mundo<span>Quarks</span></a>
+  <a href="../juegos.html" class="nav-back">← Juegos</a>
+</nav>
+<main>
+  <h1>Aterrizaje <span>lunar</span></h1>
+  <p class="bajada">Apoyá el módulo a 2 m/s o menos, casi vertical y sobre la plataforma. Tenés tres intentos por nivel.</p>
+
+  <div class="niveles" id="niveles" role="group" aria-label="Niveles"></div>
+  <div class="marcador">
+    <span>Intentos restantes <b id="m-int"></b></span><span>Nivel <b id="m-nivel"></b></span><span>Total <b id="m-total"></b></span><span>Récord <b id="m-record"></b></span>
+  </div>
+  <div class="datos" id="datos"></div>
+  <div class="tablero">
+    <div>Altura<b id="t-h"></b></div><div>Vertical<b id="t-vy"></b></div><div>Horizontal<b id="t-vx"></b></div><div>Combustible<b id="t-c"></b></div>
+  </div>
+  <canvas id="campo" role="img" aria-label="Módulo lunar visto de costado sobre el terreno, con la plataforma de aterrizaje. Los valores de vuelo están escritos arriba."></canvas>
+
+  <div class="vuelo">
+    <button id="cortar">Cortar</button>
+    <div class="mando"><label for="emp"><span class="rot">Empuje </span><output id="emp-v" for="emp"></output></label><input type="range" id="emp" aria-label="Empuje, en porcentaje" min="0" max="100" step="1" value="0"></div>
+    <button id="fondo">A fondo</button>
+  </div>
+  <div class="giro" id="giro"><button id="izq">◀ Inclinar</button><button id="der">Inclinar ▶</button></div>
+  <button class="fuego" id="principal"></button>
+
+  <div class="mensaje" id="mensaje" role="status" aria-live="polite"></div>
+  <div class="acciones">
+    <button id="seguir" hidden>Siguiente nivel</button>
+    <button id="repetir" hidden>Repetir nivel</button>
+    <button id="nueva">Partida nueva</button>
+  </div>
+  <details id="porque" hidden><summary>¿Por qué?</summary><div id="porque-t"></div><canvas id="grafico" role="img" aria-label="Gráfico de altura según la velocidad de descenso: tu maniobra y la de referencia."></canvas></details>
+
+  <div class="info">
+    <section>
+      <h2>Reglas</h2>
+      <ul>
+        <li>Aterrizar vale 200 puntos en el primer intento, 120 en el segundo y 60 en el tercero.</li>
+        <li>Se suman hasta 100 por suavidad, 100 por combustible ahorrado y 50 por precisión.</li>
+        <li>Los niveles están todos abiertos. La partida completa suma como máximo 2250 puntos.</li>
+        <li>Con teclado: ↑ y ↓ regulan el empuje, ← y → inclinan el módulo y P hace una pausa.</li>
+        <li>Al soltar la inclinación, el módulo se endereza solo.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>El modelo</h2>
+      <p>En la Luna, g = 1,62 m/s² y no hay aire que frene. El motor a fondo da una aceleración de 4,86 m/s², tres veces la gravedad lunar. El combustible se mide en segundos de motor a fondo.</p>
+      <p>Es un modelo simplificado: la masa es constante, aunque en un módulo real baja al gastar combustible. En Marte no se cuenta la atmósfera. El módulo se dibuja más grande cuando está lejos, para que se vea.</p>
+      <p>En la escena, la flecha naranja es el peso y la celeste es el empuje.</p>
+    </section>
+  </div>
+</main>
+<p class="pie">© 2025–2026 Gerardo Pozzi — Mundo Quarks · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="license noopener">CC BY-NC-SA 4.0</a></p>
+
+<script>
+'use strict';
+/* ===== Física (SI; origen en el centro de la plataforma, y = altura de las patas) ===== */
+const LUNA=1.62, AMAX=3*LUNA, DT=1/120, VMAX=2, ANGMAX=10, GIRO=60, TOPE=45, PATA=2.5;
+const azar=(a,b)=>a+Math.random()*(b-a), red=(x,n=0)=>Math.round(x*10**n)/10**n, signo=()=>Math.random()<.5?-1:1;
+
+/* Maniobra de referencia: caída libre durante tc y frenado a fondo, en dirección fija, durante T.
+   Sin velocidad horizontal es la de menor combustible. */
+function referencia(e){
+  const freno=tc=>{
+    const w=e.g*tc-e.vy, A=e.vx*e.vx+w*w, B=2*e.g*w, C=e.g*e.g-AMAX*AMAX;
+    const T=2*A/(-B+Math.sqrt(B*B-4*A*C)); return {w,T,resto:e.h+e.vy*tc-e.g*tc*tc/2-w*T/2};
+  };
+  let a=0,b=(e.vy+Math.sqrt(e.vy*e.vy+2*e.g*e.h))/e.g;
+  for(let i=0;i<60;i++){const m=(a+b)/2; if(freno(m).resto>0) a=m; else b=m;}
+  const f=freno(a); return {tc:a,T:f.T,w:f.w,dx:e.vx*(a+f.T/2),inc:Math.atan2(Math.abs(e.vx)/f.T,e.g+f.w/f.T)*180/Math.PI};
+}
+const suave=x=>{x=Math.max(0,Math.min(1,x)); return x*x*(3-2*x);};
+function alto(e,x){
+  const s=suave((Math.abs(x)-e.pad-4)/25);
+  let y=s*(3+1.6*Math.sin(x*.11+1)+1.2*Math.sin(x*.047));
+  for(const [c,h,a] of e.cerros) y+=s*h*Math.exp(-((x-c)**2)/(2*a*a));
+  return y;
+}
+const inicio=e=>({t:0,x:e.x0,y:e.h,vx:e.vx,vy:e.vy,ang:0,comb:e.comb,emp:0,fin:null});
+
+/* Un paso: empuje pedido (0 a 1) y giro pedido (-1, 0, 1) */
+function paso(e,s,emp,giro){
+  if(!e.inclina) giro=0;
+  const d=GIRO*DT;
+  if(giro) s.ang=Math.max(-TOPE,Math.min(TOPE,s.ang+giro*d)); else s.ang=Math.abs(s.ang)<=d?0:s.ang-Math.sign(s.ang)*d;
+  emp=Math.min(emp,s.comb/DT); s.emp=emp; s.comb=Math.max(0,s.comb-emp*DT);
+  const r=s.ang*Math.PI/180, ax=AMAX*emp*Math.sin(r), ay=AMAX*emp*Math.cos(r)-e.g;
+  s.x+=s.vx*DT+ax*DT*DT/2; s.y+=s.vy*DT+ay*DT*DT/2; s.vx+=ax*DT; s.vy+=ay*DT; s.t+=DT;
+  if([-PATA,0,PATA].some(p=>s.y<=alto(e,s.x+p))){
+    s.rap=Math.hypot(s.vx,s.vy); s.angf=Math.abs(s.ang);
+    s.fin=Math.abs(s.x)>e.pad?(s.rap<=VMAX?'afuera':'terreno'):s.rap>VMAX?'rapido':s.angf>ANGMAX?'inclinado':'bien';
+  }else if(s.y>e.h+120||Math.abs(s.x)>Math.abs(e.x0)+150) s.fin='lejos';
+}
+
+/* ===== Niveles ===== */
+const MUNDOS=[['Marte',3.71],['Mercurio',3.70],['Ceres',0.28]];
+const NIVELES=[
+  {n:'Caída vertical',crear:()=>({h:red(azar(150,200)),vy:0,vx:0,margen:3})},
+  {n:'Combustible justo',crear:()=>({h:red(azar(180,250)),vy:-red(azar(0,10)),vx:0,margen:1.35})},
+  {n:'Con deriva',crear:()=>({h:red(azar(180,220)),vy:-red(azar(0,5)),vx:signo()*red(azar(7,12)),margen:2,inclina:true,corre:12})},
+  {n:'Entre montañas',crear:()=>({h:red(azar(190,220)),vy:0,vx:signo()*red(azar(8,11)),margen:2.2,inclina:true,corre:5,pad:8,montes:true})},
+  {n:'Otro mundo',crear:()=>{const [mundo,g]=MUNDOS[Math.floor(azar(0,3))], c=mundo==='Ceres';
+    return {mundo,g,h:red(c?azar(110,140):azar(160,200)),vy:c?-red(azar(5,8)):0,vx:signo()*red(azar(2,4)),margen:c?4:1.7,inclina:true,corre:4};}}
+];
+function crearNivel(i){
+  const e={mundo:'Luna',g:LUNA,pad:10,cerros:[],...NIVELES[i].crear()};
+  e.ref=referencia(e); e.comb=red(e.ref.T*e.margen,1);
+  e.x0=-e.ref.dx+(e.corre?azar(-e.corre,e.corre):0);
+  if(e.montes){const l=Math.sign(e.x0)||1; e.cerros=[[l*azar(55,62),azar(32,46),12],[-l*azar(50,65),azar(30,60),14],[l*(Math.abs(e.x0)+20),azar(20,40),20]];}
+  return e;
+}
+function puntaje(e,s,intento){
+  const p01=x=>Math.max(0,Math.min(1,x)), usado=e.comb-s.comb;
+  return {base:[200,120,60][intento],suav:Math.round(100*p01((VMAX-s.rap)/(VMAX-.5))),
+    comb:Math.round(100*p01((e.comb-usado)/(e.comb-e.ref.T))),prec:Math.round(50*p01(1-Math.abs(s.x)/e.pad))};
+}
+/* Ayuda del nivel 1 */
+function consejo(e,s){
+  const v=-s.vy, peso=Math.round(100*e.g/AMAX);
+  if(v<-.2) return ['bajar','Estás subiendo: bajá el empuje.'];
+  if(s.y<15&&v>=1&&v<=1.9) return ['mantener','Buen ritmo: mantené el empuje cerca del '+peso+' %.'];
+  if(v>1&&s.y<=1.25*v*v/(2*(AMAX-e.g))+6) return ['frenar','¡Frená ahora, a fondo!'];
+  return ['caer','Todavía no: dejalo caer.'];
+}
+
+/* ===== Textos ===== */
+const num=(x,d=1)=>{const s=Math.abs(x).toFixed(d).replace('.',','); return (x<0&&+Math.abs(x).toFixed(d)!==0?'−':'')+s;};
+function textoDatos(e){
+  const d=[e.mundo+': g = '+num(e.g,2)+' m/s²','Altura inicial: '+num(e.h,0)+' m'];
+  if(e.vy) d.push('Baja a '+num(-e.vy,0)+' m/s');
+  if(e.vx) d.push('Deriva hacia la '+(e.vx>0?'derecha':'izquierda')+' a '+num(Math.abs(e.vx),0)+' m/s');
+  d.push('Combustible: '+num(e.comb)+' s a fondo');
+  return d.join(' · ');
+}
+function textoFallo(e,s){
+  const seco=s.comb<=0?' Te habías quedado sin combustible.':'', v=num(s.rap), d=num(Math.abs(s.x),0);
+  if(s.fin==='rapido') return 'Llegaste a '+(s.rap<2.05?num(s.rap,2):v)+' m/s y el máximo es 2.'+seco;
+  if(s.fin==='inclinado') return 'Tocaste con una inclinación de '+num(s.angf,0)+'°. El máximo es 10°.';
+  if(s.fin==='afuera') return 'Bajaste suave, pero fuera de la plataforma, a '+d+' m de su centro.'+seco;
+  if(s.fin==='terreno') return 'Chocaste contra el terreno a '+v+' m/s, a '+d+' m del centro de la plataforma.'+seco;
+  return 'Te alejaste demasiado de la zona de aterrizaje.';
+}
+function textoPorque(e,s){
+  const P=x=>'<p>'+x+'</p>', E=x=>'<p class="ec">'+x+'</p>', r=e.ref, usado=e.comb-s.comb, vl=Math.sqrt(e.vy*e.vy+2*e.g*e.h);
+  let t=P('Mientras el motor está encendido, parte del empuje solo compensa el peso. Por eso, cuanto más tiempo frenás, más combustible gastás. Conviene caer libre y frenar a fondo al final:')
+    +E('Caída libre: '+num(r.tc)+' s, hasta bajar a '+num(r.w)+' m/s')
+    +E('Frenado a fondo: '+num(r.T)+' s'+(e.vx?', con el módulo inclinado '+num(r.inc,0)+'° contra la deriva':''))
+    +E('Combustible de esa maniobra: '+num(r.T)+' s a fondo'+(e.vx?'':', el mínimo para llegar con velocidad cero')+'. En tu último intento usaste '+num(usado)+' s')
+    +P('Sin motor, el módulo tocaría el suelo bajando a √(v₀² + 2 g h) = '+num(vl)+' m/s.');
+  if(e.vx) t+=P('Al inclinarte, el empuje se reparte: la parte horizontal, F sen θ, frena la deriva, y la vertical, F cos θ, sostiene el módulo. Si inclinás mucho, queda menos empuje para frenar la caída.');
+  if(e.mundo!=='Luna') t+=P('En '+e.mundo+', el motor a fondo empuja '+num(AMAX/e.g)+' veces el peso del módulo. En la Luna son 3 veces.'
+    +(e.g>LUNA?' Queda poco margen para frenar, así que hay que empezar mucho antes.':' El peso casi no cuenta: lo que hay que frenar es, sobre todo, la velocidad que ya traía.'));
+  return t+P('En el gráfico, la línea celeste es tu último intento y la naranja, la maniobra de referencia.');
+}
+
+/* ===== Estado ===== */
+const $=id=>document.getElementById(id);
+let partida, nivel=0, volando=false, pausa=false, previo=0, resto=0, record=0; const teclas={};
+try{record=+localStorage.getItem('mq-alunizaje-record')||0;}catch(_){}
+const nuevoNivel=()=>({e:null,s:null,intento:0,puntos:0,estado:'listo',rastro:[],antes:[],msg:null});
+const N=()=>partida[nivel], total=()=>partida.reduce((a,n)=>a+n.puntos,0);
+
+function preparar(){
+  const n=N();
+  if(!n.e){n.e=crearNivel(nivel); n.s=inicio(n.e); n.msg=['','Cuando estés listo, tocá Empezar.'];}
+  $('emp').value=0; mostrar();
+}
+function mostrar(){
+  const n=N(), fin=n.estado==='resuelto';
+  [...$('niveles').children].forEach((b,i)=>{
+    b.setAttribute('aria-pressed',i===nivel); b.disabled=volando;
+    b.lastChild.textContent=partida[i].estado==='resuelto'?partida[i].puntos+' puntos':'Nivel '+(i+1);
+  });
+  $('m-int').textContent=fin?0:3-n.intento; $('m-nivel').textContent=n.puntos; $('m-total').textContent=total(); $('m-record').textContent=record;
+  $('datos').textContent=textoDatos(n.e);
+  $('giro').hidden=!n.e.inclina;
+  $('principal').hidden=fin; $('principal').textContent=volando?(pausa?'Seguir':'Pausa'):n.intento?'Reintentar':'Empezar';
+  $('seguir').hidden=!fin||nivel===4; $('repetir').hidden=!fin; $('nueva').disabled=volando;
+  mensaje(n.msg);
+  $('porque').hidden=!fin; if(fin) $('porque-t').innerHTML=textoPorque(n.e,n.s);
+  cuadroFijo();
+}
+function mensaje(m){$('mensaje').className='mensaje '+m[0]; if($('mensaje').textContent!==m[1]) $('mensaje').textContent=m[1];}
+function cuadroFijo(){tablero();dibujar();graficar();}
+function tablero(){
+  const {e,s}=N(), pon=(id,t,k)=>{$(id).textContent=t;$(id).className=k||'';};
+  pon('t-h',num(Math.max(0,s.y-alto(e,s.x)),s.y<20?1:0)+' m');
+  pon('t-vy',(s.vy>.05?'↑ ':s.vy<-.05?'↓ ':'')+num(Math.abs(s.vy))+' m/s',Math.abs(s.vy)<=VMAX?'bien':'alerta');
+  pon('t-vx',(s.vx>.05?'→ ':s.vx<-.05?'← ':'')+num(Math.abs(s.vx))+' m/s',Math.abs(s.vx)<=1?'bien':'alerta');
+  pon('t-c',num(s.comb)+' s',s.comb<.2*e.comb?'alerta':'');
+  $('emp-v').textContent=$('emp').value+' % · '+num($('emp').value/100*AMAX/e.g,2)+' × peso';
+}
+function principal(){
+  const n=N(); if(n.estado==='resuelto') return;
+  if(volando) return pausar(!pausa);
+  if(n.s.fin){n.antes=n.rastro;}
+  n.s=inicio(n.e); n.rastro=[[n.s.x,n.s.y,n.s.vy]]; n.msg=['',nivel?'En vuelo.':'En vuelo. Seguí los avisos de la escena.'];
+  $('emp').value=0; volando=true; pausa=false; previo=0; resto=0;
+  mostrar();
+  const r=$('campo').getBoundingClientRect(); if(r.top<0||r.bottom+150>innerHeight) document.querySelector('.tablero').scrollIntoView({block:'start'});
+  requestAnimationFrame(cuadro);
+}
+function pausar(p){
+  if(!volando||p===pausa) return; pausa=p; N().msg=['',p?'En pausa.':'En vuelo.']; mostrar();
+  if(!p){previo=0;requestAnimationFrame(cuadro);}
+}
+function cuadro(ahora){
+  if(!volando||pausa) return;
+  const n=N(); if(previo) resto+=Math.min(.1,(ahora-previo)/1000); previo=ahora;
+  while(resto>=DT&&!n.s.fin){
+    resto-=DT;
+    if(teclas.ArrowUp||teclas.ArrowDown){empuje+=((teclas.ArrowUp?1:0)-(teclas.ArrowDown?1:0))*90*DT; empuje=Math.max(0,Math.min(100,empuje)); $('emp').value=empuje;}
+    else empuje=+$('emp').value;
+    paso(n.e,n.s,$('emp').value/100,(teclas.ArrowRight?1:0)-(teclas.ArrowLeft?1:0));
+    if(Math.round(n.s.t/DT)%12===0) n.rastro.push([n.s.x,n.s.y,n.s.vy]);
+  }
+  if(n.s.fin) return terminar();
+  tablero();dibujar(); requestAnimationFrame(cuadro);
+}
+let empuje=0;
+function terminar(){
+  const n=N(), {e,s}=n; volando=false; n.rastro.push([s.x,s.y,s.vy]); s.emp=0;
+  if(s.fin==='bien'){
+    const p=puntaje(e,s,n.intento); n.puntos=p.base+p.suav+p.comb+p.prec; n.estado='resuelto';
+    n.msg=['ok','¡Aterrizaste a '+num(s.rap)+' m/s! '+p.base+' puntos + '+p.suav+' por suavidad + '+p.comb+' por combustible + '+p.prec+' por precisión = '+n.puntos+'.'];
+  }else{
+    n.intento++; n.msg=['mal',textoFallo(e,s)+(n.intento===3?' Se acabaron los intentos.':n.intento===2?' Te queda 1 intento.':' Te quedan 2 intentos.')];
+    if(n.intento===3) n.estado='resuelto';
+  }
+  if(partida.every(x=>x.estado==='resuelto')) n.msg[1]+=' Terminaste la partida con '+total()+' de 2250 puntos.';
+  if(total()>record){record=total(); try{localStorage.setItem('mq-alunizaje-record',record);}catch(_){}}
+  mostrar();
+}
+
+/* ===== Dibujo ===== */
+const cv=$('campo'), c=cv.getContext('2d'); let W=0,H=0;
+function ajustar(k,alt){const r=window.devicePixelRatio||1,w=k.clientWidth; k.width=Math.round(w*r); k.height=Math.round(alt*r); k.getContext('2d').setTransform(r,0,0,r,0,0); return w;}
+function medir(){H=Math.min(500,Math.max(280,cv.clientWidth*.55)); cv.style.height=H+'px'; W=ajustar(cv,H);}
+function flecha(x,y,dx,dy,k){
+  const l=Math.hypot(dx,dy); if(l<3) return; const u=dx/l,v=dy/l, p=Math.min(7,l);
+  c.strokeStyle=c.fillStyle=k; c.lineWidth=2.5; c.beginPath();c.moveTo(x,y);c.lineTo(x+dx-u*p,y+dy-v*p);c.stroke();
+  c.beginPath();c.moveTo(x+dx,y+dy);c.lineTo(x+dx-u*p-v*4,y+dy-v*p+u*4);c.lineTo(x+dx-u*p+v*4,y+dy-v*p-u*4);c.fill();
+}
+function dibujar(){
+  const n=N(), {e,s}=n; if(!W) return;
+  // la vista contiene siempre al módulo y a la plataforma
+  const base=34, esc=Math.min((H-base-58)/Math.max(30,s.y),W/2/(Math.abs(s.x)/2+e.pad+16),7), cx=s.x/2;
+  const X=x=>W/2+(x-cx)*esc, Y=y=>H-base-y*esc;
+  c.clearRect(0,0,W,H);
+  c.fillStyle='rgba(200,210,240,.6)'; for(let i=0;i<70;i++) c.fillRect((i*137.5)%W,(i*i*31.7)%(H*.85),i%5?1:2,i%5?1:2);
+  // terreno
+  c.fillStyle=e.mundo==='Marte'?'#5a2f25':'#3b4152'; c.beginPath(); c.moveTo(0,H);
+  for(let p=0;p<=W+3;p+=3) c.lineTo(p,Y(alto(e,(p-W/2)/esc+cx)));
+  c.lineTo(W+3,H); c.fill();
+  c.fillStyle='#4ade80'; c.fillRect(X(-e.pad),Y(0)-1,2*e.pad*esc,5);
+  // escala
+  const m=[1,2,5,10,20,50,100].find(k=>k*esc>=45)||100; c.strokeStyle='#dbe2f7'; c.fillStyle='#dbe2f7'; c.lineWidth=1.5;
+  c.beginPath();c.moveTo(12,H-10);c.lineTo(12+m*esc,H-10);c.stroke(); c.font='11px "Space Mono",monospace'; c.textAlign='left'; c.fillText(m+' m',18+m*esc,H-6);
+  // recorridos
+  const traza=(r,k,g)=>{c.strokeStyle=k;c.lineWidth=1.5;c.setLineDash(g);c.beginPath();r.forEach(p=>c.lineTo(X(p[0]),Y(p[1])));c.stroke();c.setLineDash([]);};
+  traza(n.antes,'rgba(169,180,214,.35)',[3,5]); traza(n.rastro,'rgba(0,212,255,.55)',[]);
+  // módulo (7 m de alto; nunca menos de 26 px)
+  const k=Math.max(26,7*esc)/7, a=s.ang*Math.PI/180, mx=X(s.x), my=Y(s.y);
+  c.save();c.translate(mx,my);c.rotate(a);c.scale(k,k);
+  if(s.emp>.01&&volando){c.fillStyle='#ffb347';c.beginPath();c.moveTo(-.8,-1.5);c.lineTo(0,-1.2+4.2*s.emp);c.lineTo(.8,-1.5);c.fill();}
+  c.strokeStyle='#c3cbe4';c.lineWidth=.35;c.beginPath();c.moveTo(-1.7,-3);c.lineTo(-2.7,-.2);c.moveTo(1.7,-3);c.lineTo(2.7,-.2);c.moveTo(-3.3,-.15);c.lineTo(-2.1,-.15);c.moveTo(3.3,-.15);c.lineTo(2.1,-.15);c.stroke();
+  c.fillStyle='#d9a441';c.fillRect(-2,-3.9,4,2);
+  c.fillStyle='#8a94b3';c.beginPath();c.moveTo(-.6,-1.9);c.lineTo(.6,-1.9);c.lineTo(.95,-1.1);c.lineTo(-.95,-1.1);c.fill();
+  c.fillStyle='#e3e8f7';c.beginPath();c.moveTo(-1.5,-3.9);c.lineTo(-1.9,-5.4);c.lineTo(-1,-6.8);c.lineTo(1,-6.8);c.lineTo(1.9,-5.4);c.lineTo(1.5,-3.9);c.fill();
+  c.fillStyle='#0a1533';c.fillRect(-.9,-6,1.8,.9);
+  c.restore();
+  const f=20/LUNA, lx=mx+3.4*k*Math.sin(a)+4.5*k*Math.cos(a), ly=my-3.4*k*Math.cos(a)+4.5*k*Math.sin(a);
+  flecha(lx,ly,0,e.g*f,'#f5a623'); flecha(lx,ly,AMAX*s.emp*f*Math.sin(a),-AMAX*s.emp*f*Math.cos(a),'#00d4ff');
+  // avisos
+  c.textAlign='center'; c.font='bold 15px "Space Mono",monospace';
+  if(pausa&&volando){c.fillStyle='#eef2ff';c.fillText('PAUSA',W/2,H/2);}
+  else if(volando&&s.comb<=0){c.fillStyle='#f5a623';c.fillText('Sin combustible',W/2,24);}
+  else if(volando&&nivel===0){const q=consejo(e,s);c.font='bold '+(W<450?11:15)+'px "Space Mono",monospace';c.fillStyle=q[0]==='frenar'?'#f5a623':'#eef2ff';c.fillText(q[1],W/2,24);}
+}
+function graficar(){
+  const n=N(), g=$('grafico'); if($('porque').hidden||!$('porque').open||!g.clientWidth) return;
+  const w=ajustar(g,260), q=g.getContext('2d'), e=n.e, r=e.ref, L=52,B=38,A=12,D=14;
+  const hm=Math.max(e.h,...n.rastro.map(p=>p[1])), va=Math.min(0,...n.rastro.map(p=>-p[2])), vb=1.1*Math.max(r.w,...n.rastro.map(p=>-p[2]));
+  const X=v=>L+(v-va)/(vb-va)*(w-L-D), Y=h=>260-B-Math.max(0,h)/hm*(260-B-A);
+  q.clearRect(0,0,w,260); q.font='11px "Space Mono",monospace'; q.fillStyle='#a9b4d6'; q.strokeStyle='rgba(120,140,200,.25)'; q.lineWidth=1;
+  const paso_=(m,k)=>[1,2,5,10,20,50,100].find(p=>m/p<=k)||100, ph=paso_(hm,5), pv=paso_(vb-va,6);
+  q.textAlign='right'; for(let h=0;h<=hm;h+=ph){q.beginPath();q.moveTo(L,Y(h));q.lineTo(w-D,Y(h));q.stroke();q.fillText(h,L-6,Y(h)+4);}
+  q.textAlign='center'; for(let v=Math.ceil(va/pv)*pv;v<=vb;v+=pv){q.beginPath();q.moveTo(X(v),A);q.lineTo(X(v),260-B);q.stroke();q.fillText(num(v,0),X(v),260-B+14);}
+  q.fillText('Velocidad de descenso (m/s)',(L+w)/2,256);
+  q.save();q.translate(11,(260-B)/2);q.rotate(-Math.PI/2);q.fillText('Altura (m)',0,0);q.restore();
+  const curva=(p,k)=>{q.strokeStyle=k;q.lineWidth=2;q.beginPath();p.forEach(([v,h])=>q.lineTo(X(v),Y(h)));q.stroke();};
+  const ref=[]; for(let i=0;i<=40;i++){const t=r.tc*i/40; ref.push([e.g*t-e.vy,e.h+e.vy*t-e.g*t*t/2]);}
+  for(let i=0;i<=40;i++){const v=r.w*(1-i/40); ref.push([v,v*v*r.T/(2*r.w)]);}
+  curva(ref,'#f5a623'); curva(n.rastro.map(p=>[-p[2],p[1]]),'#00d4ff');
+}
+
+/* ===== Entradas ===== */
+NIVELES.forEach((v,i)=>{const b=document.createElement('button');b.append(v.n,document.createElement('small'));b.onclick=()=>{if(!volando){nivel=i;preparar();}};$('niveles').append(b);});
+$('emp').oninput=()=>{empuje=+$('emp').value;tablero();};
+const fijar=v=>()=>{$('emp').value=empuje=v;tablero();};
+$('cortar').onclick=fijar(0); $('fondo').onclick=fijar(100);
+$('principal').onclick=principal; $('seguir').onclick=()=>{nivel++;preparar();};
+$('repetir').onclick=()=>{partida[nivel]=nuevoNivel();preparar();};
+$('nueva').onclick=()=>{partida=NIVELES.map(nuevoNivel);nivel=0;preparar();};
+$('porque').addEventListener('toggle',graficar);
+for(const [id,k] of [['izq','ArrowLeft'],['der','ArrowRight']]){
+  const b=$(id); b.addEventListener('pointerdown',ev=>{teclas[k]=true;b.setPointerCapture(ev.pointerId);});
+  for(const t of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(t,()=>{teclas[k]=false;});
+  b.addEventListener('contextmenu',ev=>ev.preventDefault());
+}
+window.addEventListener('keydown',ev=>{
+  if(!volando||ev.ctrlKey||ev.altKey||ev.metaKey) return;
+  if(/^Arrow/.test(ev.key)){teclas[ev.key]=true;ev.preventDefault();}
+  else if(ev.key.toLowerCase()==='p'&&!ev.repeat) pausar(!pausa);
+});
+window.addEventListener('keyup',ev=>{teclas[ev.key]=false;});
+const soltar=()=>{for(const k in teclas) teclas[k]=false; pausar(true);};
+window.addEventListener('blur',soltar); document.addEventListener('visibilitychange',()=>{if(document.hidden) soltar();});
+window.addEventListener('resize',()=>{medir();dibujar();graficar();});
+
+partida=NIVELES.map(nuevoNivel); medir(); preparar();
+</script>
+</body>
+</html>

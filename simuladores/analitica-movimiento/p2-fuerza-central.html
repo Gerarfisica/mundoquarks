@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Fuerza central y potencial efectivo MC1-P9 · MC3-P1 a 4, 6, 7</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap">
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#06080b; --panel:#0d1117; --panel-2:#121821; --line:#1f2833; --line-2:#2b3644;
+  --fg:#e3e9ef; --muted:#8693a1; --faint:#55616e;
+  --sys:#36d4ff; --x:#34e08a; --v:#ffcf3a; --a:#ff5c3a; --lin:#c9b6ff; --ok:#34e08a;
+  --sub:#36d4ff; --crit:#ffcf3a; --sob:#ff7ad9;
+  --font-ui:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-num:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-title:"Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --r:8px;
+}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-ui);font-size:14px;line-height:1.45;
+  padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px));padding-block:12px}
+*{box-sizing:border-box}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--sys);outline-offset:2px}
+.num{font-family:var(--font-num);font-variant-numeric:tabular-nums}
+
+.top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.brand{font-family:var(--font-num);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--sys)}
+.crumb{color:var(--muted);font-size:13px}
+.top h1{font-family:var(--font-title);font-weight:400;font-size:28px;margin:0;line-height:1.1}
+.top h1 i{color:var(--muted)}
+
+.app{display:grid;grid-template-columns:200px minmax(0,1fr) 340px;gap:12px;align-items:start}
+@media (max-width:1180px){.app{grid-template-columns:minmax(0,1fr) 330px}.nav{grid-column:1 / -1}}
+@media (max-width:820px){.app{grid-template-columns:minmax(0,1fr)}}
+
+.nav{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px}
+.nav h2{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:2px 4px 8px;font-weight:600}
+.nav ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.nav li a,.nav li span{display:grid;grid-template-columns:40px 1fr;gap:6px;align-items:baseline;padding:6px;border-radius:6px;text-decoration:none;color:var(--muted);font-size:13px}
+.nav li a:hover{color:var(--fg);background:var(--panel-2)}
+.nav .code{font-family:var(--font-num);font-size:11px;color:var(--faint);font-weight:500}
+.nav li a.active{background:var(--panel-2);color:var(--fg);box-shadow:inset 2px 0 0 var(--sys)}
+.nav li a.active .code{color:var(--sys)}
+.nav li span{opacity:.5}
+@media (max-width:1180px){ .nav ol{flex-direction:row;overflow-x:auto;padding-bottom:4px} .nav li a,.nav li span{grid-template-columns:auto;white-space:nowrap} }
+
+.center{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.scene-wrap{position:relative}
+#scene{display:block;width:100%;height:170px;border-radius:var(--r) var(--r) 0 0;touch-action:none;cursor:grab}
+#scene.drag{cursor:grabbing}
+.hint{position:absolute;left:12px;top:10px;font-size:12px;color:var(--faint);pointer-events:none}
+.clock{position:absolute;right:12px;top:10px;font-size:12px;color:var(--muted)}
+.readout{display:flex;flex-wrap:wrap;gap:6px 18px;padding:8px 12px;border-top:1px solid var(--line);font-size:13px;align-items:baseline}
+.readout .k{color:var(--muted)}
+.regime{font-family:var(--font-ui);font-weight:600;font-size:12.5px;padding:2px 9px;border-radius:999px;border:1px solid currentColor}
+
+.controls{padding:12px;display:flex;flex-direction:column;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{background:var(--panel-2);border:1px solid var(--line-2);border-radius:6px;padding:6px 12px;cursor:pointer;font-size:13px}
+.btn:hover{border-color:var(--sys)}
+.btn.primary{background:var(--sys);color:#031018;border-color:var(--sys);font-weight:600;min-width:84px}
+.lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.speed{display:flex;align-items:center;gap:8px;margin-left:auto}
+.speed input{width:100px;accent-color:var(--sys)}
+
+.params{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 18px}
+.param{display:grid;grid-template-columns:auto 1fr 74px;gap:8px;align-items:center}
+.param label{font-size:13px;min-width:24px}
+.param input[type=range]{width:100%;accent-color:var(--sys)}
+.param input[type=number]{width:74px;background:var(--bg);border:1px solid var(--line-2);border-radius:5px;padding:3px 5px;font-family:var(--font-num);font-size:12.5px;text-align:right}
+.unit{font-size:11px;color:var(--faint)}
+
+.plots-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:6px;overflow:hidden}
+.seg button{background:transparent;border:0;padding:6px 10px;cursor:pointer;font-size:13px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--panel-2);color:var(--fg);box-shadow:inset 0 -2px 0 var(--sys)}
+.toggles{display:flex;gap:12px;margin-left:auto;flex-wrap:wrap}
+.toggles label{display:flex;gap:5px;align-items:center;font-size:12.5px;color:var(--muted);cursor:pointer}
+.toggles input{accent-color:var(--sys)}
+.plot{position:relative}
+.plot canvas{display:block;width:100%;height:270px}
+.plot canvas.small{height:130px}
+.plot .tag{position:absolute;left:10px;top:6px;font-size:12px;font-weight:600;pointer-events:none}
+.legend{position:absolute;right:10px;top:6px;font-size:11.5px;color:var(--muted);display:flex;gap:10px;pointer-events:none;flex-wrap:wrap;justify-content:flex-end;max-width:72%}
+.legend i{display:inline-block;width:14px;height:0;vertical-align:3px;margin-right:4px;border-top:2px solid}
+.pcap{padding:8px 12px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line)}
+
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.enun{padding:12px 14px}
+.enun summary{cursor:pointer;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.enun p{margin:8px 0 0;font-size:13.5px}
+.enun .src{color:var(--faint);font-size:12px}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;background:transparent;border:0;padding:10px 8px;font-size:12.5px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
+.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--sys)}
+.pane{padding:14px;font-size:13.5px}
+.pane h3{font-family:var(--font-title);font-weight:400;font-size:21px;margin:0 0 8px;line-height:1.15}
+.pane p{margin:0 0 10px}
+.opts{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.opt{text-align:left;background:var(--panel-2);border:1px solid var(--line-2);border-radius:6px;padding:8px 10px;cursor:pointer;font-size:13px}
+.opt[aria-pressed="true"]{border-color:var(--sys)}
+.opt.right{border-color:var(--ok)}
+.reveal{border-left:2px solid var(--sys);padding:6px 0 6px 10px;margin-top:10px}
+.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px}
+.steps li::before{content:counter(s);font-family:var(--font-num);font-size:11px;color:var(--sys);border:1px solid var(--line-2);border-radius:50%;width:20px;height:20px;display:grid;place-items:center;margin-top:1px}
+.steps li.hl::before{background:var(--sys);color:#031018;border-color:var(--sys)}
+.steps .t{color:var(--muted);font-size:12.5px;margin-bottom:3px}
+.mx{overflow-x:auto;overflow-y:hidden;max-width:100%}
+details.more{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+details.more summary{cursor:pointer;color:var(--muted);font-size:12.5px}
+.final{margin-top:14px;padding:10px;border:1px solid var(--line-2);border-radius:6px;background:var(--bg)}
+.final .lbl{display:block;margin-bottom:4px}
+.chal{display:flex;flex-direction:column;gap:12px}
+.chal .item{border:1px solid var(--line-2);border-radius:6px;padding:10px}
+.chal .state{font-family:var(--font-num);font-size:12.5px;margin-top:6px;color:var(--muted)}
+.chal .state.done{color:var(--ok)}
+footer{color:var(--faint);font-size:12px;margin-top:14px;max-width:110ch}
+</style>
+<link rel="stylesheet" href="../tema-mq.css">
+</head>
+<body>
+
+<style>
+/* comunes a las guías: chips de caso, línea de fórmula, subtítulos de parámetros */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{background:var(--panel-2);border:1px solid var(--line-2);border-radius:999px;padding:5px 12px;font-size:12.5px;color:var(--muted);cursor:pointer}
+.chips button[aria-pressed="true"]{color:var(--fg);border-color:var(--sys);box-shadow:inset 0 0 0 1px var(--sys)}
+.chips .lbl{align-self:center;margin-right:2px}
+.formula{padding:7px 12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);font-family:var(--font-num);overflow-wrap:anywhere}
+.formula b{color:var(--fg);font-weight:500}
+.sub-lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);grid-column:1/-1;margin-top:2px}
+.note{font-size:12px;color:var(--faint);margin-top:-6px}
+.nav li a,.nav li span{grid-template-columns:62px 1fr;column-gap:6px}
+@media (max-width:1180px){.nav li a,.nav li span{grid-template-columns:auto}}
+@media (max-width:560px){.plot .legend{top:26px;left:10px;right:auto;justify-content:flex-start;max-width:calc(100% - 20px)}}
+.stack .plot+.plot{border-top:1px solid var(--line)}
+/* rótulo del parámetro en su propio renglón, para que el deslizador no lo tape */
+.param label{grid-column:1/-1}
+.param{grid-template-columns:minmax(80px,1fr) auto;row-gap:2px}
+.params{row-gap:14px}
+.param b{white-space:normal}
+#clock{background:var(--panel);padding:1px 6px;border-radius:4px}
+
+</style>
+
+<header class="top">
+  <a class="brand" href="../../index.html">Mundo<span>Quarks</span></a>
+  <span class="crumb">Mecánica Analítica · Fuerzas centrales, dispersión, cuerpo rígido y sistemas rotantes</span>
+  <h1>Fuerza central <i>· el movimiento en el plano visto como uno en una recta</i></h1>
+  <a class="mq-back" href="../../simuladores-lagrangiana-hamiltoniana.html">← Lagrange y Hamilton</a>
+</header>
+
+<div class="app">
+  <nav class="nav" aria-label="Problemas de la Movimiento">
+    <h2>Movimiento</h2>
+    <ol>
+      <li><a href="p1-periodo.html"><b class="code">MC0 1</b>Período a partir del potencial</a></li>
+      <li><a class="active" href="#" aria-current="page"><b class="code">MC1 9 · MC3 1 a 4, 6, 7</b>Fuerza central y potencial efectivo</a></li>
+      <li><a href="p3-laplace-runge-lenz.html"><b class="code">MC3 1, 5</b>Vector de Laplace-Runge-Lenz</a></li>
+      <li><a href="p4-secciones-eficaces.html"><b class="code">MC0 3 · MC3 8</b>Secciones eficaces</a></li>
+      <li><a href="p5-pendulo-doble.html"><b class="code">MC1 11 · MC6 5</b>Péndulo doble</a></li>
+      <li><a href="p6-tensor-de-inercia.html"><b class="code">MC5 2, 3</b>Tensor de inercia y ejes principales</a></li>
+      <li><a href="p7-rodadura.html"><b class="code">MC5 4</b>Rodadura en coordenadas generalizadas</a></li>
+      <li><a href="p8-peonza-libre.html"><b class="code">MC6 1 e</b>Peonza libre y efecto Dzhanibekov</a></li>
+      <li><a href="p9-barra-inclinada.html"><b class="code">MC5 9, 10</b>Barra que gira con ω inclinado</a></li>
+      <li><a href="p10-trompo-pesado.html"><b class="code">MC5 13 · MC6 1 d</b>Trompo simétrico pesado</a></li>
+      <li><a href="p11-coriolis.html"><b class="code">Min. 4 15 a 17</b>Coriolis en la caída y en el tiro</a></li>
+    </ol>
+  </nav>
+
+  <main class="center">
+    <section class="card scene-wrap" aria-label="Escena">
+      <canvas id="scene" style="height:330px" aria-label="Una partícula orbita un centro de fuerzas. Al lado, el potencial efectivo con la energía y los puntos de retorno."></canvas>
+      <div class="hint" id="hint"></div>
+      <div class="clock num" id="clock"></div>
+      <div class="readout num" id="readout"></div>
+      <div class="formula" id="formula"></div>
+    </section>
+
+    <section class="card controls" aria-label="Controles">
+      <div class="row">
+        <button class="btn primary" id="play">Pausar</button>
+        <button class="btn" id="reset">Reiniciar</button>
+        <div class="speed"><label class="lbl" for="speed">Velocidad visual</label><input id="speed" type="range" min="-2" max="2" step="1" value="0"><span class="num" id="speed-v">1×</span></div>
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Caso">
+        <button data-sy="kep" aria-pressed="true">MC3-1 · Kepler</button>
+        <button data-sy="iso" aria-pressed="false">MC3-4, 7 · oscilador isótropo</button>
+        <button data-sy="inv" aria-pressed="false">MC3-6 · V = k/r²</button>
+        <button data-sy="cono" aria-pressed="false">MC1-9 · dentro de un cono</button>
+        <button data-sy="cho" aria-pressed="false">MC3-3 · órbita que se detiene</button>
+      </div>
+      <div class="chips" id="guia" role="group" aria-label="Datos de la guía"><span class="lbl">Datos de la guía</span></div>
+      <div class="params" id="params"></div>
+      <div class="note"><span id="note"></span></div>
+    </section>
+
+    <section class="card" aria-label="Gráficos">
+      <div class="plots-head">
+        <div class="seg" role="tablist" aria-label="Vista">
+          <button data-view="v1" aria-pressed="true" id="vb1">Gráfico 1</button>
+          <button data-view="v2" aria-pressed="false" id="vb2">Gráfico 2</button>
+        </div>
+        <div class="toggles" id="toggles"></div>
+      </div>
+      <div data-vpanel="v1">
+        <div class="plot"><canvas id="p1c" style="height:270px"></canvas><div class="tag" id="tag1" style="color:var(--fg)"></div><div class="legend" id="leg1"></div></div>
+        <div class="pcap" id="cap1"></div>
+      </div>
+      <div data-vpanel="v2" hidden>
+        <div class="plot"><canvas id="p2c" style="height:270px"></canvas><div class="tag" id="tag2" style="color:var(--fg)"></div><div class="legend" id="leg2"></div></div>
+        <div class="pcap" id="cap2"></div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="side">
+    <details class="card enun">
+      <summary>Enunciado · MC1-P9 · MC3-P1 a 4, 6, 7</summary>
+      <p><b>MC3-1, 2.</b> Una partícula de masa m se mueve en un potencial V(r). Indicá las cantidades conservadas y obtené la ecuación de la órbita. Particularizá para V(r) = −k/r: mostrá que las órbitas son cónicas, que ε = √(1 + 2Eℓ²/mk²) y demostrá la tercera ley de Kepler.</p>
+      <p><b>MC3-3.</b> Dos partículas interactúan gravitatoriamente y orbitan una en torno a la otra con período τ. En el instante de máximo alejamiento se detienen súbitamente. Hallá, en función de τ, cuánto demoran en chocar. Aplicación: si un dios detuviera el movimiento orbital de la Luna, ¿cuánto tiempo tendríamos para arrepentirnos de nuestros pecados?</p>
+      <p><b>MC3-4, 7.</b> Lo mismo con V = kr²/2 y con F(r) = −kr + c/r³: hallá r(θ), pensá en qué casos la órbita no será cerrada y calculá la precesión. <b>MC3-6.</b> V(r) = k/r²: hallá la trayectoria si es repulsivo con E &gt; 0 y si es atractivo con ℓ² &lt; −2mk y E &lt; 0, y el tiempo que tarda en llegar al origen desde un punto de retorno.</p>
+      <p><b>MC1-9.</b> Una partícula se desliza sin rozamiento sobre una superficie cónica definida por θ = α. Hallá el potencial efectivo y la velocidad de las órbitas circulares; los puntos de retorno para α = 30° con r(0) = a, ṙ(0) = 0, φ̇²(0) = 4√3 g/a; y el período de las oscilaciones radiales chicas.</p>
+      <p class="src">Mecánica Clásica (MC), guías del primer cuatrimestre de 2024, y guía 4 de Minotti (Min. 4). Unidades: m = 1 y k = 1 en los tres primeros casos. En el cono, metros y segundos.</p>
+    </details>
+
+    <section class="card" aria-label="Análisis">
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="pred">Predecí</button>
+        <button role="tab" aria-selected="false" data-tab="cuentas">Cuentas</button>
+        <button role="tab" aria-selected="false" data-tab="desafio">Desafío</button>
+      </div>
+      <div class="pane" data-pane="pred">
+        <h3>Antes de mover nada</h3>
+        <p id="pred-q"></p>
+        <div class="opts" id="pred-opts"></div>
+        <button class="btn" id="pred-go" hidden>Probalo</button>
+        <div class="reveal" id="pred-reveal" hidden></div>
+      </div>
+      <div class="pane" data-pane="cuentas" hidden>
+        <h3 id="cu-title"></h3>
+        <ol class="steps" id="steps"></ol>
+        <div class="final"><span class="lbl" id="final-lbl"></span><div class="mx" id="final"></div></div>
+      </div>
+      <div class="pane" data-pane="desafio" hidden>
+        <h3>Desafíos</h3>
+        <div class="chal" id="chal"></div>
+      </div>
+    </section>
+  </aside>
+</div>
+<footer>Colores: celeste, la partícula y su órbita; violeta, el potencial efectivo; verde, la energía y los puntos de retorno; naranja, el potencial verdadero.</footer>
+<p class="mq-licencia">© 2025–2026 Gerardo Pozzi — Mundo Quarks · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="license noopener">CC BY-NC-SA 4.0</a></p>
+
+<script>
+window.MathJax = { tex:{ inlineMath:[['\\(','\\)']], displayMath:[['\\[','\\]']] }, chtml:{ scale:0.95 }, startup:{ typeset:false, ready(){ MathJax.startup.defaultReady(); window.__mjReady = true; renderCuentas(true); } } };
+</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js"></script>
+<script>
+// ================= Kit común de los simuladores de Física 1 =================
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C={}; ['bg','panel','panel-2','line','line-2','fg','muted','faint','sys','x','v','a','lin','ok','sob','crit'].forEach(k=>C[k]=css('--'+k));
+const NUM=css('--font-num')||'monospace', UI=css('--font-ui')||'sans-serif';
+const CNS=0.299792458;               // c en m/ns
+const gam=b=>1/Math.sqrt(1-b*b);
+// números para mostrar: coma decimal
+const cm=(x,d=2)=>{ if(x===Infinity) return '∞'; if(x===-Infinity) return '−∞'; if(!isFinite(x)) return '—'; const v=Math.abs(x)<0.5*10**(-d)?0:x; return v.toFixed(d).replace('.',',').replace(/^-/,'−'); };
+// números para MathJax
+const tx=(x,d=3)=>{ if(!isFinite(x)) return '\\infty'; const v=Math.abs(x)<0.5*10**(-d)?0:x; return v.toFixed(d).replace('.','{,}'); };
+const deg=r=>r*180/Math.PI, rad=d=>d*Math.PI/180;
+const nt=(n,s,p)=>`${n} ${n===1?s:p}`;   // plural
+
+function fit(cv){ const r=cv.getBoundingClientRect(), dpr=Math.min(devicePixelRatio||1,2); const w=Math.max(1,Math.round(r.width*dpr)), h=Math.max(1,Math.round(r.height*dpr)); if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;} const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); return {ctx,w:r.width,h:r.height}; }
+function niceMax(v){ if(!(v>0)) return 1; const e=10**Math.floor(Math.log10(v)), m=v/e; return (m<=1?1:m<=2?2:m<=5?5:10)*e; }
+function axf(v){ const a=Math.abs(v); let s; if(a<1e-12) return '0'; s= a>=100?v.toFixed(0):a>=10?v.toFixed(1):a>=1?v.toFixed(2):v.toFixed(3); if(s.includes('.')) s=s.replace(/0+$/,'').replace(/\.$/,''); return s.replace('.',',').replace(/^-/,'−'); }
+function ticks(a,b,n=5){ const st=niceMax((b-a)/n); const out=[]; for(let v=Math.ceil(a/st-1e-9)*st; v<=b+1e-9*st; v+=st) out.push(+v.toFixed(10)); return out; }
+function line(ctx,pts,col,w=1.8,dash,alpha=1){ if(pts.length<2) return; ctx.strokeStyle=col; ctx.lineWidth=w; ctx.setLineDash(dash||[]); ctx.globalAlpha=alpha; ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha=1; }
+function arrow(ctx,x0,y0,x1,y1,col,w=2,head=8,dash){ const dx=x1-x0, dy=y1-y0, L=Math.hypot(dx,dy); if(L<2) return; const ux=dx/L, uy=dy/L, hd=Math.min(head,L*0.6); ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=w; ctx.setLineDash(dash||[]); ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1-ux*hd*0.8,y1-uy*hd*0.8); ctx.stroke(); ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x1-ux*hd-uy*hd*0.5,y1-uy*hd+ux*hd*0.5); ctx.lineTo(x1-ux*hd+uy*hd*0.5,y1-uy*hd-ux*hd*0.5); ctx.closePath(); ctx.fill(); }
+function txt(ctx,s,x,y,col,o={}){ ctx.fillStyle=col; ctx.font=`${o.weight||''} ${o.size||11}px ${o.font||NUM}`; ctx.textAlign=o.align||'left'; ctx.textBaseline=o.base||'alphabetic'; ctx.globalAlpha=o.alpha??1; ctx.fillText(s,x,y); ctx.globalAlpha=1; }
+function dot(ctx,x,y,r,col,hollow){ ctx.beginPath(); ctx.arc(x,y,r,0,7); if(hollow){ ctx.strokeStyle=col; ctx.lineWidth=1.8; ctx.stroke(); } else { ctx.fillStyle=col; ctx.fill(); } }
+// marco de gráfico con grilla, rótulos y eje x
+function frame(cv,o){
+  const {ctx,w,h}=fit(cv); ctx.clearRect(0,0,w,h);
+  const L=o.L??48, R=o.R??14, T=o.T??(w<560?60:28), B=o.B??24, pw=Math.max(10,w-L-R), ph=Math.max(10,h-T-B);
+  const X=v=>L+(v-o.x0)/(o.x1-o.x0)*pw, Y=v=>T+(o.y1-v)/(o.y1-o.y0)*ph;
+  ctx.strokeStyle=C.line; ctx.lineWidth=1; ctx.font=`11px ${NUM}`; ctx.fillStyle=C.faint;
+  ctx.textAlign='right'; ctx.textBaseline='middle';
+  (o.yt||ticks(o.y0,o.y1,4)).forEach(v=>{ ctx.beginPath(); ctx.moveTo(L,Y(v)); ctx.lineTo(L+pw,Y(v)); ctx.stroke(); ctx.fillText((o.yf||axf)(v),L-6,Y(v)); });
+  if(o.yR){ ctx.textAlign='left'; o.yR.forEach(([v,s])=>ctx.fillText(s,L+pw+4,Y(v))); }
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  (o.xt||ticks(o.x0,o.x1,5)).forEach(v=>{ ctx.beginPath(); ctx.moveTo(X(v),T); ctx.lineTo(X(v),T+ph); ctx.stroke(); ctx.fillText((o.xf||axf)(v),X(v),T+ph+4); });
+  if(o.xlab){ ctx.textAlign='right'; ctx.textBaseline='bottom'; ctx.fillStyle=C.muted; ctx.fillText(o.xlab,L+pw-3,T+ph-3); }
+  return {ctx,w,h,X,Y,L,T,pw,ph,clip(){ ctx.save(); ctx.beginPath(); ctx.rect(L,T,pw,ph); ctx.clip(); }, unclip(){ ctx.restore(); }};
+}
+function legend(id,items){ $(id).innerHTML=items.map(([col,t,st])=>`<span><i style="border-color:${col};${st?'border-top-style:'+st:''}"></i>${t}</span>`).join(''); }
+function readout(items){ $('readout').innerHTML=items.map(([k,v,col])=>`<span><span class="k">${k}</span> <span${col?` style="color:${col}"`:''}>${v}</span></span>`).join(''); }
+
+// ================= Parámetros =================
+function buildParams(DEF,P,onSet){
+  const el=$('params'); el.innerHTML='';
+  DEF.forEach(d=>{
+    if(d.head){ const h=document.createElement('div'); h.className='sub-lbl'; h.textContent=d.head; h.dataset.head=d.head; el.appendChild(h); return; }
+    const w=document.createElement('div'); w.className='param'; w.dataset.id=d.id;
+    w.innerHTML=`<label for="r-${d.id}"><b>${d.lab}</b></label><input type="range" id="r-${d.id}" min="${d.min}" max="${d.max}" step="${d.step}" value="${P[d.id]}"><span><input type="number" id="n-${d.id}" min="${d.min}" max="${d.max}" step="${d.step}" value="${P[d.id]}" aria-label="${d.lab.replace(/<[^>]+>/g,'')}${d.unit?' en '+d.unit:''}"> <span class="unit">${d.unit}</span></span>`;
+    el.appendChild(w);
+    const r=w.querySelector('input[type=range]'), n=w.querySelector('input[type=number]');
+    const set=v=>{ v=Math.min(d.max,Math.max(d.min,+v)); if(!isFinite(v)) return; P[d.id]=v; onSet(d.id); };
+    r.addEventListener('input',()=>set(r.value)); n.addEventListener('change',()=>set(n.value));
+  });
+}
+function syncParams(DEF,P){ DEF.forEach(d=>{ if(d.head) return; const r=$('r-'+d.id), n=$('n-'+d.id); if(!r) return; r.value=P[d.id]; if(document.activeElement!==n) n.value=+(+P[d.id]).toFixed(d.dec??3); }); }
+function showParam(id,on){ const r=$('r-'+id); if(r) r.closest('.param').hidden=!on; }
+
+// ================= Reproducción, vistas y pestañas =================
+const S={t:0,running:true,speed:1,view:null};
+function togglePlay(f){ S.running= f===undefined? !S.running : f; $('play').textContent=S.running?'Pausar':'Reproducir'; }
+function setView(v){ S.view=v; document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.view===v)); document.querySelectorAll('[data-vpanel]').forEach(p=>p.hidden=p.dataset.vpanel!==v); if(window.onView) onView(); }
+function wireCommon(onReset){
+  $('play').onclick=()=>togglePlay();
+  $('reset').onclick=()=>{ onReset(); togglePlay(true); };
+  $('speed').addEventListener('input',e=>{ S.speed=2**(+e.target.value); $('speed-v').textContent=(S.speed<1?cm(S.speed,2):S.speed)+'×'; });
+  document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+    document.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab);
+    if(b.dataset.tab==='cuentas') renderCuentas(true);
+    if(b.dataset.tab==='desafio') updateChal();
+  });
+  const first=document.querySelector('[data-view]'); if(first) setView(first.dataset.view);
+}
+function wireChips(onPick){ document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>pickChip(b.dataset.sy,onPick)); }
+function pickChip(sy,onPick){ document.querySelectorAll('#chips button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.sy===sy)); onPick(sy); }
+function startLoop(step,draw){
+  let last=performance.now();
+  function f(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; if(S.running) step(dt*S.speed); draw(); requestAnimationFrame(f); }
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) togglePlay(false);
+  requestAnimationFrame(f);
+}
+
+// ================= Cuentas =================
+// cada \qquad (y cada «⇒» suelto) de una fórmula pasa a ser un renglón nuevo: la columna es angosta
+function brk(t){ if(!t) return ""; return t.replace(/\\\[([\s\S]*?)\\\]/g,(m,inner)=>{ inner=inner.replace(/\\ \\Rightarrow\\ /g,'\\qquad\\Rightarrow '); return inner.includes('\\qquad')?`\\[\\begin{gathered}${inner.split('\\qquad').join('\\\\')}\\end{gathered}\\]`:m; }); }
+let __ct=null;
+function renderCuentas(now){
+  if(!window.__mjReady||typeof cuentas!=='function') return; const pane=document.querySelector('[data-pane=cuentas]'); if(pane.hidden&&!now) return;
+  clearTimeout(__ct); __ct=setTimeout(()=>{
+    const c=cuentas();
+    $('cu-title').textContent=c.title;
+    $('steps').innerHTML=c.steps.map(s=>`<li${s[2]?' class="hl"':''}><div style="min-width:0"><div class="t">${s[0]}</div><div class="mx">${brk(s[1])}</div></div></li>`).join('');
+    $('final-lbl').textContent=c.finLbl; $('final').innerHTML=brk(c.fin);
+    MathJax.typesetClear&&MathJax.typesetClear([pane]); MathJax.typesetPromise([pane]).catch(()=>{});
+  }, now?0:250);
+}
+
+// ================= Predecí =================
+let __pa=null;
+function buildPred(d){
+  __pa=null; $('pred-q').textContent=d.q;
+  const el=$('pred-opts'); el.innerHTML='';
+  d.opts.forEach(([k,t])=>{ const b=document.createElement('button'); b.className='opt'; b.dataset.ans=k; b.textContent=t; el.appendChild(b);
+    b.onclick=()=>{ __pa=k; el.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b)); $('pred-go').hidden=false; }; });
+  const g=$('pred-go'); g.hidden=true; g.textContent=d.go; $('pred-reveal').hidden=true;
+  g.onclick=()=>{ const msg=d.run(); togglePlay(true);
+    el.querySelectorAll('.opt').forEach(x=>{ if(x.dataset.ans===d.right) x.classList.add('right'); });
+    const r=$('pred-reveal'); r.hidden=false; r.innerHTML=(__pa===d.right?'<b>Bien.</b> ':'<b>Mirá los números.</b> ')+msg; g.hidden=true; };
+}
+
+// ================= Desafíos =================
+let __chal=[];
+function buildChal(list){ __chal=list; const el=$('chal'); el.innerHTML=''; list.forEach((c,i)=>{ const d=document.createElement('div'); d.className='item'; d.innerHTML=`<b>${i+1}.</b> ${c.txt}<div class="state" id="ch${i}">—</div>`; el.appendChild(d); }); updateChal(); }
+function updateChal(){ __chal.forEach((c,i)=>{ const st=$('ch'+i); if(!st) return; if(!c.chk){ st.textContent='Pregunta abierta'; st.classList.remove('done'); return; } const [ok,m]=c.chk(); st.textContent=m; st.classList.toggle('done',ok); }); }
+
+
+// ================= Agregados para las guías del CBC =================
+const G=9.8;   // g (no se usa en Física 3; la constante de gravitación es GN)
+const sq=Math.sqrt, PI=Math.PI;
+const mil=(x,d=0)=>{ const s=cm(x,d), [e,f]=s.split(','); return e.replace(/\B(?=(\d{3})+(?!\d))/g,' ')+(f!==undefined?','+f:''); };
+const sup=n=>[...String(n)].map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]??'⁻').join('');
+// número con unidades legibles: miles separados o notación científica
+const fN=(x,d=3)=>{ if(!isFinite(x)) return '—'; const a=Math.abs(x); if(a===0) return '0'; if(a>=1e6||a<1e-3){ const [m,e]=x.toExponential(2).split('e'); return m.replace('.',',').replace('-','−')+' × 10'+sup(+e); } if(a>=1000) return mil(x,0); if(a>=100) return cm(x,1); if(a>=1) return cm(x,d>2?2:d); return cm(x,d); };
+// gráfico con segmentos cortados en los NaN
+function plot(id,x0,x1,y0,y1,series,xl,o={}){ const F=frame($(id),{x0,x1,y0,y1,xlab:xl,xt:o.xt,yt:o.yt,xf:o.xf,yf:o.yf}); const {ctx,X,Y}=F; F.clip(); if(y0<0&&y1>0) line(ctx,[[X(x0),Y(0)],[X(x1),Y(0)]],C['line-2'],1);
+  series.forEach(([pts,col,dash,wd])=>{ let tr=[]; const fin=()=>{ line(ctx,tr,col,wd||2.2,dash); tr=[]; }; pts.forEach(p=>{ if(isFinite(p[1])) tr.push([X(p[0]),Math.max(-1e4,Math.min(1e4,Y(p[1])))]); else fin(); }); fin(); }); if(o.mark) o.mark(ctx,X,Y,F); F.unclip(); return F; }
+function curva(f,a,b,N=300){ const o=[]; for(let i=0;i<=N;i++){ const x=a+(b-a)*i/N; o.push([x,f(x)]); } return o; }
+// botones «Datos de la guía»: lista de [rótulo, función]
+function presets(list,titulo='Datos de la guía'){ const el=$('guia'); el.hidden=!list.length; el.innerHTML=`<span class="lbl">${titulo}</span>`; list.forEach(([lab,fn])=>{ const b=document.createElement('button'); b.textContent=lab; b.setAttribute('aria-pressed','false');
+  b.onclick=()=>{ fn(); if(window.restart) restart(); if(window.refresh) refresh(); el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); togglePlay(true); }; el.appendChild(b); }); }
+function guiaOff(){ document.querySelectorAll('#guia button').forEach(x=>x.setAttribute('aria-pressed','false')); }
+// líquido con superficie y degradé suave
+function liquido(ctx,pts,col){ ctx.beginPath(); pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y)); ctx.closePath(); ctx.fillStyle=col; ctx.globalAlpha=0.32; ctx.fill(); ctx.globalAlpha=1; }
+
+// ================= Cinemática (U2) =================
+// ceros de f en [a,b]: muestreo y bisección
+function ceros(f,a,b,N=2000){ const r=[]; let x0=a, f0=f(a); if(Math.abs(f0)<1e-12) r.push(a); for(let i=1;i<=N;i++){ const x1=a+(b-a)*i/N, f1=f(x1); if(Math.abs(f1)<1e-12){ if(!r.length||Math.abs(r[r.length-1]-x1)>1e-9) r.push(x1); } else if(f0*f1<0&&Math.abs(f0)>1e-12){ let lo=x0, hi=x1, flo=f0; for(let k=0;k<60;k++){ const m=(lo+hi)/2, fm=f(m); if(flo*fm<=0) hi=m; else { lo=m; flo=fm; } } r.push((lo+hi)/2); } x0=x1; f0=f1; } return r; }
+const kmh=v=>v*3.6, ms=v=>v/3.6;
+// motor 1D. M = {cuerpos:[{n,col,x:t=>,v:t=>,a:t=>}], t0,t1, a,b (rango de x), vert, ut, ux, marks:[[x,txt,col]], kv (px por unidad de v)}
+function encuentros1D(M){ const c=M.cuerpos; if(c.length<2) return []; const r=ceros(t=>c[0].x(t)-c[1].x(t),M.t0,M.t1).filter(t=>t>=M.t0-1e-9&&t<=M.t1+1e-9&&(!M.filtro||M.filtro(t))), o=[]; r.forEach(t=>{ if(!o.length||t-o[o.length-1]>(M.t1-M.t0)/100) o.push(t); }); return o; }
+function dibuja1D(cv,M,t){ const {ctx,w,h}=fit(cv); ctx.clearRect(0,0,w,h); const vert=!!M.vert, pad=vert?28:34, L=vert?(h-2*pad):(w-2*pad);
+  const P=x=>vert?h-pad-(x-M.a)/(M.b-M.a)*L:pad+(x-M.a)/(M.b-M.a)*L, c=vert?(M.cx??w*0.28):(M.cy??h*0.55);
+  const seg=(p,q,col,lw,d)=>vert?line(ctx,[[q,p[0]],[q,p[1]]],col,lw,d):line(ctx,[[p[0],q],[p[1],q]],col,lw,d);
+  seg([P(M.a),P(M.b)],c,C.muted,1.5); ticks(M.a,M.b,6).forEach(x=>{ const p=P(x); if(vert){ line(ctx,[[c-4,p],[c+4,p]],C.faint,1); txt(ctx,axf(x),c-8,p+4,C.faint,{size:10,align:'right'}); } else { line(ctx,[[p,c-4],[p,c+4]],C.faint,1); txt(ctx,axf(x),p,c+16,C.faint,{size:10,align:'center'}); } });
+  txt(ctx,M.ux||'',vert?c+8:P(M.b),vert?P(M.b)-8:c-8,C.faint,{size:10.5,align:vert?'left':'right'});
+  (M.marks||[]).forEach(([x,s,col])=>{ const p=P(x); if(vert){ line(ctx,[[c-14,p],[w-10,p]],col||C.faint,1,[3,4]); txt(ctx,s,w-12,p-4,col||C.faint,{size:10.5,align:'right'}); } else { line(ctx,[[p,c-34],[p,c+6]],col||C.faint,1,[3,4]); txt(ctx,s,p,c-38,col||C.faint,{size:10.5,align:'center'}); } });
+  M.cuerpos.forEach((b,i)=>{ const x=b.x(t); if(!isFinite(x)) return; const p=P(Math.max(M.a,Math.min(M.b,x))), off=(i-(M.cuerpos.length-1)/2)*(vert?34:22), q=c+(vert?off+36:-off-14);
+    const X0=vert?q:p, Y0=vert?p:q; ctx.beginPath(); ctx.arc(X0,Y0,7,0,7); ctx.fillStyle=b.col; ctx.fill(); txt(ctx,b.n,X0+(vert?11:0),Y0+(vert?4:-12),b.col,{size:11,align:vert?'left':'center'});
+    const v=b.v?b.v(t):0, k=M.kv??6; if(Math.abs(v)>1e-9){ const d=Math.max(-90,Math.min(90,v*k)); vert?arrow(ctx,X0,Y0,X0,Y0-d,b.col,2,7):arrow(ctx,X0,Y0,X0+d,Y0,b.col,2,7); } });
+  return P; }
+function graf1D(id,M,t,cual,o={}){ const c=M.cuerpos, f=b=>cual==='x'?b.x:cual==='v'?b.v:b.a, ser=c.map((b,i)=>[curva(f(b),M.t0,M.t1,400),b.col,i?[6,4]:null]);
+  let lo=Infinity, hi=-Infinity; ser.forEach(s=>s[0].forEach(p=>{ if(isFinite(p[1])){ lo=Math.min(lo,p[1]); hi=Math.max(hi,p[1]); } })); if(o.y0!==undefined){ lo=o.y0; hi=o.y1; } if(!(hi>lo)){ hi=lo+1; lo-=1; } const pd=(hi-lo)*0.08;
+  const E=cual==='x'?encuentros1D(M):[];
+  plot(id,M.t0,M.t1,lo-pd,hi+pd,ser,`t (${M.ut||'s'})`,{mark:(ctx,X,Y)=>{ line(ctx,[[X(t),Y(lo-pd)],[X(t),Y(hi+pd)]],C.faint,1,[2,3]); c.forEach(b=>{ const y=f(b)(t); if(isFinite(y)) dot(ctx,X(t),Y(y),4.5,b.col); }); E.forEach(te=>dot(ctx,X(te),Y(c[0].x(te)),5,C.ok,true)); (o.extra||(()=>{}))(ctx,X,Y); }}); return E; }
+
+// ================= Dinámica (U5) =================
+// bloque rectangular apoyado: (x, y) es el centro de la base; ang en radianes (antihorario)
+function bloque(ctx,x,y,w,h,col,lab,ang=0){ ctx.save(); ctx.translate(x,y); ctx.rotate(-ang); ctx.fillStyle=C['panel-2']; ctx.fillRect(-w/2,-h,w,h); ctx.strokeStyle=col; ctx.lineWidth=1.6; ctx.strokeRect(-w/2,-h,w,h); if(lab){ ctx.fillStyle=col; ctx.font=`12px ${NUM}`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(lab,0,-h/2); } ctx.restore(); }
+function polea(ctx,x,y,r){ ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fillStyle=C['panel-2']; ctx.fill(); ctx.strokeStyle=C.muted; ctx.lineWidth=1.6; ctx.stroke(); dot(ctx,x,y,2.5,C.muted); }
+function piso(ctx,x0,x1,y){ line(ctx,[[x0,y],[x1,y]],C.muted,2); for(let x=x0;x<x1;x+=10) line(ctx,[[x,y],[x-6,y+6]],C.faint,1); }
+// plano inclinado: vértice inferior izquierdo (x0, y0), largo horizontal L px, ángulo ang (rad), sube hacia la derecha si dir = 1
+function plano(ctx,x0,y0,L,ang,dir=1){ const x1=x0+L*dir, yt=y0-L*Math.tan(ang); ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y0); ctx.lineTo(x1,yt); ctx.closePath(); ctx.fillStyle=C['panel-2']; ctx.fill(); ctx.strokeStyle=C.muted; ctx.lineWidth=1.6; ctx.stroke(); return {x1,yt}; }
+// flecha de fuerza (en newtons) con escala k px/N
+function fuerza(ctx,x,y,fx,fy,k,col,lab){ const ex=x+fx*k, ey=y-fy*k; if(Math.hypot(fx,fy)*k<2) return; arrow(ctx,x,y,ex,ey,col,2.2,8); if(lab) txt(ctx,lab,ex+(fx>=0?4:-4),ey+(fy>0?-4:12),col,{size:11,align:fx>=0?'left':'right'}); }
+// diagrama de cuerpo libre: fuerzas [[n, fx, fy, col]] dibujadas desde un punto, con la resultante punteada
+function dcl(ctx,cx,cy,R,F,tit){ const m=Math.max(...F.map(f=>Math.hypot(f[1],f[2])),1e-9), k=R/m; ctx.beginPath(); ctx.arc(cx,cy,R+18,0,7); ctx.strokeStyle=C.line; ctx.lineWidth=1; ctx.stroke(); dot(ctx,cx,cy,4,C.fg);
+  F.forEach(([n,fx,fy,col])=>fuerza(ctx,cx,cy,fx,fy,k,col,n)); const rx=F.reduce((s,f)=>s+f[1],0), ry=F.reduce((s,f)=>s+f[2],0); if(Math.hypot(rx,ry)>m*0.02) arrow(ctx,cx,cy,cx+rx*k,cy-ry*k,C.ok,1.6,7,[4,3]); if(tit) txt(ctx,tit,cx,cy-R-24,C.muted,{size:10.5,align:'center'}); return {rx,ry}; }
+
+function sci(x,d=2){ if(x===0) return '0'; if(!isFinite(x)) return '—'; const e=Math.floor(Math.log10(Math.abs(x))), m=x/10**e; if(e>=-2&&e<=3) return cm(x,Math.max(0,d-e)); return `${cm(m,d)} × 10${String(e).split('').map(c=>SUP[c]).join('')}`; }
+// campo y potencial de cargas puntuales (en unidades con k = 1), evaluados en el plano z = 0
+function simpson(f,a,b,n=200){ if(n%2) n++; const h=(b-a)/n; let s=f(a)+f(b); for(let i=1;i<n;i++) s+=(i%2?4:2)*f(a+i*h); return s*h/3; }
+// notación científica para MathJax
+function txsci(x,d=2){ if(x===0) return '0'; const e=Math.floor(Math.log10(Math.abs(x))), m=x/10**e; if(e>=-2&&e<=3) return tx(x,Math.max(0,d-e)); return `${tx(m,d)}\\times10^{${e}}`; }
+// integrales elípticas completas K(m) y E(m) por la media aritmético-geométrica (m = k²)
+function ing(x,u,d=3){ if(!isFinite(x)) return x>0?'∞ '+u:'—'; if(Math.abs(x)<1e-15) return '0 '+u; const pf=[[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'μ'],[1e-9,'n'],[1e-12,'p']], a=Math.abs(x); const [f,p]=pf.find(([f])=>a>=f*0.9995)||pf[pf.length-1];
+  const m=x/f, dd=Math.max(0,d-1-Math.floor(Math.log10(Math.abs(m)+1e-300))); let s=m.toFixed(dd); if(s.includes('.')) s=s.replace(/0+$/,'').replace(/\.$/,''); return s.replace('.',',').replace(/^-/,'−')+' '+p+u; }
+// color de un potencial: celeste (lo), gris (medio), naranja (hi)
+function hexRGB(h){ h=h.replace('#',''); if(h.length===3) h=h.split('').map(c=>c+c).join(''); return [0,2,4].map(i=>parseInt(h.substr(i,2),16)); }
+function colV(v,lo,hi){ const t=hi-lo>1e-12?Math.min(1,Math.max(0,(v-lo)/(hi-lo))):0.5, a=hexRGB(C.sys), b=hexRGB(C.a), m=hexRGB(C.muted), w=t<0.5?t*2:(t-0.5)*2, p=t<0.5?a:m, q=t<0.5?m:b; return `rgb(${[0,1,2].map(i=>Math.round(p[i]+(q[i]-p[i])*w)).join(',')})`; }
+function barras(id,items,o={}){ const {ctx,w,h}=fit($(id)); ctx.clearRect(0,0,w,h); if(!items.length) return; const T=o.T??(w<560?56:30), B=10, Lw=Math.min(o.Lw??150,w*0.36), R=12, n=items.length, bh=Math.min(26,(h-T-B)/n), vmax=Math.max(...items.map(i=>Math.abs(i[1])),1e-12), neg=items.some(i=>i[1]<-1e-12);
+  const x0=neg?Lw+(w-Lw-R)/2:Lw+4, sc=(neg?(w-Lw-R)/2-60:(w-Lw-R-70))/vmax; line(ctx,[[x0,T-4],[x0,T+n*bh]],C['line-2'],1);
+  items.forEach(([lab,v,col,s],i)=>{ const y=T+i*bh+bh/2; txt(ctx,lab,Lw-6,y+4,C.muted,{size:11,align:'right'}); ctx.fillStyle=col||C.lin; ctx.globalAlpha=0.85; ctx.fillRect(Math.min(x0,x0+v*sc),y-bh*0.32,Math.abs(v*sc),bh*0.64); ctx.globalAlpha=1; txt(ctx,s??cm(v,2),x0+v*sc+(v<0?-5:5),y+4,C.fg,{size:10.5,align:v<0?'right':'left'}); }); }
+
+// transformador ideal: primario a-b y secundario c-d, verticales y uno frente al otro (n = N₂/N₁)
+function estela(arr,p,max=1500){ arr.push(p); if(arr.length>max) arr.splice(0,arr.length-max); }
+// campo precalculado en una grilla, con interpolación bilineal: Bf(x,y) → [bx,by]; caja {x0,x1,y0,y1}
+// isolíneas de una función de pantalla, saltando las celdas que ningún nivel cruza (para dibujar en cada cuadro)
+function contornos(ctx,V,w,h,paso,niveles,col,lw=1.2){ const nx=Math.ceil(w/paso)+1, ny=Math.ceil(h/paso)+1, g=new Float64Array(nx*ny); for(let j=0;j<ny;j++) for(let i=0;i<nx;i++) g[j*nx+i]=V(i*paso,j*paso);
+  ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.beginPath();
+  for(let j=0;j<ny-1;j++) for(let i=0;i<nx-1;i++){ const a=g[j*nx+i], b=g[j*nx+i+1], c=g[(j+1)*nx+i+1], d=g[(j+1)*nx+i], mn=Math.min(a,b,c,d), mx=Math.max(a,b,c,d); if(!(mx>mn)) continue;
+    for(const L of niveles){ if(L<=mn||L>=mx) continue; const x=i*paso, y=j*paso; let k=0; const p=(X,Y)=>{ (k++%2)?ctx.lineTo(X,Y):ctx.moveTo(X,Y); };
+      if((a-L)*(b-L)<0) p(x+paso*(L-a)/(b-a),y); if((b-L)*(c-L)<0) p(x+paso,y+paso*(L-b)/(c-b)); if((d-L)*(c-L)<0) p(x+paso*(L-d)/(c-d),y+paso); if((a-L)*(d-L)<0) p(x,y+paso*(L-a)/(d-a)); } }
+  ctx.stroke(); }
+// diagrama polar: f(φ) ≥ 0, normalizado a su máximo; φ antihorario desde la derecha
+// MODOS[id]={p:{…},show:[…],v:[rótulo 1, rótulo 2],nota:'…',guia:[[rótulo,fn]],tit,entra}
+const P={}; let SY=null;
+function setMode(sy,init){ if(!init&&SY) MODOS[SY].show.forEach(id=>MODOS[SY].p[id]=P[id]); SY=sy; const m=MODOS[sy]; Object.assign(P,m.p); DEF.forEach(d=>showParam(d.id,m.show.includes(d.id))); presets(m.guia||[],m.tit||'Datos de la guía'); $('vb1').textContent=m.v[0]; $('vb2').textContent=m.v[1]; $('note').textContent=m.nota||''; if(m.entra) m.entra(); restart(); refresh(); }
+function refresh(){ syncParams(DEF,P); updateChal(); renderCuentas(false); }
+function iniciar(cambia){ const ks=Object.keys(MODOS); ks.slice().reverse().forEach(k=>Object.assign(P,MODOS[k].p)); buildParams(DEF,P,id=>{ guiaOff(); if(cambia) cambia(id); refresh(); }); $('hint').hidden=true; wireCommon(restart); wireChips(setMode); setMode(ks[0],true); { const na=document.querySelector('.nav a.active'), ol=na&&na.closest('ol'); if(ol) ol.scrollLeft=na.offsetLeft-ol.offsetLeft-(ol.clientWidth-na.offsetWidth)/2; } buildPred(PRED); buildChal(CHAL); setInterval(()=>{ if(!document.querySelector('[data-pane=desafio]').hidden) updateChal(); },600); startLoop(step,draw); }
+const caja=(ctx,x,y,w,h,col=C.muted,lw=1.6)=>{ ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.strokeRect(x,y,w,h); };
+
+// ================= Mecánica analítica =================
+function rk4(f,t,y,h){ const n=y.length, a=f(t,y), y1=y.map((v,i)=>v+h/2*a[i]), b=f(t+h/2,y1), y2=y.map((v,i)=>v+h/2*b[i]), c=f(t+h/2,y2), y3=y.map((v,i)=>v+h*c[i]), d=f(t+h,y3), o=new Array(n); for(let i=0;i<n;i++) o[i]=y[i]+h/6*(a[i]+2*b[i]+2*c[i]+d[i]); return o; }
+// movimiento de y′ = f(t, y) con historia para los gráficos: H = [[t, …y]]
+class Mov{ constructor(f,y,h=0.002){ this.f=f; this.y=y; this.h=h; this.t=0; this.H=[[0,...y]]; }
+  avanza(dt){ const n=Math.max(1,Math.ceil(dt/this.h-1e-9)), k=dt/n; for(let i=0;i<n;i++){ this.y=rk4(this.f,this.t,this.y,k); this.t+=k; } this.H.push([this.t,...this.y]); if(this.H.length>2400) this.H.splice(0,400); }
+  serie(g,desde=-1){ const o=[]; for(const r of this.H) if(r[0]>=desde) o.push([r[0],g(r.slice(1),r[0])]); return o; } }
+// gráfico en función del tiempo con ventana móvil de W segundos; s = [[g(y,t), color, trazo]]
+function tplot(id,M,W,s,o={}){ const t0=Math.max(0,M.t-W), ser=s.map(([g,c,d])=>[M.serie(g,t0-0.1),c,d]); let lo=o.y0??Infinity, hi=o.y1??-Infinity; ser.forEach(q=>q[0].forEach(p=>{ if(isFinite(p[1])){ lo=Math.min(lo,p[1]); hi=Math.max(hi,p[1]); } })); if(!(hi-lo>1e-9)){ const c=isFinite(lo)?lo:0; lo=c-1; hi=c+1; } const pd=(hi-lo)*0.07; return plot(id,t0,t0+W,lo-pd,hi+pd,ser,o.xl||'t (s)',{mark:(ctx,X,Y)=>{ ser.forEach(q=>{ const p=q[0][q[0].length-1]; if(p&&isFinite(p[1])) dot(ctx,X(p[0]),Y(p[1]),4,q[1]); }); if(o.mark) o.mark(ctx,X,Y); }}); }
+function resorte(ctx,x0,y0,x1,y1,col=C.muted,n=14,amp=6){ const dx=x1-x0, dy=y1-y0, L=Math.hypot(dx,dy)||1, nx=-dy/L, ny=dx/L, p=[[x0,y0]]; for(let i=1;i<n;i++){ const s=0.08+0.84*i/n, o=i%2?amp:-amp; p.push([x0+dx*s+nx*o,y0+dy*s+ny*o]); } p.push([x1,y1]); line(ctx,p,col,1.6); }
+function bola(ctx,x,y,r,col,lab,o={}){ ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fillStyle=col; ctx.fill(); if(lab) txt(ctx,lab,x+(o.dx??r+5),y+(o.dy??-r-3),col,{size:12,align:o.al||'left'}); }
+function techo(ctx,x0,x1,y){ line(ctx,[[x0,y],[x1,y]],C.muted,2); for(let x=x0+6;x<=x1;x+=10) line(ctx,[[x,y],[x-6,y-6]],C.faint,1); }
+// Gauss con pivote, para sistemas chicos
+function resuelve(A,b){ const n=b.length, M=A.map((r,i)=>[...r,b[i]]); for(let i=0;i<n;i++){ let p=i; for(let k=i+1;k<n;k++) if(Math.abs(M[k][i])>Math.abs(M[p][i])) p=k; [M[i],M[p]]=[M[p],M[i]]; for(let k=i+1;k<n;k++){ const q=M[k][i]/M[i][i]; for(let j=i;j<=n;j++) M[k][j]-=q*M[i][j]; } } const x=Array(n); for(let i=n-1;i>=0;i--){ let s=M[i][n]; for(let j=i+1;j<n;j++) s-=M[i][j]*x[j]; x[i]=s/M[i][i]; } return x; }
+function biseca(f,a,b,n=80){ let fa=f(a); for(let i=0;i<n;i++){ const m=(a+b)/2, fm=f(m); if(fa*fm<=0) b=m; else { a=m; fa=fm; } } return (a+b)/2; }
+// media aritmético-geométrica: K(k) = π/(2·agm(1, √(1−k²)))
+const Kel=k=>{ let a=1,b=sq(1-k*k); for(let i=0;i<30&&Math.abs(a-b)>1e-15;i++) [a,b]=[(a+b)/2,sq(a*b)]; return PI/(a+b); };
+const grd=(x,d=1)=>cm(deg(x),d)+'°';
+
+// ================= Tres dimensiones =================
+// cámara: acimut y elevación en radianes; devuelve [x, y] de pantalla y la profundidad (mayor = más cerca)
+function cam(cx,cy,s,az,el){ const ca=Math.cos(az), sa=Math.sin(az), ce=Math.cos(el), se=Math.sin(el); return ([x,y,z])=>{ const u=-x*sa+y*ca, d=x*ca+y*sa; return [cx+u*s,cy-(z*ce-d*se)*s,d*ce+z*se]; }; }
+const V3={ dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], x:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], k:(a,s)=>a.map(v=>v*s), s:(a,b)=>a.map((v,i)=>v+b[i]), n:a=>Math.hypot(...a) };
+const pl3=(ctx,Z,pts,col,lw,d,al)=>line(ctx,pts.map(p=>Z(p).slice(0,2)),col,lw,d,al);
+const fl3=(ctx,Z,a,b,col,lw=2.2,h=8)=>{ const p=Z(a), q=Z(b); if(Math.hypot(p[0]-q[0],p[1]-q[1])>3) arrow(ctx,p[0],p[1],q[0],q[1],col,lw,h); };
+// cuaternión [w, x, y, z]: lleva vectores del cuerpo al laboratorio; q′ = ½ q ω (ω en el cuerpo)
+const qrot=(q,v)=>{ const [w,x,y,z]=q, u=[x,y,z], t=V3.k(V3.x(u,v),2); return V3.s(V3.s(v,V3.k(t,w)),V3.x(u,t)); };
+const qder=(q,o)=>{ const [w,x,y,z]=q, [a,b,c]=o; return [(-x*a-y*b-z*c)/2,(w*a+y*c-z*b)/2,(w*b+z*a-x*c)/2,(w*c+x*b-y*a)/2]; };
+// ================= Movimiento · P2 · Fuerza central y potencial efectivo =================
+const DEF=[ {id:'r0',lab:'r inicial',unit:'',min:0.3,max:2,step:0.01,dec:2},{id:'v0',lab:'rapidez inicial',unit:'',min:0.05,max:2.2,step:0.01,dec:2},{id:'an',lab:'dirección (90° = perpendicular a r)',unit:'°',min:10,max:170,step:1,dec:0},{id:'c',lab:'c (en F = −kr + c/r³)',unit:'',min:0,max:1.5,step:0.01,dec:2},{id:'K',lab:'k (negativo: atrae)',unit:'',min:-1.5,max:1.5,step:0.01,dec:2},
+ {id:'al',lab:'α (medio ángulo del cono)',unit:'°',min:10,max:80,step:1,dec:0},{id:'a',lab:'a (r inicial)',unit:'m',min:0.2,max:2,step:0.01,dec:2},{id:'f2',lab:'φ̇₀² en unidades de g/a',unit:'',min:0.5,max:20,step:0.01,dec:2},{id:'e',lab:'excentricidad de la órbita',unit:'',min:0,max:0.9,step:0.01,dec:2} ];
+const cs=Math.cos, sn=Math.sin, cono=()=>SY==='cono';
+const Vv=r=>SY==='kep'||SY==='cho'?-1/r:SY==='iso'?r*r/2+P.c/(2*r*r):SY==='inv'?P.K/(r*r):G*r*cs(rad(P.al));
+const Fr=r=>SY==='kep'||SY==='cho'?-1/(r*r):SY==='iso'?-r+P.c/r**3:SY==='inv'?2*P.K/r**3:-G*cs(rad(P.al));
+const Lz=()=>cono()?P.a**2*sn(rad(P.al))**2*sq(P.f2*G/P.a):SY==='cho'?(M&&M.frena?0:sq(1-P.e*P.e)):P.r0*P.v0*sn(rad(P.an)), Li=()=>cono()?Lz()/sn(rad(P.al)):Lz();   // Li: el que entra en Lᵢ²/2r²
+const Vef=r=>Vv(r)+Li()**2/(2*r*r), En=()=>cono()?Vef(P.a):SY==='cho'?(M&&M.frena?-1/(1+P.e):-0.5):P.v0**2/2+Vv(P.r0);
+// y = [r, ṙ, φ]
+const f=(t,y)=>[y[1],Fr(y[0])+Li()**2/y[0]**3,Lz()/(cono()?sn(rad(P.al))**2:1)/y[0]**2];
+const ri=()=>cono()?P.a:SY==='cho'?1+P.e:P.r0, vr0=()=>cono()||SY==='cho'?0:P.v0*cs(rad(P.an));
+function retorno(){ const E=En(), g=r=>Vef(r)-E, r0=ri(), dentro=r=>g(r)<=1e-12; let a=r0,b=r0; const lim=1e4; if(g(r0*(1+1e-7))>g(r0*(1-1e-7))&&Math.abs(vr0())<1e-9) b=r0; else { let x=r0*(1+1e-6); while(x<lim&&g(x)<0) x*=1.02; b=x>=lim?Infinity:x>r0*1.00001?biseca(g,x/1.02,x):r0; } if(g(r0*(1-1e-7))>0&&Math.abs(vr0())<1e-9) a=r0; else { let x=r0*(1-1e-6); while(x>1e-4&&g(x)<0) x/=1.02; a=x<=1e-4?0:x<r0*0.99999?biseca(g,x,x*1.02):r0; } return [a,b]; }
+const exc=()=>sq(Math.max(0,1+2*En()*Lz()**2)), sem=()=>-1/(2*En()), Tk=()=>2*PI*sem()**1.5;
+const gami=()=>sq(1+P.c/Lz()**2), dfi=()=>PI/gami();   // iso: ángulo entre dos máximos seguidos
+const tcol=()=>{ const [a,b]=RT; if(!(P.K<0&&a===0&&isFinite(b))) return NaN; const t=(b/sq(2*(-En()))); const s0=P.r0/b, x=sq(1-s0*s0)*b/sq(2*(-En())); return vr0()>1e-9?t+x:t-x; };
+const wr=r=>sq(3*G*cs(rad(P.al))/r), wf=r=>sq(G*cs(rad(P.al))/r)/sn(rad(P.al));  // cono, alrededor de una circular
+const rcir=()=>(Li()**2/(G*cs(rad(P.al))))**(1/3), tch=()=>PI*((1+P.e)/2)**1.5;
+const MODOS={
+ kep:{p:{r0:1,v0:1.2,an:90},show:['r0','v0','an'],v:['potencial efectivo','r(t)'],tit:'Órbitas',nota:'Unidades con m = k = 1: en r = 1, la rapidez circular es 1 y la de escape √2.',guia:[['circular',()=>{ P.r0=1; P.v0=1; P.an=90; }],['elipse',()=>{ P.r0=1; P.v0=1.2; P.an=90; }],['escapa: hipérbola',()=>{ P.r0=1; P.v0=1.6; P.an=90; }],['casi directo al centro',()=>{ P.r0=1.5; P.v0=0.5; P.an=30; }]]},
+ iso:{p:{r0:1,v0:0.6,an:90,c:0},show:['r0','v0','an','c'],v:['potencial efectivo','r(t)'],tit:'Órbitas',nota:'Unidades con m = k = 1. El centro de fuerzas está en el centro de la elipse, no en un foco.',guia:[['c = 0: elipse',()=>{ P.c=0; P.v0=0.6; }],['c = 0,3: precede',()=>{ P.c=0.3; P.v0=0.6; }],['c = 3ℓ²: vuelve a cerrar',()=>{ P.v0=0.6; P.c=1.08; P.r0=1; P.an=90; }]]},
+ inv:{p:{r0:1,v0:0.6,an:90,K:-0.4},show:['K','r0','v0','an'],v:['potencial efectivo','r(t)'],tit:'Casos',nota:'Si atrae con ℓ² < −2mk no hay barrera: cae al centro dando infinitas vueltas en un tiempo finito.',guia:[['cae en espiral',()=>{ P.K=-0.4; P.v0=0.6; P.r0=1; P.an=90; }],['repulsivo',()=>{ P.K=0.5; P.v0=1; P.r0=1.8; P.an=150; }],['atrae, pero escapa',()=>{ P.K=-0.3; P.v0=1; P.r0=1; P.an=90; }],['k = 0: recta',()=>{ P.K=0; P.v0=0.8; P.r0=1; P.an=120; }]]},
+ cono:{p:{al:30,a:1,f2:6.93},show:['al','a','f2'],v:['potencial efectivo','r(t)'],tit:'Casos',nota:'r es la distancia al vértice, medida sobre el cono.',guia:[['(c) φ̇² = 4√3 g/a',()=>{ P.al=30; P.f2=6.93; }],['(b) circular',()=>{ P.al=30; P.f2=Math.round(100*cs(rad(30))/sn(rad(30))**2)/100; }],['(d) casi circular',()=>{ P.al=30; P.f2=3.9; }]]},
+ cho:{p:{e:0},show:['e'],v:['potencial efectivo','r(t)'],tit:'Casos',nota:'Unidades con a = 1. Da media vuelta, se detiene en el punto más lejano y cae.',guia:[['órbita circular',()=>{ P.e=0; }],['la Luna: ε = 0,05',()=>{ P.e=0.05; }],['ε = 0,6',()=>{ P.e=0.6; }]]}};
+let M=null, tr=[], fin=0, RT=[1,1]; function restart(){ S.t=0; tr=[]; fin=0; M=null; const y=SY==='cho'?[1-P.e,0,PI]:[ri(),vr0(),0]; M=new Mov(f,y,0.001); M.frena=false; RT=retorno(); }
+function step(dt){ if(fin){ fin+=dt; if(fin>2) restart(); return; } dt*=cono()?0.7:1; let q=dt; while(q>1e-9&&!fin){ const y=M.y; let h=Math.min(q,0.008,Math.max(2e-5,0.06*y[0]/Math.max(0.2,Math.abs(y[1]),Math.abs(Li()/y[0])))); if(SY==='cho'&&!M.frena&&M.t+h>=PI){ h=PI-M.t; } M.h=Math.max(1e-6,Math.min(0.002,0.01*y[0]/Math.max(0.2,Math.abs(y[1]),Math.abs(Li()/y[0])))); M.avanza(Math.max(1e-9,h)); q-=h; if(SY==='cho'&&!M.frena&&M.t>=PI-1e-7){ M.frena=true; M.tf=M.t; M.y=[1+P.e,0,M.y[2]]; RT=[0,1+P.e]; } if(M.y[0]>0.015) estela(tr,[M.y[0]*cs(M.y[2]),M.y[0]*sn(M.y[2])],2600); if(!(M.y[0]>0.015)) { M.y[0]=Math.max(1e-3,isFinite(M.y[0])?M.y[0]:1e-3); M.H.pop(); fin=1e-6; } if(M.y[0]>12) fin=1e-6; } S.t=M.t; }
+const scene=$('scene');
+function drawScene(){ const {ctx,w,h}=fit(scene); ctx.clearRect(0,0,w,h); const [a,b]=RT, [r,vr,fi]=M.y; $('clock').textContent='t = '+cm(M.t,2)+(cono()?' s':'');
+ if(cono()){ const al=rad(P.al), rm=b*1.12, Z=cam(w/2,h*0.5+(rm*cs(al)*0.5)*Math.min((h-50)/(rm*(cs(al)+0.7*sn(al))),(w-60)/(2*rm*sn(al))),Math.min((h-50)/(rm*(cs(al)+0.7*sn(al))),(w-60)/(2*rm*sn(al))),0.4,0.36), c=(r,p)=>[r*sn(al)*cs(p),r*sn(al)*sn(p),r*cs(al)]; const an=(r,col,d)=>pl3(ctx,Z,curva(p=>p,0,2*PI,72).map(([p])=>c(r,p)),col,1.4,d); for(let k=0;k<12;k++) pl3(ctx,Z,[[0,0,0],c(rm,k*PI/6)],C.line,1); an(rm,C.muted); an(a,C.ok,[4,4]); an(b,C.ok,[4,4]); line(ctx,tr.map(p=>{ const R=Math.hypot(...p); return Z([p[0]*sn(al),p[1]*sn(al),R*cs(al)]).slice(0,2); }),C.sys,1.6,null,0.8); const q=Z(c(r,fi)); bola(ctx,q[0],q[1],8,C.sys,''); readout([['r',cm(r,3)+' m',C.sys],['va de',`${cm(a,3)} a ${cm(b,3)} m`,C.ok],['circular con este ℓ',cm(rcir(),3)+' m'],['v circular en r = a',cm(sq(G*P.a*cs(al)),3)+' m/s']]); $('formula').innerHTML='<b>V ef = ℓ²/(2mr² sen²α) + mgr cos α</b> · órbita circular: v² = g r cos α, o sea g por la altura'; return; }
+ const Rm=Math.min(isFinite(b)?b*1.1:3.2,6), s=Math.min(w/2-16,h/2-14)/Rm, X=x=>w/2+x*s, Y=y=>h/2-y*s, ci=(R,col,d)=>{ if(R>0&&R<9){ ctx.beginPath(); ctx.setLineDash(d||[]); ctx.arc(X(0),Y(0),R*s,0,7); ctx.strokeStyle=col; ctx.lineWidth=1.2; ctx.stroke(); ctx.setLineDash([]); } }; ci(a,C.ok,[4,4]); if(isFinite(b)) ci(b,C.ok,[4,4]); line(ctx,tr.map(p=>[X(p[0]),Y(p[1])]),C.sys,1.6,null,0.85); dot(ctx,X(0),Y(0),6,C.a); line(ctx,[[X(0),Y(0)],[X(r*cs(fi)),Y(r*sn(fi))]],C.faint,1); bola(ctx,X(r*cs(fi)),Y(r*sn(fi)),7,C.sys,''); if(fin) txt(ctx,M.y[0]<0.1?'llegó al centro':'se alejó',12,h-12,C.muted,{size:12});
+ const bs=[['r',cm(r,3),C.sys],['E',cm(En(),3),C.ok],['ℓ',cm(Lz(),3)]]; if(SY==='kep') bs.push(['ε',cm(exc(),3)],...(En()<-1e-6?[['a',cm(sem(),3)],['τ',cm(Tk(),2)]]:[['órbita',Math.abs(En())<0.003?'parábola':'hipérbola']])); if(SY==='iso') bs.push(['de máximo a máximo',grd(dfi(),1)],['τ radial',cm(PI,3)]); if(SY==='inv'){ const q=Lz()**2+2*P.K; bs.push(['ℓ² + 2k',cm(q,3),q<0?C.crit:null]); const t=tcol(); if(isFinite(t)) bs.push(['llega al centro en',cm(t,3)]); } if(SY==='cho') bs.push(['caída / τ',cm(tch()/(2*PI),4),C.ok],['Luna (27,3 días)',cm(27.32*tch()/(2*PI),2)+' días']);
+ readout(bs); $('formula').innerHTML={kep:'<b>r = (ℓ²/mk) / (1 + ε cos θ)</b> con ε = √(1 + 2Eℓ²/mk²)',iso:'el término c/r³ se suma a ℓ²: <b>ℓ′² = ℓ² + mc</b> y θ′ = θ·√(1 + mc/ℓ²)',inv:'<b>V ef = (ℓ² + 2mk) / 2mr²</b>: una partícula libre con otro momento angular',cho:'La caída es media vuelta de una elipse muy finita de semieje r/2: <b>t = τ/(4√2) = 0,177 τ</b> desde una órbita circular'}[SY]; }
+function draw(){ drawScene(); const v1=S.view==='v1', [a,b]=RT, E=En(); if(v1){ const r1=isFinite(b)?Math.max(b*1.5,0.5):4, rm=SY==='iso'||cono()?r1:r1, lo0=Math.min(...curva(Vef,Math.max(0.06,a*0.5),rm,200).map(p=>p[1]),E), sp=cono()||SY==='iso'?Math.max(E-lo0,0.12*Math.abs(E))*2.6:Math.max(1,(E-Math.max(lo0,-6))*2), corto=SY==='inv'||SY==='cho', lo=corto?E-3:Math.max(lo0,E-sp*2)-sp*0.15, hi=corto?E+1.6:E+sp*0.75; plot('p1c',0,rm,lo,hi,[[curva(Vv,rm/400,rm,400),C.a,[6,4],1.6],[curva(Vef,rm/400,rm,400),C.lin],[[[a,E],[Math.min(b,rm),E]],C.ok]],cono()?'r (m)':'r',{mark:(ctx,X,Y)=>{ dot(ctx,X(M.y[0]),Y(Vef(M.y[0])),5,C.sys); [a,b].forEach(r=>{ if(r>0&&r<rm) dot(ctx,X(r),Y(E),4,C.ok); }); }}); $('tag1').textContent=cono()?'energía por kg (J)':'energía'; legend('leg1',[[C.lin,'V efectivo'],[C.a,'V','dashed'],[C.ok,'E']]);
+   $('cap1').textContent=SY==='kep'?(E<0?'La órbita queda entre los dos retornos. En el fondo de la curva sería circular.':'Con E ≥ 0 hay un solo retorno: viene del infinito y vuelve.'):SY==='iso'?(P.c<0.005?'Siempre hay dos retornos. En una vuelta r oscila dos veces: la elipse cierra.':'Entre máximo y máximo gira menos de 180°: la elipse precede hacia atrás.'):SY==='inv'?(Lz()**2+2*P.K<0?'La atracción le gana a la barrera centrífuga: no hay nada que frene la caída.':'La barrera centrífuga gana: hay un retorno y se aleja.'):cono()?`En el problema (c), β = 1 y r va de a a 1,618a: el número áureo. Con α = ${cm(P.al,0)}°, una oscilación chica hace ${cm(wr(1)/wf(1),3)} vaivenes por vuelta.`:'Al detenerse, ℓ = 0: desaparece la barrera centrífuga.'; }
+ else { const W=SY==='cho'?PI+tch()+0.4:SY==='kep'?(E<0?Math.min(40,2.4*Tk()):12):SY==='iso'?10:SY==='inv'?Math.max(1,Math.min(8,(tcol()||6.4)*1.25)):6; tplot('p2c',M,W,[[y=>y[0],C.sys]],{y0:0,xl:cono()?'t (s)':'t'}); $('tag2').textContent=cono()?'r (m)':'r'; legend('leg2',[]); $('cap2').textContent=SY==='cho'?`Se detiene en t = π (media vuelta) y tarda ${cm(tch(),3)} más en llegar: ${cm(100*tch()/(2*PI),1)} % del período.`:SY==='iso'?'r² es un coseno de frecuencia 2ω, como en el problema 1 de la guía 0.':SY==='inv'?'r² es una parábola en t: por eso el tiempo de caída es finito aunque dé infinitas vueltas.':SY==='kep'?(E<0?'Pasa más tiempo lejos que cerca: barre áreas iguales en tiempos iguales.':'Lejos del centro, r crece casi a velocidad constante.'):'Oscila entre los dos retornos mientras gira alrededor del eje.'; } }
+const PRED={q:'Si la Luna se detuviera de golpe, caería hacia la Tierra. Su período es de 27,3 días. ¿Cuánto tardaría en llegar?',opts:[['a','unas 5 horas'],['b','casi 5 días'],['c','la mitad del período, casi 14 días']],right:'b',go:'Detenela',run(){ pickChip('cho',setMode); setView('v2'); return 'La caída es media vuelta de una elipse tan finita que es un segmento, con semieje igual a la mitad del radio original. Por la tercera ley de Kepler, tarda τ/(4√2): 4,8 días.'; }};
+const CHAL=[
+ {txt:'En Kepler, conseguí una órbita con ε = 0,5 (±0,01).',chk(){ if(SY!=='kep') return [false,'Usá «Kepler»']; const e=exc(); return Math.abs(e-0.5)<0.01?[true,'Logrado.']:[false,`ε = ${cm(e,3)}`]; }},
+ {txt:'En V = k/r², hacé que caiga al centro en menos de 1 unidad de tiempo.',chk(){ if(SY!=='inv') return [false,'Usá «V = k/r²»']; const t=tcol(); return t<1?[true,`Logrado: ${cm(t,3)}.`]:[false,isFinite(t)?`Tarda ${cm(t,2)}`:'No cae al centro']; }},
+ {txt:'En el cono, encontrá φ̇₀ para una órbita circular (retornos a menos de 2 %).',chk(){ if(!cono()) return [false,'Usá «dentro de un cono»']; const [a,b]=RT; return b/a<1.02?[true,'Logrado: φ̇² = g cos α/(a sen²α).']:[false,`r varía ${cm(100*(b/a-1),0)} %`]; }}];
+function cuentas(){ const base=[['Se conservan ℓ y E; el movimiento es plano',`\\[\\ell=mr^2\\dot\\theta\\qquad E=\\frac m2\\dot r^2+\\frac{\\ell^2}{2mr^2}+V(r)\\]`]];
+ if(SY==='kep') return {title:'Problema de Kepler',finLbl:'Órbita',steps:[...base,['Ecuación de la órbita, u = 1/r',`\\[u''+u=\\frac{mk}{\\ell^2}\\]`,true],['Solución',`\\[r=\\frac{\\ell^2/mk}{1+\\varepsilon\\cos\\theta}\\]`],['Excentricidad',`\\[\\varepsilon=\\sqrt{1+\\frac{2E\\ell^2}{mk^2}}=${tx(exc(),3)}\\]`]],fin:En()<-1e-6?`\\[a=-\\frac k{2E}=${tx(sem(),3)}\\qquad\\tau=2\\pi\\sqrt{\\frac{ma^3}k}=${tx(Tk(),3)}\\]`:`\\[E\\ge0:\\ \\text{órbita abierta}\\]`};
+ if(SY==='iso') return {title:'Oscilador isótropo con c/r³',finLbl:'Precesión',steps:[...base,['El término extra se junta con el centrífugo',`\\[\\frac{\\ell^2+mc}{2mr^2}\\qquad\\ell'=\\ell\\gamma\\qquad\\gamma=\\sqrt{1+\\frac{mc}{\\ell^2}}=${tx(gami(),4)}\\]`,true],['Órbita: una elipse en el ángulo γθ',`\\[\\frac1{r^2}=\\frac{mE}{\\ell'^2}\\left[1+\\sqrt{1-\\frac{k\\ell'^2}{mE^2}}\\,\\cos(2\\gamma\\theta)\\right]\\]`],['De un máximo al siguiente',`\\[\\Delta\\theta=\\frac\\pi\\gamma\\qquad\\Delta t=\\pi\\sqrt{\\frac mk}\\]`],['Cierra si γ es un cociente de enteros',`\\[c=\\frac{3\\ell^2}m\\ \\Rightarrow\\ \\gamma=2\\]`]],fin:`\\[\\Omega_p=\\frac{\\pi/\\gamma-\\pi}{\\Delta t}=${tx(1/gami()-1,4)}\\]`};
+ if(SY==='inv'){ const q=Lz()**2+2*P.K, t=tcol(); return {title:'Potencial k/r²',finLbl:q<0?'Tiempo de caída':'Asíntotas',steps:[...base,['Todo entra en un solo término',`\\[V_{ef}=\\frac{\\ell^2+2mk}{2mr^2}\\qquad\\ell^2+2mk=${tx(q,3)}\\]`,true],['Para r² queda',`\\[\\frac{d^2(r^2)}{dt^2}=\\frac{4E}m\\]`],[q<0?'Sin barrera, la órbita es una espiral':'Es la recta de una partícula libre, en el ángulo γθ',q<0?`\\[\\frac1r=\\frac1{r_0}\\cosh(\\beta\\theta)\\qquad\\beta^2=-\\frac{2mk}{\\ell^2}-1\\]`:`\\[\\frac1r=\\frac1{r_{\\min}}\\cos(\\gamma\\theta)\\qquad\\gamma^2=1+\\frac{2mk}{\\ell^2}\\]`]],fin:q<0?(isFinite(t)?`\\[t=\\frac{r_0}{\\sqrt{-2E/m}}=${tx(t,3)}\\]`:`\\[E\\ge0:\\ \\text{no hay retorno exterior}\\]`):`\\[\\theta=\\pm\\frac{\\pi}{2\\gamma}=\\pm${tx(90/sq(Math.max(1e-9,1+2*P.K/Lz()**2)),1)}^\\circ\\]`}; }
+ if(cono()){ const al=rad(P.al), [a,b]=RT; return {title:'Partícula en un cono',finLbl:'Puntos de retorno',steps:[['Lagrangiano',`\\[L=\\frac m2(\\dot r^2+r^2\\text{sen}^2\\alpha\\,\\dot\\varphi^2)-mgr\\cos\\alpha\\]`],['Potencial efectivo',`\\[V_{ef}=\\frac{\\ell^2}{2mr^2\\text{sen}^2\\alpha}+mgr\\cos\\alpha\\]`,true],['Órbita circular',`\\[v^2=gr\\cos\\alpha=g\\,z\\]`],['Oscilaciones radiales chicas',`\\[\\omega_r=\\sqrt{\\frac{3g\\cos\\alpha}{r}}\\qquad\\frac{\\omega_r}{\\dot\\varphi}=\\sqrt3\\,\\text{sen}\\alpha=${tx(wr(1)/wf(1),3)}\\]`],['Retornos con ṙ₀ = 0; en el problema, β = 1',`\\[\\beta=\\frac{a\\dot\\varphi_0^2\\text{sen}^2\\alpha}{2g\\cos\\alpha}\\qquad\\frac ra=1\\ \\ \\text{y}\\ \\ \\frac{\\beta+\\sqrt{\\beta^2+4\\beta}}2\\]`]],fin:`\\[r_1=${tx(a,3)}\\ \\text{m}\\qquad r_2=${tx(b,3)}\\ \\text{m}\\]`}; }
+ return {title:'Órbita que se detiene',finLbl:'Tiempo de caída',steps:[['Se frena en el punto más lejano, r = a(1 + ε)',`\\[E=-\\frac kr\\qquad\\ell=0\\]`],['Nueva órbita: una elipse de semieje r/2 y ε = 1',`\\[a'=\\frac{a(1+\\varepsilon)}2\\]`,true],['Tercera ley',`\\[\\frac{\\tau'}\\tau=\\left(\\frac{a'}a\\right)^{3/2}\\]`],['Choca a la media vuelta. Con ε = 0',`\\[t=\\frac\\tau2\\left(\\frac12\\right)^{3/2}=\\frac\\tau{4\\sqrt2}\\]`]],fin:`\\[t=\\frac\\tau2\\left(\\frac{1+\\varepsilon}2\\right)^{3/2}=${tx(tch()/(2*PI),4)}\\,\\tau\\]`}; }
+iniciar(()=>restart());
+</script>
+</body>
+</html>
